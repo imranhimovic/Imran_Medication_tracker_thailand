@@ -8,7 +8,6 @@ The **Medication Tracking App** is a Flutter-based mobile application designed t
 - ⏰ **Reminders** - Set notifications for medication schedules.
 - ⚙ **Settings** - Customize preferences and notification settings.
 - 🔒 **Login System** - Secure authentication for users.
-hello
 
 ## 🚀 Getting Started
 ### 1️⃣ Prerequisites
