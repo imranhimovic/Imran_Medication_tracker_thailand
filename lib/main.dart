@@ -31,7 +31,7 @@ class MedicationTrackerApp extends StatelessWidget {
         '/login': (context) => LoginPage(),
         '/home': (context) => HomePage(),
         '/medication_log': (context) => MedicationLogPage(),
-        '/reminders': (context) => RemindersPage(),
+        '/reminders': (context) => reminders_page(),
         '/settings': (context) => SettingsPage(),
       },
     );
