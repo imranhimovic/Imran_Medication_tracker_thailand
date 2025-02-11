@@ -1,12 +1,22 @@
 import 'package:flutter/material.dart';
-import 'home_page.dart';
-import 'login_page.dart';
-import 'medicationlog_page.dart';
-import 'reminders_page.dart';
-import 'settings_page.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'bloc/user_bloc.dart';
+import 'services/api_service.dart';
+import 'pages/home_page.dart';
+import 'pages/login_page.dart';
+import 'pages/medicationlog_page.dart';
+import 'pages/reminders_page.dart';
+import 'pages/settings_page.dart';
 
 void main() {
-  runApp(MedicationTrackerApp());
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (context) => UserBloc(ApiService())),
+      ],
+      child: MedicationTrackerApp(),
+    ),
+  );
 }
 
 class MedicationTrackerApp extends StatelessWidget {
@@ -15,10 +25,8 @@ class MedicationTrackerApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Medication Tracker',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      initialRoute: '/login', // Start with the login page
+      theme: ThemeData(primarySwatch: Colors.blue),
+      initialRoute: '/login',
       routes: {
         '/login': (context) => LoginPage(),
         '/home': (context) => HomePage(),
@@ -29,10 +37,3 @@ class MedicationTrackerApp extends StatelessWidget {
     );
   }
 }
-
-//Navigation Flow
-// Login Page → First screen
-// Home Page → After successful login
-// Medication Log Page → Logs of medicines taken
-// Reminders Page → Setting up medication reminders
-// Settings Page → General settings
