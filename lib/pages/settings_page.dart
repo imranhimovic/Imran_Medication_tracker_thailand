@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:medicine_tracker/services/localization_service.dart';
 import 'package:provider/provider.dart';
 
 class AppSettings extends ChangeNotifier {
   double _alarmVolume = 50;
   double _textSize = 20;
   String _language = 'English';
+  Locale _locale = Locale('en');
 
   double get alarmVolume => _alarmVolume;
   double get textSize => _textSize;
   String get language => _language;
+  Locale get locale => _locale;
 
   void setAlarmVolume(double value) {
     _alarmVolume = value;
@@ -22,6 +25,7 @@ class AppSettings extends ChangeNotifier {
 
   void setLanguage(String value) {
     _language = value;
+    _locale = (value == 'Thai') ? Locale('th') : Locale('en');
     notifyListeners();
   }
 }
@@ -55,10 +59,11 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final settings = Provider.of<AppSettings>(context);
+    final localizations = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Settings', style: TextStyle(fontSize: 24)),
+        title: Text(localizations?.translate('settings') ?? 'Settings', style: TextStyle(fontSize: 24)),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -73,18 +78,18 @@ class _SettingsPageState extends State<SettingsPage> {
             SizedBox(height: 20),
             TextField(
               controller: _nameController,
-              decoration: InputDecoration(labelText: 'Name', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: localizations?.translate('name') ?? 'Name', border: OutlineInputBorder()),
               style: TextStyle(fontSize: settings.textSize),
             ),
             SizedBox(height: 10),
             TextField(
               controller: _ageController,
-              decoration: InputDecoration(labelText: 'Age', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: localizations?.translate('age') ?? 'Age', border: OutlineInputBorder()),
               keyboardType: TextInputType.number,
               style: TextStyle(fontSize: settings.textSize),
             ),
             SizedBox(height: 20),
-            Text('Conditions', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            Text(localizations?.translate('conditions') ?? 'Conditions', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
@@ -105,7 +110,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 Expanded(
                   child: TextField(
                     controller: _conditionController,
-                    decoration: InputDecoration(labelText: 'Add Condition', border: OutlineInputBorder()),
+                    decoration: InputDecoration(labelText: localizations?.translate('add_condition') ?? 'Add Condition', border: OutlineInputBorder()),
                     style: TextStyle(fontSize: settings.textSize),
                   ),
                 ),
@@ -116,8 +121,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ),
             Divider(height: 30, thickness: 2),
-
-            Text('Alarm Volume', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            Text(localizations?.translate('alarm_volume') ?? 'Alarm Volume', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             Slider(
               value: settings.alarmVolume,
               min: 0,
@@ -128,8 +132,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 settings.setAlarmVolume(value);
               },
             ),
-
-            Text('Text Size', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            Text(localizations?.translate('text_size') ?? 'Text Size', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             Slider(
               value: settings.textSize,
               min: 16,
@@ -140,8 +143,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 settings.setTextSize(value);
               },
             ),
-
-            Text('Language', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            Text(localizations?.translate('language') ?? 'Language', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             DropdownButton<String>(
               value: settings.language,
               items: ['English', 'Thai'].map((String lang) {
@@ -155,20 +157,19 @@ class _SettingsPageState extends State<SettingsPage> {
               },
             ),
             Divider(height: 30, thickness: 2),
-
-            Text('Personal Doctor Contact', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+            Text(localizations?.translate('personal_doctor_contact') ?? 'Personal Doctor Contact', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
             ElevatedButton(
               style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24)),
               onPressed: () {
                 Navigator.pushNamed(context, '/doctor_info');
               },
-              child: Text('Go to Doctor Info', style: TextStyle(fontSize: settings.textSize)),
+              child: Text(localizations?.translate('go_to_doctor_info') ?? 'Go to Doctor Info', style: TextStyle(fontSize: settings.textSize)),
             ),
             SizedBox(height: 20),
             ElevatedButton(
               style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 14, horizontal: 24)),
               onPressed: () => Navigator.pop(context),
-              child: Text('Back to Home', style: TextStyle(fontSize: settings.textSize)),
+              child: Text(localizations?.translate('back_to_home') ?? 'Back to Home', style: TextStyle(fontSize: settings.textSize)),
             ),
           ],
         ),

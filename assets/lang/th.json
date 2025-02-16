@@ -1,0 +1,13 @@
+{
+  "settings": "การตั้งค่า",
+  "name": "ชื่อ",
+  "age": "อายุ",
+  "conditions": "เงื่อนไข",
+  "add_condition": "เพิ่มเงื่อนไข",
+  "alarm_volume": "ระดับเสียงแจ้งเตือน",
+  "text_size": "ขนาดตัวอักษร",
+  "language": "ภาษา",
+  "doctor_contact": "ติดต่อแพทย์ส่วนตัว",
+  "go_to_doctor_info": "ไปที่ข้อมูลแพทย์",
+  "back_to_home": "กลับไปที่หน้าหลัก"
+}
