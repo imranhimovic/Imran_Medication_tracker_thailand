@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:convert';
+import '../services/localization_service.dart';
 
 class reminders_page extends StatefulWidget {
   @override
@@ -54,8 +55,10 @@ class _reminders_pageState extends State<reminders_page> {
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context);
+
     return Scaffold(
-      appBar: AppBar(title: Text('Reminders')),
+      appBar: AppBar(title: Text(localizations?.translate('reminders') ?? 'Reminders')),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -88,7 +91,8 @@ class _reminders_pageState extends State<reminders_page> {
           // Medicine Amount
           Center(
             child: Text(
-              "Take: ${medicineData['medicine_amount'] ?? 0} tablets",
+              localizations?.translate("take_label").replaceAll("{amount}", (medicineData['medicine_amount'] ?? 0).toString())
+                  ?? "Take: ${medicineData['medicine_amount'] ?? 0} tablets",
               style: TextStyle(fontSize: 18),
             ),
           ),
@@ -107,7 +111,7 @@ class _reminders_pageState extends State<reminders_page> {
             minimumSize: Size(double.infinity, 60), // Full-width button
           ),
           child: Text(
-            "Take It!",
+            localizations?.translate('take_it_button') ?? 'Take It!',
             style: TextStyle(fontSize: 20, color: Colors.white),
           ),
         ),
