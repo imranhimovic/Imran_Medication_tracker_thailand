@@ -61,7 +61,7 @@ class MedicationTrackerApp extends StatelessWidget {
         '/home': (context) => HomePage(),
         '/medication_log': (context) => MedicationLogPage(),
         '/reminders': (context) => reminders_page(),
-        '/settings': (context) => SettingsPage(),
+        '/settings': (context) => SettingsPage(name: 'Alex Smith', age: '30', gender: 'Male', isCaretaker: false),
       },
     );
   }
