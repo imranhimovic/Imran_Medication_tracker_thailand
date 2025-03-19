@@ -9,40 +9,74 @@ class LanguageCard extends StatelessWidget {
     final settings = Provider.of<AppSettings>(context);
     final localizations = AppLocalizations.of(context);
 
-    return Expanded(
-      child: Card(
-        color: Colors.grey[350],
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: Colors.grey[400]!, width: 1),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              Text(
-                localizations?.translate('language') ?? 'Language',
-                style: TextStyle(fontSize: settings.textSize, fontWeight: FontWeight.bold),
+    // Language options with associated flag icons
+    final List<Map<String, dynamic>> languages = [
+      {'name': 'English', 'flag': '🇬🇧'},
+      {'name': 'Thai', 'flag': '🇹🇭'},
+    ];
+
+    int currentIndex = languages.indexWhere((lang) => lang['name'] == settings.language);
+
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.grey[600]!, width: 2), // Border added
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          // Left side (Language text, grey background)
+          Expanded(
+            flex: 1,
+            child: Container(
+              color: Colors.grey[350],
+              height: 80, // Fixed height for uniformity
+              child: Center(
+                child: Text(
+                  localizations?.translate('language') ?? 'Language',
+                  style: TextStyle(fontSize: settings.textSize, fontWeight: FontWeight.bold),
+                ),
               ),
-              const SizedBox(height: 8),
-              DropdownButton<String>(
-                isExpanded: true,
-                value: settings.language,
-                items: ['English', 'Thai'].map((lang) {
-                  return DropdownMenuItem<String>(
-                    value: lang,
-                    child: Text(lang, style: TextStyle(fontSize: settings.textSize)),
-                  );
-                }).toList(),
-                onChanged: (value) {
-                  if (value != null) {
-                    settings.setLanguage(value);
-                  }
-                },
-              ),
-            ],
+            ),
           ),
-        ),
+          // Right side (Language selection feature, white background)
+          Expanded(
+            flex: 1,
+            child: Container(
+              color: Colors.white,
+              height: 80,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Left Arrow Button
+                  IconButton(
+                    icon: Icon(Icons.arrow_left),
+                    onPressed: currentIndex > 0
+                        ? () {
+                      settings.setLanguage(languages[currentIndex - 1]['name']);
+                    }
+                        : null, // Disable button if at first option
+                  ),
+                  // Current Language Display with Flag
+                  Text(
+                    languages[currentIndex]['flag'],
+                    style: TextStyle(
+                      fontSize: settings.textSize * 1.5, // Slightly larger font for visibility
+                    ),
+                  ),
+                  // Right Arrow Button
+                  IconButton(
+                    icon: Icon(Icons.arrow_right),
+                    onPressed: currentIndex < languages.length - 1
+                        ? () {
+                      settings.setLanguage(languages[currentIndex + 1]['name']);
+                    }
+                        : null, // Disable button if at last option
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
