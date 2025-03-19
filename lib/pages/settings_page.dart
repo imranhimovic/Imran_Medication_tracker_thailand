@@ -42,6 +42,7 @@ class _SettingsPageState extends State<SettingsPage> {
         padding: const EdgeInsets.all(20.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             ProfileCard(
               name: widget.name,
@@ -50,12 +51,14 @@ class _SettingsPageState extends State<SettingsPage> {
               isCaretaker: widget.isCaretaker,
             ),
             const SizedBox(height: 20),
-            Row(
-              children: [
-                FontSizeCard(),
-                const SizedBox(width: 10),
-                LanguageCard(),
-              ],
+            SizedBox(
+              width: double.infinity, // Ensures full width
+              child: FontSizeCard(),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity, // Ensures full width
+              child: LanguageCard(),
             ),
           ],
         ),

@@ -5,7 +5,7 @@
   "conditions": "อาการ",
   "add_condition": "เพิ่มอาการ",
   "alarm_volume": "ระดับเสียงแจ้งเตือน",
-  "text_size": "ขนาดตัวอักษร",
+  "font_size": "ขนาดตัวอักษร",
   "language": "ภาษา",
   "doctor_contact": "ติดต่อแพทย์ส่วนตัว",
   "go_to_doctor_info": "ไปที่ข้อมูลแพทย์",
