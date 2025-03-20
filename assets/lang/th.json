@@ -2,10 +2,18 @@
   "settings": "การตั้งค่า",
   "name": "ชื่อ",
   "age": "อายุ",
+  "caretaker": "ผู้ดูแล",
+  "elderly": "ผู้สูงอายุ",
+
   "conditions": "อาการ",
   "add_condition": "เพิ่มอาการ",
   "alarm_volume": "ระดับเสียงแจ้งเตือน",
+
   "font_size": "ขนาดตัวอักษร",
+  "small": "เล็ก",
+  "medium": "กลาง",
+  "large": "ใหญ่",
+
   "language": "ภาษา",
   "doctor_contact": "ติดต่อแพทย์ส่วนตัว",
   "go_to_doctor_info": "ไปที่ข้อมูลแพทย์",

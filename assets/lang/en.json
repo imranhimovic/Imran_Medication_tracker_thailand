@@ -2,13 +2,19 @@
   "settings": "Settings",
   "name": "Name",
   "age": "Age",
+  "caretaker": "Caretaker",
+  "elderly": "Elderly",
   "conditions": "Conditions",
   "add_condition": "Add Condition",
   "alarm_volume": "Alarm Volume",
+
   "font_size": "Font Size",
+  "small": "Small",
+  "medium": "Medium",
+  "large": "Large",
+
   "language": "Language",
-  "doctor_contact": "Personal Doctor Contact",
-  "go_to_doctor_info": "Go to Doctor Info",
+
   "back_to_home": "Back to Home",
   "home": "Home",
   "login": "Login",
