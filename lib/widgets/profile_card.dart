@@ -6,19 +6,20 @@ import '../app_settings.dart';
 class ProfileCard extends StatelessWidget {
   final String name;
   final String age;
-  final String gender;
   final bool isCaretaker;
+  final Function(String, String) onUpdate; // Callback function
 
   const ProfileCard({
     required this.name,
     required this.age,
-    required this.gender,
     required this.isCaretaker,
+    required this.onUpdate, // Add required parameter
   });
 
   @override
   Widget build(BuildContext context) {
     final settings = Provider.of<AppSettings>(context);
+    List<String> nameParts = name.split(" ");
 
     return GestureDetector(
       onTap: () async {
@@ -29,13 +30,12 @@ class ProfileCard extends StatelessWidget {
               isCaretaker: isCaretaker,
               name: name,
               age: age,
-              gender: gender,
             ),
           ),
         );
 
         if (updatedProfile != null) {
-          // Update profile data
+          onUpdate(updatedProfile["name"], updatedProfile["age"]); // Update state
         }
       },
       child: Card(
@@ -62,24 +62,43 @@ class ProfileCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      name,
-                      style: TextStyle(fontSize: settings.textSize, fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      "Age: $age  |  Gender: $gender",
-                      style: TextStyle(fontSize: settings.textSize * 0.8),
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.grey[400],
-                        borderRadius: BorderRadius.circular(20),
+                      nameParts[0],
+                      style: TextStyle(
+                        fontSize: settings.textSize * 1.2,
+                        fontWeight: FontWeight.bold,
                       ),
-                      child: Text(
-                        isCaretaker ? "Caretaker" : "Elderly",
-                        style: TextStyle(fontSize: settings.textSize * 0.8, fontWeight: FontWeight.bold),
+                    ),
+                    if (nameParts.length > 1)
+                      Text(
+                        nameParts.sublist(1).join(" "),
+                        style: TextStyle(
+                          fontSize: settings.textSize * 1.2,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Text(
+                          "Age: $age",
+                          style: TextStyle(fontSize: settings.textSize * 0.9),
+                        ),
+                        const SizedBox(width: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.grey[400],
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            isCaretaker ? "Caretaker" : "Elderly",
+                            style: TextStyle(
+                              fontSize: settings.textSize * 0.9,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
