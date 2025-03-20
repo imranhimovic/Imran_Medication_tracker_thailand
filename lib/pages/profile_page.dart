@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
-import '../widgets/profile_form.dart'; // Import the widget that handles the profile form.
-import '../widgets/related_person_card.dart'; // Import the widget for related person card.
+import 'package:image_picker/image_picker.dart';
+import '../widgets/profile_form.dart';
+import '../widgets/related_person_card.dart';
 
 class ProfilePage extends StatefulWidget {
   final bool isCaretaker;
@@ -23,6 +26,9 @@ class _ProfilePageState extends State<ProfilePage> {
   late TextEditingController nameController;
   late TextEditingController ageController;
   late String selectedGender;
+  File? _imageFile; // Store the selected image
+
+  final ImagePicker _picker = ImagePicker(); // Initialize the image picker
 
   @override
   void initState() {
@@ -34,7 +40,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    // Define different lists based on the user role (Elderly or Caretaker)
     List<Map<String, String>> relatedPersons = widget.isCaretaker
         ? [
       {"name": "John Doe", "age": "75"},
@@ -48,58 +53,116 @@ class _ProfilePageState extends State<ProfilePage> {
     return Scaffold(
       appBar: _buildAppBar(),
       body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildProfileAvatar(),
-              const SizedBox(height: 20),
-              ProfileForm(
-                nameController: nameController,
-                ageController: ageController,
-                isEditing: isEditing,
-                genderOptions: ["Female", "Male", "Others"],
-                selectedGender: selectedGender,
-                onGenderChanged: (String? newValue) {
-                  if (newValue != null) {
-                    setState(() {
-                      selectedGender = newValue;
-                    });
-                  }
-                },
-                onEditingChanged: () {
-                  setState(() {
-                    isEditing = !isEditing;
-                  });
-                },
-              ),
-              SizedBox(
-                width: double.infinity, // Ensures the card does not exceed screen width
-                child: RelatedPersonCard(
-                  isCaretaker: widget.isCaretaker, // Pass correct role flag
-                  relatedPersons: relatedPersons, // Pass correct list based on the role
-                ),
-              ),
-            ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildProfileAvatar(),
+            _buildPersonalInformation(relatedPersons),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileAvatar() {
+    return GestureDetector(
+      onTap: _showImageSourceDialog, // Open dialog to choose image source
+      child: Container(
+        height: MediaQuery.of(context).size.height * 0.35,
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: _imageFile == null
+                ? const AssetImage('assets/profile_picture.jpg')
+                : FileImage(_imageFile!) as ImageProvider,
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Center(
+          child: CircleAvatar(
+            radius: 50,
+            backgroundColor: Colors.grey[300],
+            backgroundImage: _imageFile == null
+                ? const AssetImage('assets/profile_picture.jpg')
+                : FileImage(_imageFile!) as ImageProvider,
+            child: const Icon(Icons.camera_alt, size: 50, color: Colors.white),
           ),
         ),
       ),
     );
   }
 
-  // Create a separate method to handle the profile avatar
-  Widget _buildProfileAvatar() {
-    return Center(
-      child: CircleAvatar(
-        radius: 50,
-        backgroundColor: Colors.grey[300],
-        child: const Icon(Icons.person, size: 50, color: Colors.white),
+  void _showImageSourceDialog() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Wrap(
+        children: [
+          ListTile(
+            leading: const Icon(Icons.photo_library),
+            title: const Text('Choose from Gallery'),
+            onTap: () {
+              Navigator.pop(context);
+              _pickImage(ImageSource.gallery);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.camera_alt),
+            title: const Text('Take a Photo'),
+            onTap: () {
+              Navigator.pop(context);
+              _pickImage(ImageSource.camera);
+            },
+          ),
+        ],
       ),
     );
   }
 
-  // Create a separate method for the app bar
+  Future<void> _pickImage(ImageSource source) async {
+    final pickedFile = await _picker.pickImage(source: source);
+    if (pickedFile != null) {
+      setState(() {
+        _imageFile = File(pickedFile.path); // Convert XFile to File
+      });
+    }
+  }
+
+  Widget _buildPersonalInformation(List<Map<String, String>> relatedPersons) {
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ProfileForm(
+            nameController: nameController,
+            ageController: ageController,
+            isEditing: isEditing,
+            genderOptions: ["Female", "Male", "Others"],
+            selectedGender: selectedGender,
+            onGenderChanged: (String? newValue) {
+              if (newValue != null) {
+                setState(() {
+                  selectedGender = newValue;
+                });
+              }
+            },
+            onEditingChanged: () {
+              setState(() {
+                isEditing = !isEditing;
+              });
+            },
+          ),
+          SizedBox(
+            width: double.infinity,
+            child: RelatedPersonCard(
+              isCaretaker: widget.isCaretaker,
+              relatedPersons: relatedPersons,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   AppBar _buildAppBar() {
     return AppBar(
       leading: IconButton(
@@ -108,10 +171,10 @@ class _ProfilePageState extends State<ProfilePage> {
           Navigator.pop(context, {
             "name": nameController.text,
             "age": ageController.text,
-          }); // Removed 'gender' from pop result
+          });
         },
       ),
-      title: const Text("Profile"),
+      title: const Text("Profile Details"),
       actions: [
         IconButton(
           icon: Icon(isEditing ? Icons.check : Icons.edit),
