@@ -65,7 +65,6 @@ class MedicationTrackerApp extends StatelessWidget {
         '/settings': (context) => SettingsPage(
             name: 'Alex Smith',
             age: '30',
-            gender: 'Male',
             isCaretaker: false,
         ),
       },

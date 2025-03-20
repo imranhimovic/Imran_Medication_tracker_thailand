@@ -10,13 +10,11 @@ import 'package:medicine_tracker/app_settings.dart';
 class SettingsPage extends StatefulWidget {
   String name;
   String age;
-  String gender;
   final bool isCaretaker;
 
   SettingsPage({
     required this.name,
     required this.age,
-    required this.gender,
     required this.isCaretaker,
   });
 
@@ -25,6 +23,23 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
+  late String name;
+  late String age;
+
+  @override
+  void initState() {
+    super.initState();
+    name = widget.name;
+    age = widget.age;
+  }
+
+  void updateProfile(String newName, String newAge) {
+    setState(() {
+      name = newName;
+      age = newAge;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = Provider.of<AppSettings>(context);
@@ -45,19 +60,19 @@ class _SettingsPageState extends State<SettingsPage> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             ProfileCard(
-              name: widget.name,
-              age: widget.age,
-              gender: widget.gender,
+              name: name,
+              age: age,
               isCaretaker: widget.isCaretaker,
+              onUpdate: updateProfile, // Pass update function to ProfileCard
             ),
             const SizedBox(height: 20),
             SizedBox(
-              width: double.infinity, // Ensures full width
+              width: double.infinity,
               child: FontSizeCard(),
             ),
             const SizedBox(height: 10),
             SizedBox(
-              width: double.infinity, // Ensures full width
+              width: double.infinity,
               child: LanguageCard(),
             ),
           ],

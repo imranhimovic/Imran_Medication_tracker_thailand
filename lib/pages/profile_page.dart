@@ -6,14 +6,12 @@ class ProfilePage extends StatefulWidget {
   final bool isCaretaker;
   String name;
   String age;
-  String gender;
 
   ProfilePage({
     super.key,
     required this.isCaretaker,
     required this.name,
     required this.age,
-    required this.gender,
   });
 
   @override
@@ -31,7 +29,7 @@ class _ProfilePageState extends State<ProfilePage> {
     super.initState();
     nameController = TextEditingController(text: widget.name);
     ageController = TextEditingController(text: widget.age);
-    selectedGender = widget.gender;
+    selectedGender = "Male"; // Default gender, update if needed
   }
 
   @override
@@ -39,8 +37,8 @@ class _ProfilePageState extends State<ProfilePage> {
     // Define different lists based on the user role (Elderly or Caretaker)
     List<Map<String, String>> relatedPersons = widget.isCaretaker
         ? [
-      {"name": "John Doe", "age": "75", "gender": "Male"},
-      {"name": "Jane Smith", "age": "80", "gender": "Female"},
+      {"name": "John Doe", "age": "75"},
+      {"name": "Jane Smith", "age": "80"}
     ]
         : [
       {"name": "Robert Johnson", "age": "60", "gender": "Male"},
@@ -110,8 +108,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Navigator.pop(context, {
             "name": nameController.text,
             "age": ageController.text,
-            "gender": selectedGender,
-          });
+          }); // Removed 'gender' from pop result
         },
       ),
       title: const Text("Profile"),
