@@ -1,68 +1,67 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:provider/provider.dart';
-import 'bloc/user_bloc.dart';
-import 'services/api_service.dart';
-import 'services/localization_service.dart';
-import 'pages/home_page.dart';
-import 'pages/login_page.dart';
-import 'pages/medicationlog_page.dart';
-import 'pages/reminders_page.dart';
-import 'pages/settings_page.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'pages/login/login_page.dart';
+import 'pages/home/home_page.dart';
 
-void main() {
-  runApp(
-    MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (context) => UserBloc(ApiService())),
-      ],
-      child: ChangeNotifierProvider(
-        create: (context) => AppSettings(),
-        child: MedicationTrackerApp(),
-      ),
-    ),
-  );
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized(); // Ensure Flutter is initialized before clearing SharedPreferences
+  await clearSharedPreferences(); // Clear SharedPreferences before starting the app
+  runApp(MyApp());
+}
+// Function to clear SharedPreferences
+Future<void> clearSharedPreferences() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.clear(); // Clear all stored data
+  print('SharedPreferences cleared');
 }
 
-class MedicationTrackerApp extends StatelessWidget {
+class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final settings = Provider.of<AppSettings>(context);
-
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Medication Tracker',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        textTheme: TextTheme(
-          bodyLarge: TextStyle(fontSize: settings.textSize),
-          bodyMedium: TextStyle(fontSize: settings.textSize),
-          titleLarge: TextStyle(fontSize: settings.textSize + 2, fontWeight: FontWeight.bold),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ButtonStyle(
-            textStyle: MaterialStateProperty.all<TextStyle>(
-              TextStyle(fontSize: settings.textSize),
-            ),
-          ),
-        ),
-      ),
-      locale: settings.locale,
-      supportedLocales: [Locale('en'), Locale('th')],
-      localizationsDelegates: [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-      ],
-      initialRoute: '/login',
-      routes: {
-        '/login': (context) => LoginPage(),
-        '/home': (context) => HomePage(),
-        '/medication_log': (context) => MedicationLogPage(),
-        '/reminders': (context) => reminders_page(),
-        '/settings': (context) => SettingsPage(),
-      },
+      title: 'Medication App',
+      theme: ThemeData(primarySwatch: Colors.blue),
+      home: SplashScreen(),
+    );
+  }
+}
+
+class SplashScreen extends StatefulWidget {
+  @override
+  _SplashScreenState createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    checkLoginStatus();
+  }
+
+  Future<void> checkLoginStatus() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final elderlyId=prefs.getInt('elderly_id');
+
+    if (token != null && elderlyId !=null) {
+      // Navigate to Home Page if token exists
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => HomePage(elderlyId: elderlyId)),
+      );
+    } else {
+      // Navigate to Login Page if no token && elderlyId
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => LoginPage()),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 }

@@ -1,0 +1,158 @@
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:medicine_tracker/globals.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
+import '../history/medication_history_calendar.dart';
+import '../medication/add_medication_page.dart';
+import '../settings/settings_page.dart';
+
+
+class HomePage extends StatefulWidget {
+  final int elderlyId;
+
+  HomePage({required this.elderlyId});
+
+  @override
+  _HomePageState createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  List<dynamic> medications = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchMedications();
+  }
+
+  // Function to fetch medications
+  Future<void> fetchMedications() async {
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      // Retrieve the token from SharedPreferences
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token'); // Replace 'auth_token' with your key
+
+      if (token == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Authorization token not found')),
+        );
+        return;
+      }
+
+      // Make the HTTP GET request with the Authorization header
+      final response = await http.get(
+        Uri.parse('http://54.254.89.173:80/api/reminders/${widget.elderlyId}'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token', // Add the Authorization header
+        },
+      );
+
+      print('Response Status Code: ${response.statusCode}');
+      print('Response Body: ${response.body}');
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        setState(() {
+          medications = data;
+        });
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to fetch medications for ${widget.elderlyId}')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('An error occurred: $e')),
+      );
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+
+  // Navigate to Add Medication Page
+  Future<void> navigateToAddMedication() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddMedicationPage(elderlyId: widget.elderlyId),
+      ),
+    );
+
+    if (result == true) {
+      fetchMedications(); // Refresh medications after adding a new one
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: PageView(
+        scrollDirection: Axis.vertical, // Elevator scroll design
+        children: [
+          // Medication List Page
+          Scaffold(
+            appBar: AppBar(
+              title: Text('Home Page'),
+              actions: [
+                IconButton(
+                  icon: Icon(Icons.add),
+                  onPressed: navigateToAddMedication, // Navigate to Add Medication Page
+                ),
+              ],
+            ),
+            body: isLoading
+                ? Center(child: CircularProgressIndicator())
+                : medications.isEmpty
+                ? Center(child: Text('No medications found for ${widget.elderlyId}'))
+                : ListView.builder(
+              physics: NeverScrollableScrollPhysics(), // Disable ListView scrolling
+              shrinkWrap: true,
+              itemCount: medications.length,
+              itemBuilder: (context, index) {
+                final medication = medications[index];
+                return Card(
+                  elevation: 4,
+                  margin: EdgeInsets.symmetric(vertical: 8),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          medication['medication_name'] ?? 'Unknown Medication',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(height: 8),
+                        Text('Dosage: ${medication['dosage'] ?? 'N/A'}'),
+                        Text('Time: ${medication['scheduled_time'] ?? 'N/A'}'),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+          // History Calendar Page
+          MedicationHistoryPage(elderlyId: widget.elderlyId),
+          //Setting Page
+          // Settings Page
+          SettingsPage(elderlyFirstName: globalElderlyFirstName.toString(), elderlyLastName: globalElderlyLastName.toString(), elderlyId: widget.elderlyId), // Pass the elderly's first name to the Settings Page
+
+
+        ],
+      ),
+    );
+  }
+}
