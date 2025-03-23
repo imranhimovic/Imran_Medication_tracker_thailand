@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:intl/intl.dart'; // Import the intl package
+import 'package:intl/intl.dart'; // For formatting the timestamp
 import 'package:shared_preferences/shared_preferences.dart'; // For token storage
 
 class MedicationListPage extends StatefulWidget {
   final int elderlyId;
   final DateTime selectedDate;
-
 
   MedicationListPage({required this.elderlyId, required this.selectedDate});
 
@@ -16,8 +15,7 @@ class MedicationListPage extends StatefulWidget {
 }
 
 class _MedicationListPageState extends State<MedicationListPage> {
-  List<dynamic> allMedications = []; // Define allMedications as a class-level variable
-  List<dynamic> filteredMedications = []; // Store filtered medications for the selected date
+  List<dynamic> medicationHistory = []; // Store the medication history
   bool isLoading = true;
 
   @override
@@ -46,10 +44,14 @@ class _MedicationListPageState extends State<MedicationListPage> {
       // Format the selected date as YYYY-MM-DD
       final selectedDateString = widget.selectedDate.toIso8601String().split("T")[0];
 
+      // Calculate the end date (one day after the selected date)
+      final endDate = widget.selectedDate.add(Duration(days: 1));
+      final endDateString = endDate.toIso8601String().split("T")[0];
+
       // Fetch medication history for the selected date
       final response = await http.get(
         Uri.parse(
-          'http://54.254.89.173:80/api/medication_history/${widget.elderlyId}?start_date=$selectedDateString&end_date=$selectedDateString',
+          'http://54.254.89.173:80/api/medication_history/${widget.elderlyId}?start_date=$selectedDateString&end_date=$endDateString',
         ),
         headers: {
           'Content-Type': 'application/json',
@@ -65,13 +67,11 @@ class _MedicationListPageState extends State<MedicationListPage> {
 
         if (data['success'] == true && data['history'] != null) {
           setState(() {
-            allMedications = flattenGroupedHistory(data['history']); // Flatten the grouped history
-            filterMedicationsByDate(); // Filter medications for the selected date
+            medicationHistory = data['history'][selectedDateString]; // Assign the history directly
           });
         } else {
           setState(() {
-            allMedications = [];
-            filteredMedications = [];
+            medicationHistory = [];
           });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('No medication history found')),
@@ -93,41 +93,6 @@ class _MedicationListPageState extends State<MedicationListPage> {
     }
   }
 
-// Function to flatten the grouped history into a list of medication records
-  List<dynamic> flattenGroupedHistory(Map<String, dynamic> groupedHistory) {
-    List<dynamic> flattened = [];
-    groupedHistory.forEach((date, records) {
-      flattened.addAll(records);
-    });
-    return flattened;
-  }
-
-// Function to filter medications by the selected date
-  void filterMedicationsByDate() {
-    final selectedDateString = DateFormat('yyyy-MM-dd').format(widget.selectedDate);
-
-    setState(() {
-      filteredMedications = allMedications.where((medication) {
-        final timestamp = medication['timestamp'];
-        if (timestamp == null) return false;
-
-        try {
-          // Parse the timestamp into a DateTime object
-          final medicationDate = DateTime.parse(timestamp).toLocal();
-
-          // Compare only the date part
-          final medicationDateString = DateFormat('yyyy-MM-dd').format(medicationDate);
-          return medicationDateString == selectedDateString;
-        } catch (e) {
-          print("Error parsing timestamp: $e");
-          return false;
-        }
-      }).toList();
-    });
-
-    print('Filtered Medications: $filteredMedications');
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -140,12 +105,27 @@ class _MedicationListPageState extends State<MedicationListPage> {
       ),
       body: isLoading
           ? Center(child: CircularProgressIndicator())
-          : filteredMedications.isEmpty
+          : medicationHistory.isEmpty
           ? Center(child: Text('No medications found for this date'))
           : ListView.builder(
-        itemCount: filteredMedications.length,
+        itemCount: medicationHistory.length,
         itemBuilder: (context, index) {
-          final medication = filteredMedications[index];
+          final medication = medicationHistory[index];
+          final medicationName = medication['medication_name'] ?? 'Unknown Medication';
+          final status = medication['status'] ?? 'Unknown Status';
+          final timestamp = medication['timestamp'] ?? 'Unknown Time';
+
+          // Format the timestamp to a readable time
+          String formattedTime = 'Unknown Time';
+          try {
+            final dateTime = DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'")
+                .parseUTC(timestamp)
+                .toLocal();
+            formattedTime = DateFormat('hh:mm a').format(dateTime); // Format as HH:MM AM/PM
+          } catch (e) {
+            print("Error parsing timestamp: $e");
+          }
+
           return Card(
             elevation: 4,
             margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
@@ -155,16 +135,15 @@ class _MedicationListPageState extends State<MedicationListPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    medication['medication_name'] ?? 'Unknown Medication',
+                    medicationName,
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   SizedBox(height: 8),
-                  Text('Dosage: ${medication['dosage'] ?? 'N/A'}'),
-                  Text('Status: ${medication['status'] ?? 'N/A'}'),
-                  Text('Note: ${medication['note'] ?? 'N/A'}'),
+                  Text('Status: $status'),
+                  Text('Time: $formattedTime'),
                 ],
               ),
             ),
