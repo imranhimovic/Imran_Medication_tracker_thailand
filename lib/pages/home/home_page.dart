@@ -3,10 +3,11 @@ import 'package:http/http.dart' as http;
 import 'package:medicine_tracker/globals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
+import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import '../history/medication_history_calendar.dart';
 import '../medication/add_medication_page.dart';
+import '../activity/add_activity_page.dart';
 import '../settings/settings_page.dart';
-
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
@@ -91,6 +92,16 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  // Navigate to Add Activity Page
+  Future<void> navigateToAddActivity() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddActivityPage(elderlyId: widget.elderlyId),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -101,12 +112,6 @@ class _HomePageState extends State<HomePage> {
           Scaffold(
             appBar: AppBar(
               title: Text('Home Page'),
-              actions: [
-                IconButton(
-                  icon: Icon(Icons.add),
-                  onPressed: navigateToAddMedication, // Navigate to Add Medication Page
-                ),
-              ],
             ),
             body: isLoading
                 ? Center(child: CircularProgressIndicator())
@@ -146,11 +151,37 @@ class _HomePageState extends State<HomePage> {
 
           // History Calendar Page
           MedicationHistoryPage(elderlyId: widget.elderlyId),
-          //Setting Page
+
           // Settings Page
-          SettingsPage(elderlyFirstName: globalElderlyFirstName.toString(), elderlyLastName: globalElderlyLastName.toString(), elderlyId: widget.elderlyId), // Pass the elderly's first name to the Settings Page
-
-
+          SettingsPage(
+            elderlyFirstName: globalElderlyFirstName.toString(),
+            elderlyLastName: globalElderlyLastName.toString(),
+            elderlyId: widget.elderlyId,
+          ),
+        ],
+      ),
+      floatingActionButton: SpeedDial(
+        animatedIcon: AnimatedIcons.view_list, // Main FAB icon
+        backgroundColor: Colors.blue,
+        overlayColor: Colors.black,
+        overlayOpacity: 0.5,
+        spacing: 10, // Space between the main FAB and child FABs
+        spaceBetweenChildren: 10, // Space between child FABs
+        children: [
+          // Add Medication Button
+          SpeedDialChild(
+            child: Icon(Icons.medication),
+            label: 'Add Medication',
+            backgroundColor: Colors.green,
+            onTap: navigateToAddMedication, // Navigate to Add Medication Page
+          ),
+          // Add Activity Button
+          SpeedDialChild(
+            child: Icon(Icons.directions_run),
+            label: 'Add Activity',
+            backgroundColor: Colors.orange,
+            onTap: navigateToAddActivity, // Navigate to Add Activity Page
+          ),
         ],
       ),
     );
