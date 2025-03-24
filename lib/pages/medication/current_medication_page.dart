@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
+import '../../widgets/custom_cards.dart';
+import '../../widgets/custom_buttons.dart';
+
+class CurrentMedicationPage extends StatefulWidget {
+  final int elderlyId;
+
+  const CurrentMedicationPage({super.key, required this.elderlyId});
+
+  @override
+  State<CurrentMedicationPage> createState() => _CurrentMedicationPageState();
+}
+
+class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
+  List<dynamic> medications = [];
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchMedications();
+  }
+
+  Future<void> fetchMedications() async {
+    setState(() => isLoading = true);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+
+      if (token == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Authorization token not found')),
+        );
+        return;
+      }
+
+      final response = await http.get(
+        Uri.parse('http://54.254.89.173:80/api/reminders/${widget.elderlyId}'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        setState(() => medications = data);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to fetch medications')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('An error occurred: $e')),
+      );
+    } finally {
+      setState(() => isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 48, 16, 12),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(12),
+              topRight: Radius.circular(12),
+              bottomLeft: Radius.circular(24),
+              bottomRight: Radius.circular(24),
+            ),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 8),
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Center(
+                child: Text(
+                  'Medication for Today',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : medications.isEmpty
+                          ? const Center(child: Text('No medications found'))
+                          : ListView.builder(
+                              itemCount: medications.length,
+                              itemBuilder: (context, index) {
+                                final med = medications[index];
+                                return CustomMedicationCard(
+                                  name: med['medication_name'] ?? 'Unknown',
+                                  dosage: med['dosage'] ?? 'N/A',
+                                  time: med['scheduled_time'] ?? 'N/A',
+                                  tagText: med['note'] ?? 'Before eat',
+                                  imageUrl: med['image_url'] ?? '',
+                                );
+                              },
+                            ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              ModalCloseButton(onPressed: () => Navigator.pop(context)),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

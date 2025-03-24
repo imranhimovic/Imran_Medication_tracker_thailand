@@ -5,7 +5,7 @@ import 'medication_list_page.dart';
 class MedicationHistoryPage extends StatefulWidget {
   final int elderlyId;
 
-  MedicationHistoryPage({required this.elderlyId});
+  const MedicationHistoryPage({super.key, required this.elderlyId});
 
   @override
   _MedicationHistoryPageState createState() => _MedicationHistoryPageState();

@@ -5,8 +5,11 @@ class SettingsPage extends StatelessWidget {
   final String elderlyLastName;
   final int elderlyId;
 
-
-  SettingsPage({required this.elderlyFirstName, required this.elderlyLastName, required this.elderlyId });
+  const SettingsPage(
+      {super.key,
+      required this.elderlyFirstName,
+      required this.elderlyLastName,
+      required this.elderlyId});
 
   @override
   Widget build(BuildContext context) {
