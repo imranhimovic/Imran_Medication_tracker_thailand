@@ -4,10 +4,12 @@ import 'package:medicine_tracker/globals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import '../activity/measurement_page.dart';
 import '../history/medication_history_calendar.dart';
 import '../medication/add_medication_page.dart';
 import '../activity/add_activity_page.dart';
 import '../settings/settings_page.dart';
+
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
@@ -148,7 +150,7 @@ class _HomePageState extends State<HomePage> {
               },
             ),
           ),
-
+          MeasurementPage(elderlyId: widget.elderlyId),
           // History Calendar Page
           MedicationHistoryPage(elderlyId: widget.elderlyId),
 
@@ -158,6 +160,7 @@ class _HomePageState extends State<HomePage> {
             elderlyLastName: globalElderlyLastName.toString(),
             elderlyId: widget.elderlyId,
           ),
+
         ],
       ),
       floatingActionButton: SpeedDial(
