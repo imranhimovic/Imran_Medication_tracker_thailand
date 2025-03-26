@@ -9,6 +9,7 @@ import '../../widgets/custom_cards.dart';
 import '../../widgets/custom_buttons.dart';
 import '../../widgets/live_time_text.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
+import '../activity/add_activity_page.dart';
 import '../activity/measurement_page.dart';
 import '../history/medication_history_calendar.dart';
 import '../medication/add_medication_page.dart';
