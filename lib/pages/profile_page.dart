@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../widgets/profile_form.dart';
 import '../widgets/related_person_card.dart';
+import 'package:medicine_tracker/services/shared_preference_service.dart';
 
 class ProfilePage extends StatefulWidget {
   final bool isCaretaker;
@@ -26,16 +27,16 @@ class _ProfilePageState extends State<ProfilePage> {
   late TextEditingController nameController;
   late TextEditingController ageController;
   late String selectedGender;
-  File? _imageFile; // Store the selected image
+  File? _imageFile;
 
-  final ImagePicker _picker = ImagePicker(); // Initialize the image picker
+  final ImagePicker _picker = ImagePicker();
 
   @override
   void initState() {
     super.initState();
     nameController = TextEditingController(text: widget.name);
     ageController = TextEditingController(text: widget.age);
-    selectedGender = "Male"; // Default gender, update if needed
+    selectedGender = "Male";
   }
 
   @override
@@ -66,7 +67,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Widget _buildProfileAvatar() {
     return GestureDetector(
-      onTap: _showImageSourceDialog, // Open dialog to choose image source
+      onTap: _showImageSourceDialog,
       child: Container(
         height: MediaQuery.of(context).size.height * 0.35,
         decoration: BoxDecoration(
@@ -121,7 +122,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final pickedFile = await _picker.pickImage(source: source);
     if (pickedFile != null) {
       setState(() {
-        _imageFile = File(pickedFile.path); // Convert XFile to File
+        _imageFile = File(pickedFile.path);
       });
     }
   }
@@ -182,6 +183,11 @@ class _ProfilePageState extends State<ProfilePage> {
             setState(() {
               isEditing = !isEditing;
             });
+            if (!isEditing) {
+              final settingsService = SettingsService();
+              settingsService.save('name', nameController.text);
+              settingsService.save('age', ageController.text);
+            }
           },
         ),
       ],
