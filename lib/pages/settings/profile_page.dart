@@ -2,20 +2,19 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import '../widgets/profile_form.dart';
-import '../widgets/related_person_card.dart';
+import '../../widgets/profile_form.dart';
 import 'package:medicine_tracker/services/shared_preference_service.dart';
 
 class ProfilePage extends StatefulWidget {
-  final bool isCaretaker;
-  String name;
-  String age;
+  final String elderlyFirstName;
+  final String elderlyLastName;
+  final int elderlyId;
+
 
   ProfilePage({
-    super.key,
-    required this.isCaretaker,
-    required this.name,
-    required this.age,
+    required this.elderlyFirstName,
+    required this.elderlyLastName,
+    required this.elderlyId
   });
 
   @override
@@ -24,9 +23,8 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   bool isEditing = false;
-  late TextEditingController nameController;
-  late TextEditingController ageController;
-  late String selectedGender;
+  late TextEditingController firstNameController;
+  late TextEditingController lastNameController;
   File? _imageFile;
 
   final ImagePicker _picker = ImagePicker();
@@ -34,23 +32,12 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void initState() {
     super.initState();
-    nameController = TextEditingController(text: widget.name);
-    ageController = TextEditingController(text: widget.age);
-    selectedGender = "Male";
+    firstNameController = TextEditingController(text: widget.elderlyFirstName);
+    lastNameController = TextEditingController(text: widget.elderlyLastName);
   }
 
   @override
   Widget build(BuildContext context) {
-    List<Map<String, String>> relatedPersons = widget.isCaretaker
-        ? [
-      {"name": "John Doe", "age": "75"},
-      {"name": "Jane Smith", "age": "80"}
-    ]
-        : [
-      {"name": "Robert Johnson", "age": "60", "gender": "Male"},
-      {"name": "Emily Davis", "age": "55", "gender": "Female"},
-    ];
-
     return Scaffold(
       appBar: _buildAppBar(),
       body: SingleChildScrollView(
@@ -58,7 +45,7 @@ class _ProfilePageState extends State<ProfilePage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildProfileAvatar(),
-            _buildPersonalInformation(relatedPersons),
+            _buildPersonalInformation(),
           ],
         ),
       ),
@@ -127,37 +114,21 @@ class _ProfilePageState extends State<ProfilePage> {
     }
   }
 
-  Widget _buildPersonalInformation(List<Map<String, String>> relatedPersons) {
+  Widget _buildPersonalInformation() {
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ProfileForm(
-            nameController: nameController,
-            ageController: ageController,
+            firstNameController: firstNameController,
+            lastNameController: lastNameController,
             isEditing: isEditing,
-            genderOptions: ["Female", "Male", "Others"],
-            selectedGender: selectedGender,
-            onGenderChanged: (String? newValue) {
-              if (newValue != null) {
-                setState(() {
-                  selectedGender = newValue;
-                });
-              }
-            },
             onEditingChanged: () {
               setState(() {
                 isEditing = !isEditing;
               });
             },
-          ),
-          SizedBox(
-            width: double.infinity,
-            child: RelatedPersonCard(
-              isCaretaker: widget.isCaretaker,
-              relatedPersons: relatedPersons,
-            ),
           ),
         ],
       ),
@@ -170,8 +141,8 @@ class _ProfilePageState extends State<ProfilePage> {
         icon: const Icon(Icons.close),
         onPressed: () {
           Navigator.pop(context, {
-            "name": nameController.text,
-            "age": ageController.text,
+            "Firstname": firstNameController.text,
+            "Lastname": lastNameController.text,
           });
         },
       ),
@@ -185,8 +156,8 @@ class _ProfilePageState extends State<ProfilePage> {
             });
             if (!isEditing) {
               final settingsService = SettingsService();
-              settingsService.save('name', nameController.text);
-              settingsService.save('age', ageController.text);
+              settingsService.save('Firstname', firstNameController.text);
+              settingsService.save('Lastname', lastNameController.text);
             }
           },
         ),

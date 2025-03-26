@@ -2,12 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'pages/login/login_page.dart';
 import 'pages/home/home_page.dart';
+import 'pages/settings/settings_page.dart';
+import 'package:provider/provider.dart';
+import 'package:medicine_tracker/app_settings.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized(); // Ensure Flutter is initialized before clearing SharedPreferences
   await clearSharedPreferences(); // Clear SharedPreferences before starting the app
-  runApp(MyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => AppSettings()),
+      ],
+      child: MyApp(),
+    ),
+  );
 }
+
 // Function to clear SharedPreferences
 Future<void> clearSharedPreferences() async {
   final prefs = await SharedPreferences.getInstance();
@@ -41,9 +52,9 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> checkLoginStatus() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
-    final elderlyId=prefs.getInt('elderly_id');
+    final elderlyId = prefs.getInt('elderly_id');
 
-    if (token != null && elderlyId !=null) {
+    if (token != null && elderlyId != null) {
       // Navigate to Home Page if token exists
       Navigator.pushReplacement(
         context,
