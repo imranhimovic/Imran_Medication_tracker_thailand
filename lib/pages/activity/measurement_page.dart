@@ -62,6 +62,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
         final bpData = jsonDecode(bpResponse.body);
         final sugarData = jsonDecode(sugarResponse.body);
 
+        print(bpData);
         setState(() {
           mostRecentBP = getMostRecentRecord(bpData['history']);
           mostRecentSugar = getMostRecentRecord(sugarData['history']);
@@ -82,22 +83,21 @@ class _MeasurementPageState extends State<MeasurementPage> {
     }
   }
 
-  // Get the most recent record from the history
+// Get the most recent record from the history without parsing timestamps
   Map<String, dynamic>? getMostRecentRecord(Map<String, dynamic> history) {
-    Map<String, dynamic>? mostRecent;
-    DateTime? mostRecentTimestamp;
+    if (history.isEmpty) return null;
 
-    history.forEach((date, records) {
-      for (var record in records) {
-        final timestamp = DateTime.parse(record['timestamp']);
-        if (mostRecentTimestamp == null || timestamp.isAfter(mostRecentTimestamp!)) {
-          mostRecentTimestamp = timestamp;
-          mostRecent = record;
-        }
-      }
-    });
+    // Sort the date keys
+    final sortedDates = history.keys.toList()..sort();
 
-    return mostRecent;
+    // Get the last date key
+    final lastDateKey = sortedDates.last;
+
+    // Get the list of records for the last date key
+    final lastDateRecords = history[lastDateKey];
+
+    // Return the last record of the last date key
+    return lastDateRecords.isNotEmpty ? lastDateRecords.last : null;
   }
 
   @override
