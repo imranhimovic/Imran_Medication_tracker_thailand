@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:medicine_tracker/pages/settings/profile_page.dart';
 import 'package:provider/provider.dart';
@@ -7,12 +9,14 @@ class ProfileCard extends StatelessWidget {
   final String elderlyFirstName;
   final String elderlyLastName;
   final int elderlyId;
-  final Function(String, String) onUpdate; // Callback function
+  final String? profileImage;  // Nullable image path
+  final Function(String, String, String?) onUpdate; // Update with image parameter
 
   const ProfileCard({
     required this.elderlyFirstName,
     required this.elderlyLastName,
     required this.elderlyId,
+    this.profileImage, // Allow passing a null image
     required this.onUpdate, // Add required parameter
   });
 
@@ -34,7 +38,11 @@ class ProfileCard extends StatelessWidget {
         );
 
         if (updatedProfile != null) {
-          onUpdate(updatedProfile["elderlyFirstName"], updatedProfile["elderlyLastName"]); // Update state
+          onUpdate(
+            updatedProfile["Firstname"],
+            updatedProfile["Lastname"],
+            updatedProfile["ImageFile"], // Update image path as well
+          ); // Update state
         }
       },
       child: Card(
@@ -51,26 +59,28 @@ class ProfileCard extends StatelessWidget {
                 flex: 3,
                 child: CircleAvatar(
                   radius: 40,
-                  child: Icon(Icons.person, size: 40),
+                  backgroundImage: profileImage != null
+                      ? FileImage(File(profileImage!)) // Display uploaded image
+                      : const AssetImage('assets/profile_picture.jpg') as ImageProvider,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                flex: 7,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      elderlyFirstName,
-                      style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
-                    ),
-                    SizedBox(height: 4), // Adds some spacing between first and last name
-                    Text(
-                      elderlyLastName,
-                      style: TextStyle(fontSize: 25),
-                    ),
-                  ],
-                )
+                  flex: 7,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        elderlyFirstName,
+                        style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+                      ),
+                      SizedBox(height: 4), // Adds some spacing between first and last name
+                      Text(
+                        elderlyLastName,
+                        style: TextStyle(fontSize: 25),
+                      ),
+                    ],
+                  )
               ),
               const Icon(Icons.arrow_forward_ios),
             ],

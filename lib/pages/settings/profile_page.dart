@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../widgets/profile_form.dart';
@@ -10,11 +9,10 @@ class ProfilePage extends StatefulWidget {
   final String elderlyLastName;
   final int elderlyId;
 
-
   ProfilePage({
     required this.elderlyFirstName,
     required this.elderlyLastName,
-    required this.elderlyId
+    required this.elderlyId,
   });
 
   @override
@@ -143,6 +141,7 @@ class _ProfilePageState extends State<ProfilePage> {
           Navigator.pop(context, {
             "Firstname": firstNameController.text,
             "Lastname": lastNameController.text,
+            "ImageFile": _imageFile?.path,
           });
         },
       ),
@@ -158,6 +157,10 @@ class _ProfilePageState extends State<ProfilePage> {
               final settingsService = SettingsService();
               settingsService.save('Firstname', firstNameController.text);
               settingsService.save('Lastname', lastNameController.text);
+              // Save the image file path as well
+              if (_imageFile != null) {
+                settingsService.save('ProfileImage', _imageFile!.path);
+              }
             }
           },
         ),

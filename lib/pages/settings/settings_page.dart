@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../services/shared_preference_service.dart';
 import 'profile_page.dart';
 import 'package:medicine_tracker/services/localization_service.dart';
 import 'package:medicine_tracker/widgets/profile_card.dart';
@@ -26,19 +27,33 @@ class _SettingsPageState extends State<SettingsPage> {
   late String elderlyFirstName;
   late String elderlyLastName;
   late int elderlyId;
+  late String? profileImage;
 
   @override
   void initState() {
     super.initState();
     elderlyFirstName = widget.elderlyFirstName;
     elderlyLastName = widget.elderlyLastName;
-    elderlyId= widget.elderlyId;
+    elderlyId = widget.elderlyId;
+    profileImage = null;  // Initially no image
+
+    // Load the saved profile image path (if any)
+    _loadProfileImage();
   }
 
-  void updateProfile(String newFirstName, String newLastName) {
+  Future<void> _loadProfileImage() async {
+    final settingsService = SettingsService();
+    final imagePath = await settingsService.get<String>('ProfileImage');
+    setState(() {
+      profileImage = imagePath;
+    });
+  }
+
+  void updateProfile(String newFirstName, String newLastName, String? newImage) {
     setState(() {
       elderlyFirstName = newFirstName;
       elderlyLastName = newLastName;
+      profileImage = newImage; // Update image as well
     });
   }
 
@@ -65,6 +80,7 @@ class _SettingsPageState extends State<SettingsPage> {
               elderlyFirstName: elderlyFirstName,
               elderlyLastName: elderlyLastName,
               elderlyId: elderlyId,
+              profileImage: profileImage, // Pass the profile image
               onUpdate: updateProfile, // Pass update function to ProfileCard
             ),
             const SizedBox(height: 20),
