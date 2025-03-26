@@ -4,10 +4,12 @@ import 'pages/login/login_page.dart';
 import 'pages/home/home_page.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized(); // Ensure Flutter is initialized before clearing SharedPreferences
+  WidgetsFlutterBinding
+      .ensureInitialized(); // Ensure Flutter is initialized before clearing SharedPreferences
   await clearSharedPreferences(); // Clear SharedPreferences before starting the app
   runApp(MyApp());
 }
+
 // Function to clear SharedPreferences
 Future<void> clearSharedPreferences() async {
   final prefs = await SharedPreferences.getInstance();
@@ -16,17 +18,21 @@ Future<void> clearSharedPreferences() async {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Medication App',
-      theme: ThemeData(primarySwatch: Colors.blue),
+      theme: ThemeData(primarySwatch: Colors.blue, fontFamily: 'Poppins'),
       home: SplashScreen(),
     );
   }
 }
 
 class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
   @override
   _SplashScreenState createState() => _SplashScreenState();
 }
@@ -41,9 +47,9 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> checkLoginStatus() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
-    final elderlyId=prefs.getInt('elderly_id');
+    final elderlyId = prefs.getInt('elderly_id');
 
-    if (token != null && elderlyId !=null) {
+    if (token != null && elderlyId != null) {
       // Navigate to Home Page if token exists
       Navigator.pushReplacement(
         context,

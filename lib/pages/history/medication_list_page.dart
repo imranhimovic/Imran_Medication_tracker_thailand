@@ -8,7 +8,8 @@ class MedicationListPage extends StatefulWidget {
   final int elderlyId;
   final DateTime selectedDate;
 
-  MedicationListPage({required this.elderlyId, required this.selectedDate});
+  const MedicationListPage(
+      {super.key, required this.elderlyId, required this.selectedDate});
 
   @override
   _MedicationListPageState createState() => _MedicationListPageState();
@@ -32,7 +33,8 @@ class _MedicationListPageState extends State<MedicationListPage> {
     try {
       // Retrieve the token from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token'); // Replace 'auth_token' with your key
+      final token =
+          prefs.getString('auth_token'); // Replace 'auth_token' with your key
 
       if (token == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -42,7 +44,8 @@ class _MedicationListPageState extends State<MedicationListPage> {
       }
 
       // Format the selected date as YYYY-MM-DD
-      final selectedDateString = widget.selectedDate.toIso8601String().split("T")[0];
+      final selectedDateString =
+          widget.selectedDate.toIso8601String().split("T")[0];
 
       // Calculate the end date (one day after the selected date)
       final endDate = widget.selectedDate.add(Duration(days: 1));
@@ -67,7 +70,8 @@ class _MedicationListPageState extends State<MedicationListPage> {
 
         if (data['success'] == true && data['history'] != null) {
           setState(() {
-            medicationHistory = data['history'][selectedDateString]; // Assign the history directly
+            medicationHistory = data['history']
+                [selectedDateString]; // Assign the history directly
           });
         } else {
           setState(() {
@@ -79,7 +83,9 @@ class _MedicationListPageState extends State<MedicationListPage> {
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to fetch medication history: ${response.body}')),
+          SnackBar(
+              content:
+                  Text('Failed to fetch medication history: ${response.body}')),
         );
       }
     } catch (e) {
@@ -97,7 +103,8 @@ class _MedicationListPageState extends State<MedicationListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Medications on ${widget.selectedDate.toLocal().toString().split(" ")[0]}'),
+        title: Text(
+            'Medications on ${widget.selectedDate.toLocal().toString().split(" ")[0]}'),
         leading: IconButton(
           icon: Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
@@ -106,50 +113,53 @@ class _MedicationListPageState extends State<MedicationListPage> {
       body: isLoading
           ? Center(child: CircularProgressIndicator())
           : medicationHistory.isEmpty
-          ? Center(child: Text('No medications found for this date'))
-          : ListView.builder(
-        itemCount: medicationHistory.length,
-        itemBuilder: (context, index) {
-          final medication = medicationHistory[index];
-          final medicationName = medication['medication_name'] ?? 'Unknown Medication';
-          final status = medication['status'] ?? 'Unknown Status';
-          final timestamp = medication['timestamp'] ?? 'Unknown Time';
+              ? Center(child: Text('No medications found for this date'))
+              : ListView.builder(
+                  itemCount: medicationHistory.length,
+                  itemBuilder: (context, index) {
+                    final medication = medicationHistory[index];
+                    final medicationName =
+                        medication['medication_name'] ?? 'Unknown Medication';
+                    final status = medication['status'] ?? 'Unknown Status';
+                    final timestamp = medication['timestamp'] ?? 'Unknown Time';
 
-          // Format the timestamp to a readable time
-          String formattedTime = 'Unknown Time';
-          try {
-            final dateTime = DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'")
-                .parseUTC(timestamp)
-                .toLocal();
-            formattedTime = DateFormat('hh:mm a').format(dateTime); // Format as HH:MM AM/PM
-          } catch (e) {
-            print("Error parsing timestamp: $e");
-          }
+                    // Format the timestamp to a readable time
+                    String formattedTime = 'Unknown Time';
+                    try {
+                      final dateTime =
+                          DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'")
+                              .parseUTC(timestamp)
+                              .toLocal();
+                      formattedTime = DateFormat('hh:mm a')
+                          .format(dateTime); // Format as HH:MM AM/PM
+                    } catch (e) {
+                      print("Error parsing timestamp: $e");
+                    }
 
-          return Card(
-            elevation: 4,
-            margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    medicationName,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text('Status: $status'),
-                  Text('Time: $formattedTime'),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
+                    return Card(
+                      elevation: 4,
+                      margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              medicationName,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            SizedBox(height: 8),
+                            Text('Status: $status'),
+                            Text('Time: $formattedTime'),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
     );
   }
 }
