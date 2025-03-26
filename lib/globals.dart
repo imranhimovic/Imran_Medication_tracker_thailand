@@ -1,4 +1,4 @@
-library globals;
+library;
 
 // Global variable to store elderly_id
 int? globalElderlyId;
@@ -6,4 +6,3 @@ int? globalElderlyId;
 String? globalElderlyFirstName;
 //Global variable to store the elderly lastname
 String? globalElderlyLastName;
-
