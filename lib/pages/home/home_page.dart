@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../widgets/custom_cards.dart';
 import '../../widgets/custom_buttons.dart';
 import '../../widgets/live_time_text.dart';
+import '../activity/measurement_page.dart';
 import '../history/medication_history_calendar.dart';
 import '../medication/add_medication_page.dart';
 import '../settings/settings_page.dart';
@@ -174,6 +175,7 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
 
+          MeasurementPage(elderlyId: widget.elderlyId),
           // ✅ Calendar Page
           MedicationHistoryPage(elderlyId: widget.elderlyId),
 
@@ -183,6 +185,8 @@ class _HomePageState extends State<HomePage> {
             elderlyLastName: globalElderlyLastName.toString(),
             elderlyId: widget.elderlyId,
           ),
+
+
         ],
       ),
     );
