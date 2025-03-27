@@ -4,23 +4,20 @@ import 'package:medicine_tracker/globals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
-
-import '../../widgets/custom_cards.dart';
-import '../../widgets/custom_buttons.dart';
-import '../../widgets/live_time_text.dart';
-import 'package:flutter_speed_dial/flutter_speed_dial.dart';
-import '../activity/add_activity_page.dart';
-import '../activity/measurement_page.dart';
 import '../history/medication_history_calendar.dart';
 import '../medication/add_medication_page.dart';
+import '../activity/add_activity_page.dart';
 import '../settings/settings_page.dart';
 import '../medication/current_medication_page.dart';
-
+import '../../widgets/custom_buttons.dart';
+import '../../widgets/custom_cards.dart';
+import '../../widgets/live_time_text.dart';
+import '../activity/measurement_page.dart';
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
 
-  HomePage({required this.elderlyId});
+  const HomePage({super.key, required this.elderlyId});
 
   @override
   _HomePageState createState() => _HomePageState();
@@ -36,43 +33,35 @@ class _HomePageState extends State<HomePage> {
     fetchMedications();
   }
 
-  // Function to fetch medications
   Future<void> fetchMedications() async {
-    setState(() {
-      isLoading = true;
-    });
+    setState(() => isLoading = true);
 
     try {
-      // Retrieve the token from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token'); // Replace 'auth_token' with your key
+      final token = prefs.getString('auth_token');
 
       if (token == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Authorization token not found')),
+          const SnackBar(content: Text('Authorization token not found')),
         );
         return;
       }
 
-      // Make the HTTP GET request with the Authorization header
       final response = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/reminders/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token', // Add the Authorization header
+          'Authorization': 'Bearer $token',
         },
       );
 
-      print('Response Status Code: ${response.statusCode}');
-      print('Response Body: ${response.body}');
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        setState(() {
-          medications = data;
-        });
+        setState(() => medications = data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to fetch medications for ${widget.elderlyId}')),
+          const SnackBar(content: Text('Failed to fetch medications')),
         );
       }
     } catch (e) {
@@ -80,24 +69,19 @@ class _HomePageState extends State<HomePage> {
         SnackBar(content: Text('An error occurred: $e')),
       );
     } finally {
-      setState(() {
-        isLoading = false;
-      });
+      setState(() => isLoading = false);
     }
   }
 
-  // Navigate to Add Medication Page
   Future<void> navigateToAddMedication() async {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => AddMedicationPage(elderlyId: widget.elderlyId),
+        builder: (context) => AddMedicationPage1(elderlyId: widget.elderlyId),
       ),
     );
 
-    if (result == true) {
-      fetchMedications(); // Refresh medications after adding a new one
-    }
+    if (result == true) fetchMedications();
   }
 
   // Navigate to Add Activity Page
@@ -120,24 +104,12 @@ class _HomePageState extends State<HomePage> {
         children: [
           // Medication List Page
           Scaffold(
-            appBar: AppBar(
-              title: Text('Home Page'),
-            ),
-            body: isLoading
-                ? Center(child: CircularProgressIndicator())
-                : medications.isEmpty
-                ? Center(child: Text('No medications found for ${widget.elderlyId}'))
-                : ListView.builder(
-              physics: NeverScrollableScrollPhysics(), // Disable ListView scrolling
-              shrinkWrap: true,
-              itemCount: medications.length,
-              itemBuilder: (context, index) {
-                final medication = medications[index];
-                return Card(
-                  elevation: 4,
-                  margin: EdgeInsets.symmetric(vertical: 8),
+            body: Stack(
+              children: [
+                SafeArea(
                   child: Padding(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -148,24 +120,72 @@ class _HomePageState extends State<HomePage> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          medication['medication_name'] ?? 'Unknown Medication',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                          dateToday,
+                          style: const TextStyle(
+                              fontSize: 28, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 8),
+                        const LiveTimeText(),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () {
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (_) => CurrentMedicationPage(
+                                  elderlyId: widget.elderlyId,
+                                ),
+                              );
+                            },
+                            child: const Text(
+                              'View More',
+                              style: TextStyle(
+                                fontSize: 12,
+                                decoration: TextDecoration.underline,
+                                color: Colors.black,
+                              ),
+                            ),
                           ),
                         ),
-                        SizedBox(height: 8),
-                        Text('Dosage: ${medication['dosage'] ?? 'N/A'}'),
-                        Text('Time: ${medication['scheduled_time'] ?? 'N/A'}'),
+                        const SizedBox(height: 4),
+                        Expanded(
+                          child: isLoading
+                              ? const Center(child: CircularProgressIndicator())
+                              : medications.isEmpty
+                                  ? const Center(
+                                      child: Text('No medications found'))
+                                  : ListView(
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      children: [
+                                        ...medications.take(3).map((med) {
+                                          return CustomMedicationCard(
+                                            name: med['medication_name'] ??
+                                                'Unknown',
+                                            dosage: med['dosage'] ?? 'N/A',
+                                            time:
+                                                med['scheduled_time'] ?? 'N/A',
+                                            tagText:
+                                                med['note'] ?? 'Before eat',
+                                            imageUrl: med['image_url'] ?? '',
+                                          );
+                                        }).toList(),
+                                        const SizedBox(height: 60),
+                                      ],
+                                    ),
+                        ),
                       ],
                     ),
                   ),
-                );
-              },
+                ),
+              ],
             ),
           ),
           MeasurementPage(elderlyId: widget.elderlyId),
-          // History Calendar Page
+          // Calendar Page
           MedicationHistoryPage(elderlyId: widget.elderlyId),
 
           // Settings Page
@@ -174,32 +194,12 @@ class _HomePageState extends State<HomePage> {
             elderlyLastName: globalElderlyLastName.toString(),
             elderlyId: widget.elderlyId,
           ),
-
         ],
       ),
-      floatingActionButton: SpeedDial(
-        animatedIcon: AnimatedIcons.view_list, // Main FAB icon
-        backgroundColor: Colors.blue,
-        overlayColor: Colors.black,
-        overlayOpacity: 0.5,
-        spacing: 10, // Space between the main FAB and child FABs
-        spaceBetweenChildren: 10, // Space between child FABs
-        children: [
-          // Add Medication Button
-          SpeedDialChild(
-            child: Icon(Icons.medication),
-            label: 'Add Medication',
-            backgroundColor: Colors.green,
-            onTap: navigateToAddMedication, // Navigate to Add Medication Page
-          ),
-          // Add Activity Button
-          SpeedDialChild(
-            child: Icon(Icons.directions_run),
-            label: 'Add Activity',
-            backgroundColor: Colors.orange,
-            onTap: navigateToAddActivity, // Navigate to Add Activity Page
-          ),
-        ],
+      floatingActionButton: CustomSpeedDial(
+        elderlyId: widget.elderlyId,
+        navigateToAddMedication: navigateToAddMedication,
+        navigateToAddActivity: navigateToAddActivity,
       ),
     );
   }

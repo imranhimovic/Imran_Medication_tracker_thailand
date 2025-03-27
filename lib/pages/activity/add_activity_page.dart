@@ -50,7 +50,8 @@ class _AddActivityPageState extends State<AddActivityPage> {
 
       // Send activity_type to the server
       final response = await http.post(
-        Uri.parse('http://54.254.89.173:80/api/activity/elderly/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/activity/elderly/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -180,53 +181,56 @@ class _AddActivityPageState extends State<AddActivityPage> {
       body: isLoading
           ? Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Activity Type Input
-            TextField(
-              controller: activityTypeController,
-              decoration: InputDecoration(labelText: 'Activity Type'),
-            ),
-            SizedBox(height: 16),
+              padding: EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Activity Type Input
+                  TextField(
+                    controller: activityTypeController,
+                    decoration: InputDecoration(labelText: 'Activity Type'),
+                  ),
+                  SizedBox(height: 16),
 
-            // Start Date Input
-            TextField(
-              controller: startDateController,
-              decoration: InputDecoration(labelText: 'Start Date (YYYY-MM-DD)'),
-            ),
-            SizedBox(height: 16),
+                  // Start Date Input
+                  TextField(
+                    controller: startDateController,
+                    decoration:
+                        InputDecoration(labelText: 'Start Date (YYYY-MM-DD)'),
+                  ),
+                  SizedBox(height: 16),
 
-            // End Date Input
-            TextField(
-              controller: endDateController,
-              decoration: InputDecoration(labelText: 'End Date (YYYY-MM-DD)'),
-            ),
-            SizedBox(height: 16),
+                  // End Date Input
+                  TextField(
+                    controller: endDateController,
+                    decoration:
+                        InputDecoration(labelText: 'End Date (YYYY-MM-DD)'),
+                  ),
+                  SizedBox(height: 16),
 
-            // Day Input
-            TextField(
-              controller: dayController,
-              decoration: InputDecoration(labelText: 'Day (e.g., Monday)'),
-            ),
-            SizedBox(height: 16),
+                  // Day Input
+                  TextField(
+                    controller: dayController,
+                    decoration:
+                        InputDecoration(labelText: 'Day (e.g., Monday)'),
+                  ),
+                  SizedBox(height: 16),
 
-            // Time Input
-            TextField(
-              controller: timeController,
-              decoration: InputDecoration(labelText: 'Time (HH:MM:SS)'),
-            ),
-            SizedBox(height: 16),
+                  // Time Input
+                  TextField(
+                    controller: timeController,
+                    decoration: InputDecoration(labelText: 'Time (HH:MM:SS)'),
+                  ),
+                  SizedBox(height: 16),
 
-            // Submit Button
-            ElevatedButton(
-              onPressed: addActivity,
-              child: Text('Add Activity'),
+                  // Submit Button
+                  ElevatedButton(
+                    onPressed: addActivity,
+                    child: Text('Add Activity'),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
-      ),
     );
   }
 }

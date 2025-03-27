@@ -42,7 +42,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
 
       // Fetch BP History
       final bpResponse = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -51,7 +52,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
 
       // Fetch Sugar History
       final sugarResponse = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -90,7 +92,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
     history.forEach((date, records) {
       for (var record in records) {
         final timestamp = DateTime.parse(record['timestamp']);
-        if (mostRecentTimestamp == null || timestamp.isAfter(mostRecentTimestamp!)) {
+        if (mostRecentTimestamp == null ||
+            timestamp.isAfter(mostRecentTimestamp!)) {
           mostRecentTimestamp = timestamp;
           mostRecent = record;
         }
@@ -109,60 +112,63 @@ class _MeasurementPageState extends State<MeasurementPage> {
       body: isLoading
           ? Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Most Recent Blood Pressure
-            if (mostRecentBP != null)
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Most Recent Blood Pressure',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              padding: EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Most Recent Blood Pressure
+                  if (mostRecentBP != null)
+                    Card(
+                      elevation: 4,
+                      margin: EdgeInsets.symmetric(vertical: 8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Most Recent Blood Pressure',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            SizedBox(height: 8),
+                            Text('Systolic: ${mostRecentBP!['systolic']}'),
+                            Text('Diastolic: ${mostRecentBP!['diastolic']}'),
+                            Text('Pulse: ${mostRecentBP!['pulse']}'),
+                            Text('Status: ${mostRecentBP!['status']}'),
+                            Text('Timestamp: ${mostRecentBP!['timestamp']}'),
+                          ],
+                        ),
                       ),
-                      SizedBox(height: 8),
-                      Text('Systolic: ${mostRecentBP!['systolic']}'),
-                      Text('Diastolic: ${mostRecentBP!['diastolic']}'),
-                      Text('Pulse: ${mostRecentBP!['pulse']}'),
-                      Text('Status: ${mostRecentBP!['status']}'),
-                      Text('Timestamp: ${mostRecentBP!['timestamp']}'),
-                    ],
-                  ),
-                ),
-              ),
+                    ),
 
-            // Most Recent Blood Sugar
-            if (mostRecentSugar != null)
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Most Recent Blood Sugar',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  // Most Recent Blood Sugar
+                  if (mostRecentSugar != null)
+                    Card(
+                      elevation: 4,
+                      margin: EdgeInsets.symmetric(vertical: 8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Most Recent Blood Sugar',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                                'Sugar Level: ${mostRecentSugar!['sugar_level']}'),
+                            Text('Status: ${mostRecentSugar!['status']}'),
+                            Text('Timestamp: ${mostRecentSugar!['timestamp']}'),
+                          ],
+                        ),
                       ),
-                      SizedBox(height: 8),
-                      Text('Sugar Level: ${mostRecentSugar!['sugar_level']}'),
-                      Text('Status: ${mostRecentSugar!['status']}'),
-                      Text('Timestamp: ${mostRecentSugar!['timestamp']}'),
-                    ],
-                  ),
-                ),
+                    ),
+                ],
               ),
-          ],
-        ),
-      ),
+            ),
     );
   }
 }
