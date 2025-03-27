@@ -48,7 +48,7 @@ class _HomePageState extends State<HomePage> {
       }
 
       final response = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/reminders/${widget.elderlyId}'),
+        Uri.parse('http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
