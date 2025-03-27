@@ -170,22 +170,10 @@ class _MeasurementPageState extends State<MeasurementPage> {
 
   // Get the next immediate reminder from a list of reminders
   Map<String, dynamic>? getNextImmediateReminder(List<dynamic> reminders) {
-    DateTime now = DateTime.now();
-    DateTime? closestTime;
-    Map<String, dynamic>? nextReminder;
-
-    for (var reminder in reminders) {
-      DateTime? reminderDateTime = parseReminderDateTime(reminder['scheduled_day'], reminder['scheduled_time']);
-
-      if (reminderDateTime != null && reminderDateTime.isAfter(now)) {
-        if (closestTime == null || reminderDateTime.isBefore(closestTime)) {
-          closestTime = reminderDateTime;
-          nextReminder = reminder;
-        }
-      }
-    }
-    return nextReminder;
+    if (reminders.isEmpty) return null;  // Return null if no reminders exist
+    return reminders.first;  // Directly take the first reminder (already sorted)
   }
+
 
   // Parse the reminder's day and time into a DateTime object
   DateTime? parseReminderDateTime(String day, String time) {
