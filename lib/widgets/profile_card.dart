@@ -61,7 +61,7 @@ class ProfileCard extends StatelessWidget {
                   radius: 40,
                   backgroundImage: profileImage != null
                       ? FileImage(File(profileImage!)) // Display uploaded image
-                      : const AssetImage('assets/profile_picture.jpg') as ImageProvider,
+                      : const AssetImage('assets/picture/default_picture.jpg') as ImageProvider,
                 ),
               ),
               const SizedBox(width: 12),
