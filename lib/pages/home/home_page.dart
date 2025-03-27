@@ -84,7 +84,6 @@ class _HomePageState extends State<HomePage> {
     if (result == true) fetchMedications();
   }
 
-  // Navigate to Add Activity Page
   Future<void> navigateToAddActivity() async {
     await Navigator.push(
       context,
@@ -100,92 +99,88 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       body: PageView(
-        scrollDirection: Axis.vertical, // Elevator scroll design
+        scrollDirection: Axis.vertical, // allow vertical page swiping
         children: [
-          // Medication List Page
+          // Medication Page
           Scaffold(
-            body: Stack(
-              children: [
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Your Medicine Today',
+            body: SafeArea(
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Your Medicine Today',
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      dateToday,
+                      style: const TextStyle(
+                          fontSize: 28, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    const LiveTimeText(),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (_) => CurrentMedicationPage(
+                                elderlyId: widget.elderlyId),
+                          );
+                        },
+                        child: const Text(
+                          'View More',
                           style: TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w400),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          dateToday,
-                          style: const TextStyle(
-                              fontSize: 28, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        const LiveTimeText(),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: () {
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                builder: (_) => CurrentMedicationPage(
-                                  elderlyId: widget.elderlyId,
-                                ),
-                              );
-                            },
-                            child: const Text(
-                              'View More',
-                              style: TextStyle(
-                                fontSize: 12,
-                                decoration: TextDecoration.underline,
-                                color: Colors.black,
-                              ),
-                            ),
+                            fontSize: 12,
+                            decoration: TextDecoration.underline,
+                            color: Colors.black,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Expanded(
-                          child: isLoading
-                              ? const Center(child: CircularProgressIndicator())
-                              : medications.isEmpty
-                                  ? const Center(
-                                      child: Text('No medications found'))
-                                  : ListView(
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      children: [
-                                        ...medications.take(3).map((med) {
-                                          return CustomMedicationCard(
-                                            name: med['medication_name'] ??
-                                                'Unknown',
-                                            dosage: med['dosage'] ?? 'N/A',
-                                            time:
-                                                med['scheduled_time'] ?? 'N/A',
-                                            tagText:
-                                                med['note'] ?? 'Before eat',
-                                            imageUrl: med['image_url'] ?? '',
-                                          );
-                                        }).toList(),
-                                        const SizedBox(height: 60),
-                                      ],
-                                    ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 4),
+                    Expanded(
+                      child: isLoading
+                          ? const Center(child: CircularProgressIndicator())
+                          : medications.isEmpty
+                              ? const Center(
+                                  child: Text('No medications found'))
+                              : ListView(
+                                  physics:
+                                      const NeverScrollableScrollPhysics(), // 🚫 No scroll inside this list
+                                  children: [
+                                    ...medications.take(3).map((med) {
+                                      return CustomMedicationCard(
+                                        name:
+                                            med['medication_name'] ?? 'Unknown',
+                                        dosage: med['dosage'] ?? 'N/A',
+                                        time: med['scheduled_time'] ?? 'N/A',
+                                        tagText: med['note'] ?? 'Before eat',
+                                        imageUrl: med['image_url'] ?? '',
+                                      );
+                                    }).toList(),
+                                    const SizedBox(height: 60),
+                                  ],
+                                ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
+
+          // Measurement Page (not scrollable inside anyway)
           MeasurementPage(elderlyId: widget.elderlyId),
-          // Calendar Page
+
+          // History Page
           MedicationHistoryPage(elderlyId: widget.elderlyId),
 
           // Settings Page

@@ -52,7 +52,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
       // Fetch BP History
       try {
         final bpResponse = await http.get(
-          Uri.parse('http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
+          Uri.parse(
+              'http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
@@ -75,7 +76,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
       // Fetch Sugar History
       try {
         final sugarResponse = await http.get(
-          Uri.parse('http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
+          Uri.parse(
+              'http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
@@ -98,7 +100,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
       // Fetch Next BP Reminder
       try {
         final nextBPResponse = await http.get(
-          Uri.parse('http://54.254.89.173:80/api/blood_pressure/reminders/${widget.elderlyId}'),
+          Uri.parse(
+              'http://54.254.89.173:80/api/blood_pressure/reminders/${widget.elderlyId}'),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
@@ -112,7 +115,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
             nextBPReminder = getNextImmediateReminder(nextBPData!);
           });
         } else {
-          print('Failed to fetch Next BP Reminder: ${nextBPResponse.statusCode}');
+          print(
+              'Failed to fetch Next BP Reminder: ${nextBPResponse.statusCode}');
         }
       } catch (e) {
         print('Error fetching Next BP Reminder: $e');
@@ -121,7 +125,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
       // Fetch Next Sugar Reminder
       try {
         final nextSugarResponse = await http.get(
-          Uri.parse('http://54.254.89.173:80/api/blood_sugar/reminders/${widget.elderlyId}'),
+          Uri.parse(
+              'http://54.254.89.173:80/api/blood_sugar/reminders/${widget.elderlyId}'),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token',
@@ -135,7 +140,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
             nextSugarReminder = getNextImmediateReminder(nextSugarData!);
           });
         } else {
-          print('Failed to fetch Next Sugar Reminder: ${nextSugarResponse.statusCode}');
+          print(
+              'Failed to fetch Next Sugar Reminder: ${nextSugarResponse.statusCode}');
         }
       } catch (e) {
         print('Error fetching Next Sugar Reminder: $e');
@@ -175,7 +181,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
     Map<String, dynamic>? nextReminder;
 
     for (var reminder in reminders) {
-      DateTime? reminderDateTime = parseReminderDateTime(reminder['scheduled_day'], reminder['scheduled_time']);
+      DateTime? reminderDateTime = parseReminderDateTime(
+          reminder['scheduled_day'], reminder['scheduled_time']);
 
       if (reminderDateTime != null && reminderDateTime.isAfter(now)) {
         if (closestTime == null || reminderDateTime.isBefore(closestTime)) {
@@ -210,8 +217,13 @@ class _MeasurementPageState extends State<MeasurementPage> {
     DateTime scheduledDate = now.add(Duration(days: daysToAdd));
     List<String> timeParts = time.split(':');
 
-    return DateTime(scheduledDate.year, scheduledDate.month, scheduledDate.day,
-        int.parse(timeParts[0]), int.parse(timeParts[1]), int.parse(timeParts[2]));
+    return DateTime(
+        scheduledDate.year,
+        scheduledDate.month,
+        scheduledDate.day,
+        int.parse(timeParts[0]),
+        int.parse(timeParts[1]),
+        int.parse(timeParts[2]));
   }
 
   @override
@@ -223,144 +235,148 @@ class _MeasurementPageState extends State<MeasurementPage> {
       body: isLoading
           ? Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Most Recent Blood Pressure
-            if (mostRecentBP != null)
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Most Recent Blood Pressure',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 8),
-                      Text('Systolic: ${mostRecentBP!['systolic']}'),
-                      Text('Diastolic: ${mostRecentBP!['diastolic']}'),
-                      Text('Pulse: ${mostRecentBP!['pulse']}'),
-                      Text('Status: ${mostRecentBP!['status']}'),
-                      Text('Timestamp: ${mostRecentBP!['timestamp']}'),
-                    ],
-                  ),
-                ),
-              ),
-
-            // Most Recent Blood Sugar
-            if (mostRecentSugar != null)
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Most Recent Blood Sugar',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 8),
-                      Text('Sugar Level: ${mostRecentSugar!['sugar_level']}'),
-                      Text('Status: ${mostRecentSugar!['status']}'),
-                      Text('Timestamp: ${mostRecentSugar!['timestamp']}'),
-                    ],
-                  ),
-                ),
-              ),
-
-            // Next Blood Pressure Reminder
-            if (nextBPReminder != null)
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Next Blood Pressure Reminder',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 8),
-                      Text('Scheduled Day: ${nextBPReminder!['scheduled_day']}'),
-                      Text('Scheduled Time: ${nextBPReminder!['scheduled_time']}'),
-                    ],
-                  ),
-                ),
-              )
-            else
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: ListTile(
-                  title: Text('No Blood Pressure Reminder Found'),
-                  trailing: IconButton(
-                    icon: Icon(Icons.add),
-                    onPressed: () {
-                      // Navigate to Add Activity Page
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddActivityPage(elderlyId: widget.elderlyId),
+              physics:
+                  const NeverScrollableScrollPhysics(), // 🚫 disables inner scroll
+              padding: EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (mostRecentBP != null)
+                    Card(
+                      elevation: 4,
+                      margin: EdgeInsets.symmetric(vertical: 8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Most Recent Blood Pressure',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            SizedBox(height: 8),
+                            Text('Systolic: ${mostRecentBP!['systolic']}'),
+                            Text('Diastolic: ${mostRecentBP!['diastolic']}'),
+                            Text('Pulse: ${mostRecentBP!['pulse']}'),
+                            Text('Status: ${mostRecentBP!['status']}'),
+                            Text('Timestamp: ${mostRecentBP!['timestamp']}'),
+                          ],
                         ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-
-            // Next Blood Sugar Reminder
-            if (nextSugarReminder != null)
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Next Blood Sugar Reminder',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                       ),
-                      SizedBox(height: 8),
-                      Text('Scheduled Day: ${nextSugarReminder!['scheduled_day']}'),
-                      Text('Scheduled Time: ${nextSugarReminder!['scheduled_time']}'),
-                    ],
-                  ),
-                ),
-              )
-            else
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: ListTile(
-                  title: Text('No Blood Sugar Reminder Found'),
-                  trailing: IconButton(
-                    icon: Icon(Icons.add),
-                    onPressed: () {
-                      // Navigate to Add Activity Page
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddActivityPage(elderlyId: widget.elderlyId),
+                    ),
+                  if (mostRecentSugar != null)
+                    Card(
+                      elevation: 4,
+                      margin: EdgeInsets.symmetric(vertical: 8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Most Recent Blood Sugar',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                                'Sugar Level: ${mostRecentSugar!['sugar_level']}'),
+                            Text('Status: ${mostRecentSugar!['status']}'),
+                            Text('Timestamp: ${mostRecentSugar!['timestamp']}'),
+                          ],
                         ),
-                      );
-                    },
-                  ),
-                ),
+                      ),
+                    ),
+                  if (nextBPReminder != null)
+                    Card(
+                      elevation: 4,
+                      margin: EdgeInsets.symmetric(vertical: 8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Next Blood Pressure Reminder',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                                'Scheduled Day: ${nextBPReminder!['scheduled_day']}'),
+                            Text(
+                                'Scheduled Time: ${nextBPReminder!['scheduled_time']}'),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    Card(
+                      elevation: 4,
+                      margin: EdgeInsets.symmetric(vertical: 8),
+                      child: ListTile(
+                        title: Text('No Blood Pressure Reminder Found'),
+                        trailing: IconButton(
+                          icon: Icon(Icons.add),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => AddActivityPage(
+                                    elderlyId: widget.elderlyId),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  if (nextSugarReminder != null)
+                    Card(
+                      elevation: 4,
+                      margin: EdgeInsets.symmetric(vertical: 8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Next Blood Sugar Reminder',
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.bold),
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                                'Scheduled Day: ${nextSugarReminder!['scheduled_day']}'),
+                            Text(
+                                'Scheduled Time: ${nextSugarReminder!['scheduled_time']}'),
+                          ],
+                        ),
+                      ),
+                    )
+                  else
+                    Card(
+                      elevation: 4,
+                      margin: EdgeInsets.symmetric(vertical: 8),
+                      child: ListTile(
+                        title: Text('No Blood Sugar Reminder Found'),
+                        trailing: IconButton(
+                          icon: Icon(Icons.add),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => AddActivityPage(
+                                    elderlyId: widget.elderlyId),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                ],
               ),
-          ],
-        ),
-      ),
+            ),
     );
   }
 }

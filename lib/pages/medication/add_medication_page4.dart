@@ -96,7 +96,7 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
           const SnackBar(
               content: Text('Medication schedules created successfully')),
         );
-        Navigator.pop(context);
+        Navigator.of(context).popUntil((route) => route.isFirst);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to create medication schedule')),
