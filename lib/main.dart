@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:medicine_tracker/services/localization_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'pages/login/login_page.dart';
 import 'pages/home/home_page.dart';
@@ -29,8 +31,20 @@ Future<void> clearSharedPreferences() async {
 class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final settings = Provider.of<AppSettings>(context);
+
     return MaterialApp(
       title: 'Medication App',
+      locale: settings.locale,
+      supportedLocales: const [
+        Locale('en'),
+        Locale('th'),
+      ],
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ],
       theme: ThemeData(primarySwatch: Colors.blue),
       home: SplashScreen(),
     );

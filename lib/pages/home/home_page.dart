@@ -9,6 +9,7 @@ import '../history/medication_history_calendar.dart';
 import '../medication/add_medication_page.dart';
 import '../activity/add_activity_page.dart';
 import '../settings/settings_page.dart';
+import '../../services/localization_service.dart';
 
 
 class HomePage extends StatefulWidget {

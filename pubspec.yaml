@@ -78,6 +78,7 @@ flutter:
   assets:
     - assets/lang/en.json
     - assets/lang/th.json
+    - assets/picture/default_picture.jpg
 
   # To add assets to your application, add an assets section, like this:
   # assets:

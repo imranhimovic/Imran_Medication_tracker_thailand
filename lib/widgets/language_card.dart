@@ -11,15 +11,19 @@ class LanguageCard extends StatelessWidget {
 
     // Language options with associated flag icons
     final List<Map<String, dynamic>> languages = [
-      {'name': 'English', 'flag': '🇬🇧'},
-      {'name': 'Thai', 'flag': '🇹🇭'},
+      {'name': 'en', 'flag': '🇬🇧'},
+      {'name': 'th', 'flag': '🇹🇭'},
     ];
 
+    // Get the current index, default to 0 (first language) if not found
     int currentIndex = languages.indexWhere((lang) => lang['name'] == settings.language);
+    if (currentIndex == -1) {
+      currentIndex = 0; // Default to 'English' if no match is found
+    }
 
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey[600]!, width: 2), // Border added
+        border: Border.all(color: Colors.grey[600]!, width: 2),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -29,7 +33,7 @@ class LanguageCard extends StatelessWidget {
             flex: 1,
             child: Container(
               color: Colors.grey[350],
-              height: 80, // Fixed height for uniformity
+              height: 80,
               child: Center(
                 child: Text(
                   localizations?.translate('language') ?? 'Language',
@@ -60,7 +64,7 @@ class LanguageCard extends StatelessWidget {
                   Text(
                     languages[currentIndex]['flag'],
                     style: TextStyle(
-                      fontSize: settings.textSize * 1.5, // Slightly larger font for visibility
+                      fontSize: settings.textSize * 1.5,
                     ),
                   ),
                   // Right Arrow Button
