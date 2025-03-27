@@ -13,29 +13,29 @@ class AddActivityPage extends StatefulWidget {
 }
 
 class _AddActivityPageState extends State<AddActivityPage> {
-  // Controllers for input fields
-  final TextEditingController activityTypeController = TextEditingController();
-  final TextEditingController startDateController = TextEditingController();
-  final TextEditingController endDateController = TextEditingController();
-  final TextEditingController dayController = TextEditingController();
-  final TextEditingController timeController = TextEditingController();
+  // Controllers for Blood Pressure inputs
+  final TextEditingController systolicController = TextEditingController();
+  final TextEditingController diastolicController = TextEditingController();
+  final TextEditingController pulseController = TextEditingController();
 
-  bool isLoading = false;
+  // Controller for Blood Sugar input
+  final TextEditingController sugarLevelController = TextEditingController();
 
-  // Function to add an activity
-  Future<void> addActivity() async {
-    final activityType = activityTypeController.text;
+  // Schedule ID (replace with actual schedule ID from backend)
+  late final int scheduleId; // Example schedule ID
 
-    if (activityType.isEmpty) {
+  // Function to submit Blood Pressure data
+  Future<void> submitBloodPressure() async {
+    final systolic = systolicController.text;
+    final diastolic = diastolicController.text;
+    final pulse = pulseController.text;
+
+    if (systolic.isEmpty || diastolic.isEmpty || pulse.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please enter an activity type')),
+        SnackBar(content: Text('Please fill in all Blood Pressure fields')),
       );
       return;
     }
-
-    setState(() {
-      isLoading = true;
-    });
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -48,65 +48,50 @@ class _AddActivityPageState extends State<AddActivityPage> {
         return;
       }
 
-      // Send activity_type to the server
       final response = await http.post(
-        Uri.parse('http://54.254.89.173:80/api/activity/elderly/${widget.elderlyId}'),
+        Uri.parse('http://54.254.89.173:80/api/history/blood_pressure'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
         body: jsonEncode({
-          'activity_type': activityType,
+          'schedule_id': scheduleId,
+          'systolic': int.parse(systolic),
+          'diastolic': int.parse(diastolic),
+          'pulse': int.parse(pulse),
+          'status': 'Performed',
         }),
       );
 
-      print('Response Status Code (Add Activity): ${response.statusCode}');
-      print('Response Body (Add Activity): ${response.body}');
+      print(response.statusCode);
 
       if (response.statusCode == 201) {
-        final data = jsonDecode(response.body);
-        final activityId = data['activity_id'];
-
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Activity added successfully')),
+          SnackBar(content: Text('Blood Pressure submitted successfully')),
         );
-
-        // Proceed to create a schedule for the activity
-        createActivitySchedule(activityId);
+        clearBloodPressureFields();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to add activity')),
+          SnackBar(content: Text('Failed to submit Blood Pressure')),
         );
       }
     } catch (e) {
-      print('Error occurred while adding activity: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An error occurred: $e')),
       );
-    } finally {
-      setState(() {
-        isLoading = false;
-      });
     }
   }
 
-  // Function to create a schedule for the activity
-  Future<void> createActivitySchedule(int activityId) async {
-    final startDate = startDateController.text;
-    final endDate = endDateController.text;
-    final day = dayController.text;
-    final time = timeController.text;
+  // Function to submit Blood Sugar data
+  Future<void> submitBloodSugar() async {
+    final sugarLevel = sugarLevelController.text;
 
-    if (startDate.isEmpty || day.isEmpty || time.isEmpty) {
+    if (sugarLevel.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please fill in all required fields')),
+        SnackBar(content: Text('Please fill in the Blood Sugar field')),
       );
       return;
     }
-
-    setState(() {
-      isLoading = true;
-    });
 
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -119,56 +104,48 @@ class _AddActivityPageState extends State<AddActivityPage> {
         return;
       }
 
-      // Send schedule details to the server
       final response = await http.post(
-        Uri.parse('http://54.254.89.173:80/api/schedule/activity/$activityId'),
+        Uri.parse('http://54.254.89.173:80/api/history/blood_sugar'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
         body: jsonEncode({
-          'elderly_id': widget.elderlyId,
-          'start_date': startDate,
-          'end_date': endDate.isEmpty ? null : endDate,
-          'day': day,
-          'time': time,
+          'schedule_id': scheduleId,
+          'sugar_level': int.parse(sugarLevel),
+          'status': 'Performed',
         }),
       );
 
-      print('Response Status Code (Create Schedule): ${response.statusCode}');
-      print('Response Body (Create Schedule): ${response.body}');
+      print(response.statusCode);
 
       if (response.statusCode == 201) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Schedule created successfully')),
+          SnackBar(content: Text('Blood Sugar submitted successfully')),
         );
-
-        // Clear input fields
-        clearFields();
+        clearBloodSugarField();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to create schedule')),
+          SnackBar(content: Text('Failed to submit Blood Sugar')),
         );
       }
     } catch (e) {
-      print('Error occurred while creating schedule: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An error occurred: $e')),
       );
-    } finally {
-      setState(() {
-        isLoading = false;
-      });
     }
   }
 
-  // Function to clear input fields
-  void clearFields() {
-    activityTypeController.clear();
-    startDateController.clear();
-    endDateController.clear();
-    dayController.clear();
-    timeController.clear();
+  // Clear Blood Pressure input fields
+  void clearBloodPressureFields() {
+    systolicController.clear();
+    diastolicController.clear();
+    pulseController.clear();
+  }
+
+  // Clear Blood Sugar input field
+  void clearBloodSugarField() {
+    sugarLevelController.clear();
   }
 
   @override
@@ -177,52 +154,77 @@ class _AddActivityPageState extends State<AddActivityPage> {
       appBar: AppBar(
         title: Text('Add Activity'),
       ),
-      body: isLoading
-          ? Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
+      body: SingleChildScrollView(
         padding: EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Activity Type Input
-            TextField(
-              controller: activityTypeController,
-              decoration: InputDecoration(labelText: 'Activity Type'),
+            // Blood Pressure Card
+            Card(
+              elevation: 4,
+              margin: EdgeInsets.symmetric(vertical: 8),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Add Blood Pressure',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(height: 8),
+                    TextField(
+                      controller: systolicController,
+                      decoration: InputDecoration(labelText: 'Systolic'),
+                      keyboardType: TextInputType.number,
+                    ),
+                    TextField(
+                      controller: diastolicController,
+                      decoration: InputDecoration(labelText: 'Diastolic'),
+                      keyboardType: TextInputType.number,
+                    ),
+                    TextField(
+                      controller: pulseController,
+                      decoration: InputDecoration(labelText: 'Pulse'),
+                      keyboardType: TextInputType.number,
+                    ),
+                    SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: submitBloodPressure,
+                      child: Text('Submit Blood Pressure'),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            SizedBox(height: 16),
 
-            // Start Date Input
-            TextField(
-              controller: startDateController,
-              decoration: InputDecoration(labelText: 'Start Date (YYYY-MM-DD)'),
-            ),
-            SizedBox(height: 16),
-
-            // End Date Input
-            TextField(
-              controller: endDateController,
-              decoration: InputDecoration(labelText: 'End Date (YYYY-MM-DD)'),
-            ),
-            SizedBox(height: 16),
-
-            // Day Input
-            TextField(
-              controller: dayController,
-              decoration: InputDecoration(labelText: 'Day (e.g., Monday)'),
-            ),
-            SizedBox(height: 16),
-
-            // Time Input
-            TextField(
-              controller: timeController,
-              decoration: InputDecoration(labelText: 'Time (HH:MM:SS)'),
-            ),
-            SizedBox(height: 16),
-
-            // Submit Button
-            ElevatedButton(
-              onPressed: addActivity,
-              child: Text('Add Activity'),
+            // Blood Sugar Card
+            Card(
+              elevation: 4,
+              margin: EdgeInsets.symmetric(vertical: 8),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Add Blood Sugar',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(height: 8),
+                    TextField(
+                      controller: sugarLevelController,
+                      decoration: InputDecoration(labelText: 'Sugar Level'),
+                      keyboardType: TextInputType.number,
+                    ),
+                    SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: submitBloodSugar,
+                      child: Text('Submit Blood Sugar'),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),

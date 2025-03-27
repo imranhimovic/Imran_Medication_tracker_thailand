@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'pages/login/login_page.dart';
+import 'pages/home/home_page.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:medicine_tracker/services/localization_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,6 +32,7 @@ Future<void> clearSharedPreferences() async {
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key});
   @override
   Widget build(BuildContext context) {
     final settings = Provider.of<AppSettings>(context);
@@ -47,11 +51,14 @@ class MyApp extends StatelessWidget {
       ],
       theme: ThemeData(primarySwatch: Colors.blue),
       home: SplashScreen(),
+           
     );
   }
 }
 
 class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
   @override
   _SplashScreenState createState() => _SplashScreenState();
 }

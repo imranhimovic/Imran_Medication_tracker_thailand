@@ -5,7 +5,7 @@ import 'dart:convert';
 class AddMedicationPage extends StatefulWidget {
   final int elderlyId;
 
-  AddMedicationPage({required this.elderlyId});
+  const AddMedicationPage({super.key, required this.elderlyId});
 
   @override
   _AddMedicationPageState createState() => _AddMedicationPageState();
@@ -16,7 +16,8 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController dosageController = TextEditingController();
   final TextEditingController modeController = TextEditingController();
-  final TextEditingController intakeInstructionsController = TextEditingController();
+  final TextEditingController intakeInstructionsController =
+      TextEditingController();
   final TextEditingController startDateController = TextEditingController();
   final TextEditingController timeController = TextEditingController();
   bool isLoading = false;
@@ -32,7 +33,8 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
     try {
       // Add medication
       final medicationResponse = await http.post(
-        Uri.parse('http://54.254.89.173:80/api/medication/elderly/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/medication/elderly/${widget.elderlyId}'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'name': nameController.text,
@@ -48,7 +50,8 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
 
         // Add schedule for the medication
         final scheduleResponse = await http.post(
-          Uri.parse('http://54.254.89.173:80/api/schedule/medication/$medicationId'),
+          Uri.parse(
+              'http://54.254.89.173:80/api/schedule/medication/$medicationId'),
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode({
             'elderly_id': widget.elderlyId,
@@ -94,51 +97,63 @@ class _AddMedicationPageState extends State<AddMedicationPage> {
       body: isLoading
           ? Center(child: CircularProgressIndicator())
           : Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              children: [
-                TextFormField(
-                  controller: nameController,
-                  decoration: InputDecoration(labelText: 'Medication Name'),
-                  validator: (value) => value!.isEmpty ? 'Please enter medication name' : null,
+              padding: const EdgeInsets.all(16.0),
+              child: Form(
+                key: _formKey,
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      TextFormField(
+                        controller: nameController,
+                        decoration:
+                            InputDecoration(labelText: 'Medication Name'),
+                        validator: (value) => value!.isEmpty
+                            ? 'Please enter medication name'
+                            : null,
+                      ),
+                      TextFormField(
+                        controller: dosageController,
+                        decoration: InputDecoration(labelText: 'Dosage'),
+                        validator: (value) =>
+                            value!.isEmpty ? 'Please enter dosage' : null,
+                      ),
+                      TextFormField(
+                        controller: modeController,
+                        decoration:
+                            InputDecoration(labelText: 'Mode of Intake'),
+                        validator: (value) => value!.isEmpty
+                            ? 'Please enter mode of intake'
+                            : null,
+                      ),
+                      TextFormField(
+                        controller: intakeInstructionsController,
+                        decoration: InputDecoration(
+                            labelText: 'Intake Instructions (Optional)'),
+                      ),
+                      TextFormField(
+                        controller: startDateController,
+                        decoration: InputDecoration(
+                            labelText: 'Start Date (YYYY-MM-DD)'),
+                        validator: (value) =>
+                            value!.isEmpty ? 'Please enter start date' : null,
+                      ),
+                      TextFormField(
+                        controller: timeController,
+                        decoration:
+                            InputDecoration(labelText: 'Time (HH:MM:SS)'),
+                        validator: (value) =>
+                            value!.isEmpty ? 'Please enter time' : null,
+                      ),
+                      SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: addMedication,
+                        child: Text('Add Medication'),
+                      ),
+                    ],
+                  ),
                 ),
-                TextFormField(
-                  controller: dosageController,
-                  decoration: InputDecoration(labelText: 'Dosage'),
-                  validator: (value) => value!.isEmpty ? 'Please enter dosage' : null,
-                ),
-                TextFormField(
-                  controller: modeController,
-                  decoration: InputDecoration(labelText: 'Mode of Intake'),
-                  validator: (value) => value!.isEmpty ? 'Please enter mode of intake' : null,
-                ),
-                TextFormField(
-                  controller: intakeInstructionsController,
-                  decoration: InputDecoration(labelText: 'Intake Instructions (Optional)'),
-                ),
-                TextFormField(
-                  controller: startDateController,
-                  decoration: InputDecoration(labelText: 'Start Date (YYYY-MM-DD)'),
-                  validator: (value) => value!.isEmpty ? 'Please enter start date' : null,
-                ),
-                TextFormField(
-                  controller: timeController,
-                  decoration: InputDecoration(labelText: 'Time (HH:MM:SS)'),
-                  validator: (value) => value!.isEmpty ? 'Please enter time' : null,
-                ),
-                SizedBox(height: 16),
-                ElevatedButton(
-                  onPressed: addMedication,
-                  child: Text('Add Medication'),
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }
