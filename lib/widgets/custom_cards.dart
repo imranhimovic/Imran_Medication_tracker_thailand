@@ -37,7 +37,7 @@ class CustomMedicationCard extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16), // increased from 10
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: backgroundColor ?? Colors.white,
         border: Border.all(color: const Color(0xFF0E1B42), width: 2.4),
@@ -51,28 +51,40 @@ class CustomMedicationCard extends StatelessWidget {
             child: hasNetworkImage
                 ? Image.network(
                     imageUrl!,
-                    width: 60, // increased from 45
-                    height: 60,
+                    width: 75,
+                    height: 75,
                     fit: BoxFit.cover,
                   )
                 : Image.asset(
                     'assets/images/default_pill.png',
-                    width: 60,
-                    height: 60,
+                    width: 75,
+                    height: 75,
                     fit: BoxFit.cover,
                   ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 18), // Fixed spacing between image and text
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '$name: $dosage',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF0E1B42),
+                Text.rich(
+                  TextSpan(
+                    text: '$name:', // Name with colon, bolded
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: ' $dosage', // Dosage is not bold
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.normal,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 6),

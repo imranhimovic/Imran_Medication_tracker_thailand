@@ -4,15 +4,15 @@ import 'package:medicine_tracker/globals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
-
-import '../../widgets/custom_cards.dart';
-import '../../widgets/custom_buttons.dart';
-import '../../widgets/live_time_text.dart';
-import '../activity/measurement_page.dart';
 import '../history/medication_history_calendar.dart';
 import '../medication/add_medication_page.dart';
+import '../activity/add_activity_page.dart';
 import '../settings/settings_page.dart';
 import '../medication/current_medication_page.dart';
+import '../../widgets/custom_buttons.dart';
+import '../../widgets/custom_cards.dart';
+import '../../widgets/live_time_text.dart';
+import '../activity/measurement_page.dart';
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
@@ -48,7 +48,8 @@ class _HomePageState extends State<HomePage> {
       }
 
       final response = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -76,11 +77,21 @@ class _HomePageState extends State<HomePage> {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => AddMedicationPage(elderlyId: widget.elderlyId),
+        builder: (context) => AddMedicationPage1(elderlyId: widget.elderlyId),
       ),
     );
 
     if (result == true) fetchMedications();
+  }
+
+  // Navigate to Add Activity Page
+  Future<void> navigateToAddActivity() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AddActivityPage(elderlyId: widget.elderlyId),
+      ),
+    );
   }
 
   @override
@@ -89,9 +100,9 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       body: PageView(
-        scrollDirection: Axis.vertical, // Elevator scroll
+        scrollDirection: Axis.vertical, // Elevator scroll design
         children: [
-          // ✅ Home Page wrapped in Scaffold
+          // Medication List Page
           Scaffold(
             body: Stack(
               children: [
@@ -170,24 +181,25 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 ),
-                AddMedicationButton(onPressed: navigateToAddMedication),
               ],
             ),
           ),
-
           MeasurementPage(elderlyId: widget.elderlyId),
-          // ✅ Calendar Page
+          // Calendar Page
           MedicationHistoryPage(elderlyId: widget.elderlyId),
 
-          // ✅ Settings Page
+          // Settings Page
           SettingsPage(
             elderlyFirstName: globalElderlyFirstName.toString(),
             elderlyLastName: globalElderlyLastName.toString(),
             elderlyId: widget.elderlyId,
           ),
-
-
         ],
+      ),
+      floatingActionButton: CustomSpeedDial(
+        elderlyId: widget.elderlyId,
+        navigateToAddMedication: navigateToAddMedication,
+        navigateToAddActivity: navigateToAddActivity,
       ),
     );
   }
