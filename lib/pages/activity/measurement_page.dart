@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../widgets/custom_measurement_card.dart';
 import 'add_activity_page.dart'; // Import the AddActivityPage
 
 class MeasurementPage extends StatefulWidget {
@@ -43,103 +44,9 @@ class _MeasurementPageState extends State<MeasurementPage> {
         return;
       }
 
-      // Initialize variables for API responses
-      Map<String, dynamic>? bpData;
-      Map<String, dynamic>? sugarData;
-      List<dynamic>? nextBPData;
-      List<dynamic>? nextSugarData;
-
-      // Fetch BP History
-      try {
-        final bpResponse = await http.get(
-          Uri.parse('http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-        );
-
-        if (bpResponse.statusCode == 200) {
-          bpData = jsonDecode(bpResponse.body);
-          print('BP History Response: $bpData');
-          setState(() {
-            mostRecentBP = getMostRecentRecord(bpData?['history']);
-          });
-        } else {
-          print('Failed to fetch BP history: ${bpResponse.statusCode}');
-        }
-      } catch (e) {
-        print('Error fetching BP history: $e');
-      }
-
-      // Fetch Sugar History
-      try {
-        final sugarResponse = await http.get(
-          Uri.parse('http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-        );
-
-        if (sugarResponse.statusCode == 200) {
-          sugarData = jsonDecode(sugarResponse.body);
-          print('Sugar History Response: $sugarData');
-          setState(() {
-            mostRecentSugar = getMostRecentRecord(sugarData?['history']);
-          });
-        } else {
-          print('Failed to fetch Sugar history: ${sugarResponse.statusCode}');
-        }
-      } catch (e) {
-        print('Error fetching Sugar history: $e');
-      }
-
-      // Fetch Next BP Reminder
-      try {
-        final nextBPResponse = await http.get(
-          Uri.parse('http://54.254.89.173:80/api/blood_pressure/reminders/${widget.elderlyId}'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-        );
-
-        if (nextBPResponse.statusCode == 200) {
-          nextBPData = jsonDecode(nextBPResponse.body);
-          print('Next BP Reminder Response: $nextBPData');
-          setState(() {
-            nextBPReminder = getNextImmediateReminder(nextBPData!);
-          });
-        } else {
-          print('Failed to fetch Next BP Reminder: ${nextBPResponse.statusCode}');
-        }
-      } catch (e) {
-        print('Error fetching Next BP Reminder: $e');
-      }
-
-      // Fetch Next Sugar Reminder
-      try {
-        final nextSugarResponse = await http.get(
-          Uri.parse('http://54.254.89.173:80/api/blood_sugar/reminders/${widget.elderlyId}'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-        );
-
-        if (nextSugarResponse.statusCode == 200) {
-          nextSugarData = jsonDecode(nextSugarResponse.body);
-          print('Next Sugar Reminder Response: $nextSugarData');
-          setState(() {
-            nextSugarReminder = getNextImmediateReminder(nextSugarData!);
-          });
-        } else {
-          print('Failed to fetch Next Sugar Reminder: ${nextSugarResponse.statusCode}');
-        }
-      } catch (e) {
-        print('Error fetching Next Sugar Reminder: $e');
-      }
+      // Fetch data for Blood Pressure and Blood Sugar
+      await fetchBloodPressureData(token);
+      await fetchBloodSugarData(token);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An error occurred: $e')),
@@ -151,55 +58,89 @@ class _MeasurementPageState extends State<MeasurementPage> {
     }
   }
 
-  // Get the most recent record from the history
-  Map<String, dynamic>? getMostRecentRecord(Map<String, dynamic> history) {
-    if (history.isEmpty) return null;
+  Future<void> fetchBloodPressureData(String token) async {
+    try {
+      final bpResponse = await http.get(
+        Uri.parse('http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
 
-    // Sort the date keys
+      if (bpResponse.statusCode == 200) {
+        final bpData = jsonDecode(bpResponse.body);
+        setState(() {
+          mostRecentBP = getMostRecentRecord(bpData?['history']);
+        });
+      }
+
+      final nextBPResponse = await http.get(
+        Uri.parse('http://54.254.89.173:80/api/blood_pressure/reminders/${widget.elderlyId}'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (nextBPResponse.statusCode == 200) {
+        final nextBPData = jsonDecode(nextBPResponse.body);
+        setState(() {
+          nextBPReminder = getNextImmediateReminder(nextBPData);
+        });
+      }
+    } catch (e) {
+      print('Error fetching Blood Pressure data: $e');
+    }
+  }
+
+  Future<void> fetchBloodSugarData(String token) async {
+    try {
+      final sugarResponse = await http.get(
+        Uri.parse('http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (sugarResponse.statusCode == 200) {
+        final sugarData = jsonDecode(sugarResponse.body);
+        setState(() {
+          mostRecentSugar = getMostRecentRecord(sugarData?['history']);
+        });
+      }
+
+      final nextSugarResponse = await http.get(
+        Uri.parse('http://54.254.89.173:80/api/blood_sugar/reminders/${widget.elderlyId}'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (nextSugarResponse.statusCode == 200) {
+        final nextSugarData = jsonDecode(nextSugarResponse.body);
+        setState(() {
+          nextSugarReminder = getNextImmediateReminder(nextSugarData);
+        });
+      }
+    } catch (e) {
+      print('Error fetching Blood Sugar data: $e');
+    }
+  }
+
+  Map<String, dynamic>? getMostRecentRecord(Map<String, dynamic>? history) {
+    if (history == null || history.isEmpty) return null;
     final sortedDates = history.keys.toList()..sort();
-
-    // Get the last date key
     final lastDateKey = sortedDates.last;
-
-    // Get the list of records for the last date key
     final lastDateRecords = history[lastDateKey];
-
-    // Return the last record of the last date key
     return lastDateRecords.isNotEmpty ? lastDateRecords.last : null;
   }
 
-  // Get the next immediate reminder from a list of reminders
-  Map<String, dynamic>? getNextImmediateReminder(List<dynamic> reminders) {
-    if (reminders.isEmpty) return null;  // Return null if no reminders exist
-    return reminders.first;  // Directly take the first reminder (already sorted)
-  }
-
-
-  // Parse the reminder's day and time into a DateTime object
-  DateTime? parseReminderDateTime(String day, String time) {
-    Map<String, int> daysOfWeek = {
-      'Monday': 1,
-      'Tuesday': 2,
-      'Wednesday': 3,
-      'Thursday': 4,
-      'Friday': 5,
-      'Saturday': 6,
-      'Sunday': 7
-    };
-
-    DateTime now = DateTime.now();
-    int? targetDay = daysOfWeek[day];
-
-    if (targetDay == null) return null;
-
-    int daysToAdd = (targetDay - now.weekday) % 7;
-    if (daysToAdd < 0) daysToAdd += 7;
-
-    DateTime scheduledDate = now.add(Duration(days: daysToAdd));
-    List<String> timeParts = time.split(':');
-
-    return DateTime(scheduledDate.year, scheduledDate.month, scheduledDate.day,
-        int.parse(timeParts[0]), int.parse(timeParts[1]), int.parse(timeParts[2]));
+  Map<String, dynamic>? getNextImmediateReminder(List<dynamic>? reminders) {
+    if (reminders == null || reminders.isEmpty) return null;
+    return reminders.first; // Assuming reminders are sorted
   }
 
   @override
@@ -213,139 +154,19 @@ class _MeasurementPageState extends State<MeasurementPage> {
           : SingleChildScrollView(
         padding: EdgeInsets.all(16.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Most Recent Blood Pressure
-            if (mostRecentBP != null)
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Most Recent Blood Pressure',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 8),
-                      Text('Systolic: ${mostRecentBP!['systolic']}'),
-                      Text('Diastolic: ${mostRecentBP!['diastolic']}'),
-                      Text('Pulse: ${mostRecentBP!['pulse']}'),
-                      Text('Status: ${mostRecentBP!['status']}'),
-                      Text('Timestamp: ${mostRecentBP!['timestamp']}'),
-                    ],
-                  ),
-                ),
-              ),
-
-            // Most Recent Blood Sugar
-            if (mostRecentSugar != null)
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Most Recent Blood Sugar',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 8),
-                      Text('Sugar Level: ${mostRecentSugar!['sugar_level']}'),
-                      Text('Status: ${mostRecentSugar!['status']}'),
-                      Text('Timestamp: ${mostRecentSugar!['timestamp']}'),
-                    ],
-                  ),
-                ),
-              ),
-
-            // Next Blood Pressure Reminder
-            if (nextBPReminder != null)
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Next Blood Pressure Reminder',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 8),
-                      Text('Scheduled Day: ${nextBPReminder!['scheduled_day']}'),
-                      Text('Scheduled Time: ${nextBPReminder!['scheduled_time']}'),
-                    ],
-                  ),
-                ),
-              )
-            else
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: ListTile(
-                  title: Text('No Blood Pressure Reminder Found'),
-                  trailing: IconButton(
-                    icon: Icon(Icons.add),
-                    onPressed: () {
-                      // Navigate to Add Activity Page
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddActivityPage(elderlyId: widget.elderlyId),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-
-            // Next Blood Sugar Reminder
-            if (nextSugarReminder != null)
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Next Blood Sugar Reminder',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 8),
-                      Text('Scheduled Day: ${nextSugarReminder!['scheduled_day']}'),
-                      Text('Scheduled Time: ${nextSugarReminder!['scheduled_time']}'),
-                    ],
-                  ),
-                ),
-              )
-            else
-              Card(
-                elevation: 4,
-                margin: EdgeInsets.symmetric(vertical: 8),
-                child: ListTile(
-                  title: Text('No Blood Sugar Reminder Found'),
-                  trailing: IconButton(
-                    icon: Icon(Icons.add),
-                    onPressed: () {
-                      // Navigate to Add Activity Page
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => AddActivityPage(elderlyId: widget.elderlyId),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
+            CustomMeasurementCard(
+              title: 'Blood Pressure',
+              history: mostRecentBP,
+              nextReminder: nextBPReminder,
+              elderlyId: widget.elderlyId,
+            ),
+            CustomMeasurementCard(
+              title: 'Blood Sugar',
+              history: mostRecentSugar,
+              nextReminder: nextSugarReminder,
+              elderlyId: widget.elderlyId,
+            ),
           ],
         ),
       ),
