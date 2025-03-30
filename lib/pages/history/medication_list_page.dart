@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:intl/intl.dart'; // For formatting the timestamp
+import 'package:medicine_tracker/widgets/custom_cards.dart';
 import 'package:shared_preferences/shared_preferences.dart'; // For token storage
 
 class MedicationListPage extends StatefulWidget {
@@ -122,6 +123,7 @@ class _MedicationListPageState extends State<MedicationListPage> {
                         medication['medication_name'] ?? 'Unknown Medication';
                     final status = medication['status'] ?? 'Unknown Status';
                     final timestamp = medication['timestamp'] ?? 'Unknown Time';
+                    final dosage = medication['dosage'] ?? 'Unknown dosage';
 
                     // Format the timestamp to a readable time
                     String formattedTime = 'Unknown Time';
@@ -136,25 +138,23 @@ class _MedicationListPageState extends State<MedicationListPage> {
                       print("Error parsing timestamp: $e");
                     }
 
-                    return Card(
-                      elevation: 4,
-                      margin: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              medicationName,
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
+                    return  Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: SizedBox(
+                        width: double.infinity, // Ensure it takes full width
+                        child: Padding(
+                          padding: const EdgeInsets.all(16.0), // Match padding
+                          child: CustomMedicationCard(
+                            name: medicationName,
+                            dosage: dosage,
+                            time: formattedTime,
+                            tagText: status == 'Taken' ? 'Taken in time' : (status == 'Missed' ? 'Missed' : 'N/A'),
+                            tagStyle: TextStyle(
+                              color: Colors.black,
                             ),
-                            SizedBox(height: 8),
-                            Text('Status: $status'),
-                            Text('Time: $formattedTime'),
-                          ],
+                            backgroundColor: status == 'Taken' ? Colors.green[400] : (status == 'Missed' ? Colors.red[400] : Colors.black),
+
+                          ),
                         ),
                       ),
                     );
