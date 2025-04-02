@@ -9,12 +9,14 @@ class AddMedicationPage23 extends StatefulWidget {
   final int elderlyId;
   final int medicationId;
   final String dosage;
+  final String mealTiming; // ✅ added
 
   const AddMedicationPage23({
     super.key,
     required this.elderlyId,
     required this.medicationId,
     required this.dosage,
+    required this.mealTiming, // ✅ added
   });
 
   @override
@@ -128,6 +130,7 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
           'quantity': quantityController.text,
           'day': day,
           'medication_id': widget.medicationId,
+          'meal_timing': widget.mealTiming, // ✅ added here
         });
       }
     }
@@ -139,6 +142,7 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
           elderlyId: widget.elderlyId,
           medicationId: widget.medicationId,
           medicationSchedule: medicationSchedule,
+          mealTiming: widget.mealTiming, // ✅ passed forward
         ),
       ),
     );

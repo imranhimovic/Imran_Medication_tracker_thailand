@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../widgets/custom_cards.dart';
+import '../medication/edit_medication_page.dart';
 
 class ViewAllMedicationPage extends StatefulWidget {
   final int elderlyId;
@@ -40,7 +41,7 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
 
       final response = await http.get(
         Uri.parse(
-            'http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}'),
+            'http://54.254.89.173:80/api/medication/elderly/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -66,16 +67,29 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
   }
 
   void handleEdit(dynamic med) {
-    // TODO: Implement edit logic or navigation
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Edit tapped for ${med['medication_name']}')),
+    print('🧪 handleEdit() received med: $med');
+
+    if (med == null || med['medication_id'] == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid medication data – no ID found')),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditMedicationPage(
+          elderlyId: widget.elderlyId,
+          medicationData: med,
+        ),
+      ),
     );
   }
 
-  void handleDelete(dynamic med) {
-    // TODO: Implement delete confirmation and logic
+  void handleDelete(dynamic medId) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Delete tapped for ${med['medication_name']}')),
+      SnackBar(content: Text('Delete tapped for medication ID $medId')),
     );
   }
 
@@ -83,26 +97,42 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('All Medications')),
-      body: isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : medications.isEmpty
-              ? const Center(child: Text('No medications found'))
-              : ListView.builder(
-                  itemCount: medications.length,
-                  itemBuilder: (context, index) {
-                    final med = medications[index];
-                    return MedicationInfoCard(
-                      name: med['medication_name'] ?? 'Unknown',
-                      dosage: med['dosage'].toString(),
-                      modeOfIntake: med['mode_of_intake'] ?? 'N/A',
-                      mealTiming: med['mealTiming'] ?? 'No Requirement',
-                      intakeInstructions: med['intake_instructions'],
-                      imageUrl: '',
-                      onEdit: () => handleEdit(med),
-                      onDelete: () => handleDelete(med),
-                    );
-                  },
-                ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 4),
+              Expanded(
+                child: isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : medications.isEmpty
+                        ? const Center(child: Text('No medications found'))
+                        : ListView(
+                            children: [
+                              ...medications.map((med) {
+                                return MedicationInfoCard(
+                                  name: med['name'] ?? 'Unknown',
+                                  dosage: med['dosage'] ?? 'N/A',
+                                  modeOfIntake: med['mode_of_intake'] ?? 'N/A',
+                                  mealTiming:
+                                      med['mealTiming'] ?? 'No Requirement',
+                                  intakeInstructions: '',
+                                  imageUrl: '',
+                                  onEdit: () => handleEdit(med),
+                                  onDelete: () =>
+                                      handleDelete(med['medication_id']),
+                                );
+                              }).toList(),
+                              const SizedBox(height: 60),
+                            ],
+                          ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

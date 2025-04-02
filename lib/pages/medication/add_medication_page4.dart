@@ -9,12 +9,14 @@ class AddMedicationPage4 extends StatefulWidget {
   final int elderlyId;
   final int medicationId;
   final List<Map<String, dynamic>> medicationSchedule;
+  final String mealTiming;
 
   const AddMedicationPage4({
     super.key,
     required this.elderlyId,
     required this.medicationId,
     required this.medicationSchedule,
+    required this.mealTiming,
   });
 
   @override
@@ -77,6 +79,7 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
         'time': schedule['time'],
         'quantity': schedule['quantity'],
         'medication_id': widget.medicationId,
+        'meal_timing': widget.mealTiming, // ✅ added
       });
     }
 

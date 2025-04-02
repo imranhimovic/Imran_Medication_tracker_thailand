@@ -54,6 +54,7 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
               elderlyId: widget.elderlyId,
               medicationId: medicationId,
               dosage: dosageController.text,
+              mealTiming: mealTiming,
             ),
           ),
         );
