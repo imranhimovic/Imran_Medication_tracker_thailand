@@ -66,7 +66,7 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
     }
   }
 
-  void handleEdit(dynamic med) {
+  void handleEdit(dynamic med) async {
     print('🧪 handleEdit() received med: $med');
 
     if (med == null || med['medication_id'] == null) {
@@ -76,7 +76,7 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
       return;
     }
 
-    Navigator.push(
+    final result = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => EditMedicationPage(
@@ -85,12 +85,73 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
         ),
       ),
     );
+
+    // ✅ If edits were saved, refresh medication list
+    if (result == true) {
+      print('🔄 Medication updated – refreshing...');
+      await fetchMedications(); // Your method to reload data from API
+      setState(() {}); // Rebuild the UI with new data
+    }
   }
 
-  void handleDelete(dynamic medId) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Delete tapped for medication ID $medId')),
+  void handleDelete(int medId) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Confirm Delete'),
+        content: const Text('Are you sure you want to delete this medication?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
     );
+
+    if (confirm != true) return;
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+
+      if (token == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Authorization token not found')),
+        );
+        return;
+      }
+
+      final response = await http.delete(
+        Uri.parse('http://54.254.89.173:80/api/medication/$medId'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      print('🧪 DELETE Status: ${response.statusCode}');
+      print('🧪 DELETE Body: ${response.body}');
+
+      if (response.statusCode == 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Medication deleted successfully')),
+        );
+        await fetchMedications(); // refresh the list
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Failed to delete medication')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('An error occurred: $e')),
+      );
+    }
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/foundation.dart'; // for setEquals()
 
 class EditMedicationPage extends StatefulWidget {
   final int elderlyId;
@@ -21,6 +22,9 @@ class EditMedicationPage extends StatefulWidget {
 class _EditMedicationPageState extends State<EditMedicationPage> {
   late final int medicationId;
   List<ScheduleBlockData> scheduleBlocks = [];
+
+  Set<String> selectedDays = {};
+  final List<String> daysOfWeek = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
   final nameController = TextEditingController();
   final dosageController = TextEditingController();
   final modeController = TextEditingController();
@@ -65,7 +69,7 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
 
     final res = await http.get(
       Uri.parse(
-          'http://54.254.89.173:80/api/schedule/elderly/${widget.elderlyId}'),
+          'http://54.254.89.173:80/api/schedule/elderly/${widget.elderlyId}/medication/$medicationId'),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
@@ -81,17 +85,18 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
 
       for (var s in relevant) {
         final time = s['time']?.substring(0, 5);
-        if (time == null) continue;
+        final dayShort = s['day']?.substring(0, 2).toUpperCase();
+
+        if (time == null || dayShort == null || dayShort.isEmpty) continue;
 
         if (!groupedByTime.containsKey(time)) {
           groupedByTime[time] = ScheduleBlockData.fromJson(s);
         }
 
-        final dayShort = s['day']?.substring(0, 2).toUpperCase();
-        if (dayShort != null && dayShort.isNotEmpty) {
-          groupedByTime[time]!.selectedDays.add(dayShort);
-          allSelectedDays.add(dayShort);
-        }
+        groupedByTime[time]!.selectedDays.add(dayShort);
+        groupedByTime[time]!.originalSelectedDays.add(dayShort);
+
+        selectedDays.add(dayShort); // ✅ global top-of-page day chips
       }
 
       if (relevant.isNotEmpty) {
@@ -133,9 +138,24 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
     final start = startDateController.text;
     final end = endDateController.text;
 
-    return quantity != originalQuantity ||
+    // Check if any base values changed
+    bool metaChanged = quantity != originalQuantity ||
         start != originalStartDate ||
         end != originalEndDate;
+
+    // Check if time has changed in any block
+    bool timeChanged = scheduleBlocks.any((block) {
+      return block.time != block.originalTime;
+    });
+
+    // Check if day selection changed (global vs original union)
+    final originalUnionDays = <String>{};
+    for (final block in scheduleBlocks) {
+      originalUnionDays.addAll(block.originalSelectedDays);
+    }
+    bool dayChanged = !setEquals(originalUnionDays, selectedDays);
+
+    return metaChanged || timeChanged || dayChanged;
   }
 
   Future<void> submitMedicationChanges() async {
@@ -188,7 +208,7 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
     List<Map<String, dynamic>> updatedSchedules = [];
 
     for (final block in scheduleBlocks) {
-      for (final dayAbbr in block.selectedDays) {
+      for (final dayAbbr in selectedDays) {
         final dayFull = {
           'SU': 'Sunday',
           'MO': 'Monday',
@@ -239,7 +259,9 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
 
   void addScheduleBlock() {
     setState(() {
-      scheduleBlocks.add(ScheduleBlockData());
+      scheduleBlocks.add(ScheduleBlockData(
+        selectedDays: Set<String>.from(selectedDays), // inherit days
+      ));
     });
   }
 
@@ -323,28 +345,26 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
             const Text('Select Days'),
             Wrap(
               spacing: 8,
-              children: ScheduleBlockData().daysOfWeek.map((day) {
-                final selected = allSelectedDays.contains(day);
+              children: daysOfWeek.map((day) {
+                final selected = selectedDays.contains(day);
                 return ChoiceChip(
                   label: Text(day),
                   selected: selected,
                   onSelected: (_) {
                     setState(() {
                       selected
-                          ? allSelectedDays.remove(day)
-                          : allSelectedDays.add(day);
+                          ? selectedDays.remove(day)
+                          : selectedDays.add(day);
                     });
                   },
                 );
               }).toList(),
             ),
-            const SizedBox(height: 24),
-            const Text('Times'),
             ...scheduleBlocks.asMap().entries.map((entry) {
               final index = entry.key;
               final block = entry.value;
               return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: 24),
                 child: Row(
                   children: [
                     Expanded(
@@ -399,6 +419,44 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
                       ),
                     ),
                   );
+                  ElevatedButton(
+                    onPressed: () async {
+                      bool changed = false;
+                      try {
+                        if (isMedicationChanged()) {
+                          await submitMedicationChanges();
+                          changed = true;
+                        }
+
+                        if (isScheduleChanged()) {
+                          await submitScheduleUpdates();
+                          changed = true;
+                        }
+
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              changed
+                                  ? '✅ Changes saved.'
+                                  : 'No changes detected.',
+                            ),
+                          ),
+                        );
+                      } catch (e) {
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('❌ Error: $e')),
+                        );
+                      }
+
+                      if (changed && mounted) {
+                        Navigator.pop(
+                            context, true); // Pass `true` to signal refresh
+                      }
+                    },
+                    child: const Text('Save Changes'),
+                  );
 
                   if (changed) Navigator.pop(context);
                 } catch (e) {
@@ -419,20 +477,42 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
 class ScheduleBlockData {
   int scheduleId;
   TimeOfDay time = TimeOfDay.now();
+  TimeOfDay originalTime = TimeOfDay.now(); // ✅ Track original time
+
   Set<String> selectedDays = {};
+  Set<String> originalSelectedDays = {};
+
   final List<String> daysOfWeek = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 
-  ScheduleBlockData({this.scheduleId = -1});
+  ScheduleBlockData({
+    this.scheduleId = -1,
+    Set<String>? selectedDays,
+  }) {
+    if (selectedDays != null) {
+      this.selectedDays = selectedDays;
+      originalSelectedDays = Set.from(selectedDays); // For change tracking
+    }
+  }
 
   static ScheduleBlockData fromJson(Map<String, dynamic> json) {
     final block = ScheduleBlockData(scheduleId: json['schedule_id']);
+
     if (json['time'] != null) {
       final timeParts = json['time'].split(":");
-      block.time = TimeOfDay(
+      final parsedTime = TimeOfDay(
         hour: int.parse(timeParts[0]),
         minute: int.parse(timeParts[1]),
       );
+      block.time = parsedTime;
+      block.originalTime = parsedTime; // ✅ store original time
     }
+
+    final dayShort = json['day']?.substring(0, 2).toUpperCase();
+    if (dayShort != null && dayShort.isNotEmpty) {
+      block.selectedDays.add(dayShort);
+      block.originalSelectedDays.add(dayShort);
+    }
+
     return block;
   }
 
