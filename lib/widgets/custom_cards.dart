@@ -6,6 +6,7 @@ class CustomMedicationCard extends StatelessWidget {
   final String dosage;
   final String time;
   final String tagText;
+  final String? assetImage;
   final String? imageUrl;
   final Color? backgroundColor;
   final TextStyle? nameStyle;
@@ -21,6 +22,7 @@ class CustomMedicationCard extends StatelessWidget {
     this.backgroundColor,
     this.nameStyle,
     this.tagStyle,
+    this.assetImage
   }) : super(key: key);
 
   @override
@@ -48,19 +50,27 @@ class CustomMedicationCard extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: hasNetworkImage
+            child: imageUrl != null && imageUrl!.isNotEmpty
                 ? Image.network(
-                    imageUrl!,
-                    width: 75,
-                    height: 75,
-                    fit: BoxFit.cover,
-                  )
+              imageUrl!,
+              width: 75,
+              height: 75,
+              fit: BoxFit.cover,
+            )
+                : assetImage != null && assetImage!.isNotEmpty
+                ? Image.asset(
+              assetImage!,
+              width: 75,
+              height: 75,
+              fit: BoxFit.cover,
+            )
                 : Image.asset(
-                    'assets/images/default_pill.png',
-                    width: 75,
-                    height: 75,
-                    fit: BoxFit.cover,
-                  ),
+              'assets/images/default_pill.png',
+              width: 75,
+              height: 75,
+              fit: BoxFit.cover,
+            ),
+
           ),
           const SizedBox(width: 18), // Fixed spacing between image and text
           Expanded(
