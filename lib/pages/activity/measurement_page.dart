@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:medicine_tracker/widgets/custom_measurement_text.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'add_activity_page.dart'; // Import the AddActivityPage
@@ -256,11 +257,11 @@ class _MeasurementPageState extends State<MeasurementPage> {
                                   fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                             SizedBox(height: 8),
-                            Text('Systolic: ${mostRecentBP!['systolic']}'),
-                            Text('Diastolic: ${mostRecentBP!['diastolic']}'),
-                            Text('Pulse: ${mostRecentBP!['pulse']}'),
-                            Text('Status: ${mostRecentBP!['status']}'),
                             Text('Timestamp: ${mostRecentBP!['timestamp']}'),
+                            Text('Status: ${mostRecentBP!['status']}'),
+                            CustomMeasurementText(value: mostRecentBP!['systolic'], label: 'SYS'),
+                            CustomMeasurementText(value: mostRecentBP!['diastolic'], label: 'DIA'),
+                            CustomMeasurementText(value: mostRecentBP!['pulse'], label: 'PUL'),
                           ],
                         ),
                       ),
@@ -280,8 +281,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
                                   fontSize: 18, fontWeight: FontWeight.bold),
                             ),
                             SizedBox(height: 8),
-                            Text(
-                                'Sugar Level: ${mostRecentSugar!['sugar_level']}'),
+                            CustomMeasurementText(value: mostRecentSugar!['sugar_level'], label: 'mg/dl'),
                             Text('Status: ${mostRecentSugar!['status']}'),
                             Text('Timestamp: ${mostRecentSugar!['timestamp']}'),
                           ],
