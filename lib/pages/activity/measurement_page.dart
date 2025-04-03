@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:medicine_tracker/widgets/custom_cards.dart';
 import 'package:medicine_tracker/widgets/custom_measurement_text.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -252,16 +253,21 @@ class _MeasurementPageState extends State<MeasurementPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Most Recent Blood Pressure',
+                              'Recent Blood Pressure',
                               style: TextStyle(
                                   fontSize: 18, fontWeight: FontWeight.bold),
                             ),
-                            SizedBox(height: 8),
-                            Text('Timestamp: ${mostRecentBP!['timestamp']}'),
-                            Text('Status: ${mostRecentBP!['status']}'),
-                            CustomMeasurementText(value: mostRecentBP!['systolic'], label: 'SYS'),
-                            CustomMeasurementText(value: mostRecentBP!['diastolic'], label: 'DIA'),
-                            CustomMeasurementText(value: mostRecentBP!['pulse'], label: 'PUL'),
+                            Text('(On ${mostRecentBP!['timestamp']})'),
+                            // Text('Status: ${mostRecentBP!['status']}'),
+                            Center(
+                              child: Column(
+                                children: [
+                                  CustomMeasurementText(value: mostRecentBP!['systolic'], label: 'SYS'),
+                                  CustomMeasurementText(value: mostRecentBP!['diastolic'], label: 'DIA'),
+                                  CustomMeasurementText(value: mostRecentBP!['pulse'], label: 'PUL'),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -276,41 +282,53 @@ class _MeasurementPageState extends State<MeasurementPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Most Recent Blood Sugar',
+                              'Recent Blood Sugar',
                               style: TextStyle(
                                   fontSize: 18, fontWeight: FontWeight.bold),
                             ),
-                            SizedBox(height: 8),
-                            CustomMeasurementText(value: mostRecentSugar!['sugar_level'], label: 'mg/dl'),
-                            Text('Status: ${mostRecentSugar!['status']}'),
-                            Text('Timestamp: ${mostRecentSugar!['timestamp']}'),
+                            Text('(On${mostRecentSugar!['timestamp']})'),
+                            Center(
+                              child: Column(
+                                children: [
+                                  CustomMeasurementText(value: mostRecentSugar!['sugar_level'], label: 'mg/dl'),
+                                ],
+                              ),
+                            ),
+                            // Text('Status: ${mostRecentSugar!['status']}'),
                           ],
                         ),
                       ),
                     ),
                   if (nextBPReminder != null)
-                    Card(
-                      elevation: 4,
-                      margin: EdgeInsets.symmetric(vertical: 8),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Next Blood Pressure Reminder',
-                              style: TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                                'Scheduled Day: ${nextBPReminder!['scheduled_day']}'),
-                            Text(
-                                'Scheduled Time: ${nextBPReminder!['scheduled_time']}'),
-                          ],
-                        ),
-                      ),
+                    CustomMedicationCard(
+                      name: 'Next Blood Pressure Reminder',
+                      dosage: '',
+                      time: 'On ${nextBPReminder!['scheduled_day']} at ${nextBPReminder!['scheduled_time']}',
+                      tagText: 'Check Blood Pressure Level',
+                      assetImage: 'assets/images/default_blood_pressure2.png',
                     )
+                    // Card(
+                    //   elevation: 4,
+                    //   margin: EdgeInsets.symmetric(vertical: 8),
+                    //   child: Padding(
+                    //     padding: const EdgeInsets.all(16.0),
+                    //     child: Column(
+                    //       crossAxisAlignment: CrossAxisAlignment.start,
+                    //       children: [
+                    //         Text(
+                    //           'Next Blood Pressure Reminder',
+                    //           style: TextStyle(
+                    //               fontSize: 18, fontWeight: FontWeight.bold),
+                    //         ),
+                    //         SizedBox(height: 8),
+                    //         Text(
+                    //             'Scheduled Day: ${nextBPReminder!['scheduled_day']}'),
+                    //         Text(
+                    //             'Scheduled Time: ${nextBPReminder!['scheduled_time']}'),
+                    //       ],
+                    //     ),
+                    //   ),
+                    // )
                   else
                     Card(
                       elevation: 4,
@@ -332,28 +350,33 @@ class _MeasurementPageState extends State<MeasurementPage> {
                       ),
                     ),
                   if (nextSugarReminder != null)
-                    Card(
-                      elevation: 4,
-                      margin: EdgeInsets.symmetric(vertical: 8),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Next Blood Sugar Reminder',
-                              style: TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.bold),
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                                'Scheduled Day: ${nextSugarReminder!['scheduled_day']}'),
-                            Text(
-                                'Scheduled Time: ${nextSugarReminder!['scheduled_time']}'),
-                          ],
-                        ),
-                      ),
+                    CustomMedicationCard(
+                      name: 'Next Blood Sugar Reminder',
+                      dosage: '',
+                      time: 'On ${nextSugarReminder!['scheduled_day']} at ${nextSugarReminder!['scheduled_time']}',
+                      tagText: 'Check Blood Sugar Level',
+                      assetImage: 'assets/images/default_blood_sugar2.png',
                     )
+                    // Card(
+                    //   elevation: 4,
+                    //   margin: EdgeInsets.symmetric(vertical: 8),
+                    //   child: Padding(
+                    //     padding: const EdgeInsets.all(16.0),
+                    //     child: Column(
+                    //       crossAxisAlignment: CrossAxisAlignment.start,
+                    //       children: [
+                    //         Text(
+                    //           'Next Blood Sugar Reminder',
+                    //           style: TextStyle(
+                    //               fontSize: 18, fontWeight: FontWeight.bold),
+                    //         ),
+                    //         SizedBox(height: 8),
+                    //         Text(
+                    //             'On ${nextSugarReminder!['scheduled_day']} at ${nextSugarReminder!['scheduled_time']}'),
+                    //       ],
+                    //     ),
+                    //   ),
+                    // )
                   else
                     Card(
                       elevation: 4,
