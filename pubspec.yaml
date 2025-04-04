@@ -28,8 +28,6 @@ environment:
 # the latest version available on pub.dev. To see which dependencies have newer
 # versions available, run `flutter pub outdated`.
 dependencies:
-   # Check for the latest version
-  image_picker: ^0.8.5+3
   flutter:
     sdk: flutter
 
@@ -64,13 +62,11 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   fonts:
-    - family: Poppins
-      fonts:
-        - asset: assets/font/Poppins-Regular.ttf
-        - asset: assets/font/Poppins-Bold.ttf
-          weight: 700
-        - asset: assets/font/Poppins-Italic.ttf
-          style: italic
+  - family: Poppins
+    fonts:
+      - asset: assets/fonts/Poppins-Regular.ttf
+      - asset: assets/fonts/Poppins-Bold.ttf
+        weight: 700
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
@@ -78,7 +74,6 @@ flutter:
   assets:
     - assets/lang/en.json
     - assets/lang/th.json
-    - assets/picture/default_picture.jpg
     - assets/images/
 
   # To add assets to your application, add an assets section, like this:
