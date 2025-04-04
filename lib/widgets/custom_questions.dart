@@ -4,14 +4,14 @@ import 'package:flutter/material.dart';
 class CustomTextInputCard extends StatefulWidget {
   final TextEditingController controller;
   final String label;
-  final String hint;
+  final String? hint;
   final String? Function(String?)? validator;
 
   const CustomTextInputCard({
     super.key,
     required this.controller,
     required this.label,
-    required this.hint,
+    this.hint,
     this.validator,
   });
 
@@ -45,7 +45,9 @@ class _CustomTextInputCardState extends State<CustomTextInputCard> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 border: Border.all(
-                    color: _isFocused ? Colors.blue : Colors.grey, width: 1.5),
+                  color: _isFocused ? Colors.blue : Colors.grey,
+                  width: 1.5,
+                ),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: TextFormField(
@@ -55,8 +57,8 @@ class _CustomTextInputCardState extends State<CustomTextInputCard> {
                   fontWeight: FontWeight.normal,
                 ),
                 decoration: InputDecoration.collapsed(
-                  hintText: 'ex. ${widget.hint}',
-                  hintStyle: TextStyle(color: Colors.grey),
+                  hintText: widget.hint != null ? 'ex. ${widget.hint}' : null,
+                  hintStyle: const TextStyle(color: Colors.grey),
                 ),
                 validator: widget.validator,
               ),

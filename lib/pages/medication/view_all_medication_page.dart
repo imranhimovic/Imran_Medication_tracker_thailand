@@ -67,30 +67,64 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
   }
 
   void handleEdit(dynamic med) async {
-    print('🧪 handleEdit() received med: $med');
-
-    if (med == null || med['medication_id'] == null) {
+    final medId = med['medication_id'];
+    if (medId == null || medId is! int) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid medication data – no ID found')),
+        const SnackBar(content: Text('Invalid medication ID')),
       );
       return;
     }
 
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => EditMedicationPage(
-          elderlyId: widget.elderlyId,
-          medicationData: med,
-        ),
-      ),
-    );
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+      if (token == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Authorization token not found')),
+        );
+        return;
+      }
 
-    // ✅ If edits were saved, refresh medication list
-    if (result == true) {
-      print('🔄 Medication updated – refreshing...');
-      await fetchMedications(); // Your method to reload data from API
-      setState(() {}); // Rebuild the UI with new data
+      final res = await http.get(
+        Uri.parse(
+          'http://54.254.89.173:80/api/medication/elderly/$medId/${widget.elderlyId}',
+        ),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      if (res.statusCode == 200) {
+        final List<dynamic> data = jsonDecode(res.body);
+        if (data.isEmpty) {
+          throw Exception('Medication not found');
+        }
+        final fullMed = data.first as Map<String, dynamic>;
+
+        final result = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => EditMedicationPage(
+              elderlyId: widget.elderlyId,
+              medicationData: fullMed,
+            ),
+          ),
+        );
+
+        if (result == true) {
+          await fetchMedications();
+          setState(() {});
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load medication details')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
     }
   }
 
@@ -127,7 +161,9 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
       }
 
       final response = await http.delete(
-        Uri.parse('http://54.254.89.173:80/api/medication/$medId'),
+        Uri.parse(
+          'http://54.254.89.173:80/api/medication/elderly/${widget.elderlyId}/$medId',
+        ),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -141,10 +177,14 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Medication deleted successfully')),
         );
-        await fetchMedications(); // refresh the list
+        await fetchMedications(); // Refresh the medication list
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to delete medication')),
+          SnackBar(
+            content: Text(
+              'Failed to delete medication (Status ${response.statusCode})',
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -156,6 +196,14 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final Map<int, dynamic> uniqueMedications = {};
+    for (var med in medications) {
+      final id = med['medication_id'];
+      if (id != null && !uniqueMedications.containsKey(id)) {
+        uniqueMedications[id] = med;
+      }
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('All Medications')),
       body: SafeArea(
@@ -168,11 +216,11 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
               Expanded(
                 child: isLoading
                     ? const Center(child: CircularProgressIndicator())
-                    : medications.isEmpty
+                    : uniqueMedications.isEmpty
                         ? const Center(child: Text('No medications found'))
                         : ListView(
                             children: [
-                              ...medications.map((med) {
+                              ...uniqueMedications.values.map((med) {
                                 return MedicationInfoCard(
                                   name: med['name'] ?? 'Unknown',
                                   dosage: med['dosage'] ?? 'N/A',
