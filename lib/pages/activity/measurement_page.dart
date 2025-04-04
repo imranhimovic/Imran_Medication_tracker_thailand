@@ -307,28 +307,6 @@ class _MeasurementPageState extends State<MeasurementPage> {
                       tagText: 'Check Blood Pressure Level',
                       assetImage: 'assets/images/default_blood_pressure2.png',
                     )
-                    // Card(
-                    //   elevation: 4,
-                    //   margin: EdgeInsets.symmetric(vertical: 8),
-                    //   child: Padding(
-                    //     padding: const EdgeInsets.all(16.0),
-                    //     child: Column(
-                    //       crossAxisAlignment: CrossAxisAlignment.start,
-                    //       children: [
-                    //         Text(
-                    //           'Next Blood Pressure Reminder',
-                    //           style: TextStyle(
-                    //               fontSize: 18, fontWeight: FontWeight.bold),
-                    //         ),
-                    //         SizedBox(height: 8),
-                    //         Text(
-                    //             'Scheduled Day: ${nextBPReminder!['scheduled_day']}'),
-                    //         Text(
-                    //             'Scheduled Time: ${nextBPReminder!['scheduled_time']}'),
-                    //       ],
-                    //     ),
-                    //   ),
-                    // )
                   else
                     Card(
                       elevation: 4,
@@ -357,26 +335,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
                       tagText: 'Check Blood Sugar Level',
                       assetImage: 'assets/images/default_blood_sugar2.png',
                     )
-                    // Card(
-                    //   elevation: 4,
-                    //   margin: EdgeInsets.symmetric(vertical: 8),
-                    //   child: Padding(
-                    //     padding: const EdgeInsets.all(16.0),
-                    //     child: Column(
-                    //       crossAxisAlignment: CrossAxisAlignment.start,
-                    //       children: [
-                    //         Text(
-                    //           'Next Blood Sugar Reminder',
-                    //           style: TextStyle(
-                    //               fontSize: 18, fontWeight: FontWeight.bold),
-                    //         ),
-                    //         SizedBox(height: 8),
-                    //         Text(
-                    //             'On ${nextSugarReminder!['scheduled_day']} at ${nextSugarReminder!['scheduled_time']}'),
-                    //       ],
-                    //     ),
-                    //   ),
-                    // )
+
                   else
                     Card(
                       elevation: 4,
