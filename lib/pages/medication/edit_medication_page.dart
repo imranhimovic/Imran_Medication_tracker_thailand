@@ -24,6 +24,7 @@ class EditMedicationPage extends StatefulWidget {
 class _EditMedicationPageState extends State<EditMedicationPage> {
   late int medicationId;
   List<ScheduleBlockData> scheduleBlocks = [];
+  List<ScheduleBlockData> initialScheduleBlocks = [];
 
   Set<String> selectedDays = {};
   final List<String> daysOfWeek = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
@@ -183,6 +184,9 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
 
       setState(() {
         scheduleBlocks = groupedByTime.values.toList();
+        initialScheduleBlocks = groupedByTime.values
+            .map((block) => block.copy())
+            .toList(); // store a copy for comparison
       });
     }
   }
@@ -204,26 +208,22 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
     final start = startDateController.text;
     final end = endDateController.text;
 
-    // Check if any base values changed
+    // Step 1: Check if any base values changed
     bool metaChanged = quantity != originalQuantity ||
         start != originalStartDate ||
         end != originalEndDate;
+    if (metaChanged) return true;
 
-    // ✅ Detect added time blocks or changes to time
-    bool timeChanged = scheduleBlocks.any((block) {
-      return block.isNew || // ✅ Detect newly added blocks
-          block.time.hour != block.originalTime.hour ||
-          block.time.minute != block.originalTime.minute;
-    });
+    // Step 2: Convert schedule blocks to comparable sets
+    final currentSet = scheduleBlocks
+        .map((block) => json.encode(block.toComparableMap()))
+        .toSet();
+    final initialSet = initialScheduleBlocks
+        .map((block) => json.encode(block.toComparableMap()))
+        .toSet();
 
-    // Check if day selection changed (global vs original union)
-    final originalUnionDays = <String>{};
-    for (final block in scheduleBlocks) {
-      originalUnionDays.addAll(block.originalSelectedDays);
-    }
-    bool dayChanged = !setEquals(originalUnionDays, selectedDays);
-
-    return metaChanged || timeChanged || dayChanged;
+    // Step 3: Compare for added/removed/edited time blocks
+    return !setEquals(currentSet, initialSet);
   }
 
   Future<void> submitMedicationChanges() async {
@@ -394,228 +394,350 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
         ],
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Form(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Edit Medicine',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                CustomTextInputCard(
-                  controller: nameController,
-                  label: 'Medicine Name',
-                  validator: (value) =>
-                      value!.isEmpty ? 'Please enter medicine name' : null,
-                ),
-                const SizedBox(height: 16),
-                CustomTextInputCard(
-                  controller: dosageController,
-                  label: 'Dosage',
-                  validator: (value) =>
-                      value!.isEmpty ? 'Please enter dosage' : null,
-                ),
-                const SizedBox(height: 16),
-                CustomTextInputCard(
-                  controller: modeController,
-                  label: 'Form of Medicine',
-                  validator: (value) =>
-                      value!.isEmpty ? 'Please enter form of medicine' : null,
-                ),
-                const SizedBox(height: 16),
-                MealTimingSelector(
-                  selectedOption: mealTimingController.text,
-                  onChanged: (val) {
-                    setState(() {
-                      mealTimingController.text = val;
-                    });
-                  },
-                ),
-                const SizedBox(height: 32),
-
-                /// 🔹 Start Date
-                const SizedBox(height: 32),
-                TextField(
-                  controller: startDateController,
-                  readOnly: true,
-                  onTap: () => pickDate(context, startDateController),
-                  decoration: const InputDecoration(
-                    labelText: 'Start Date',
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.blue, width: 1.5),
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                /// 🔹 End Date
-                TextField(
-                  controller: endDateController,
-                  readOnly: true,
-                  onTap: () => pickDate(context, endDateController),
-                  decoration: const InputDecoration(
-                    labelText: 'End Date',
-                    border: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.blue, width: 1.5),
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
-                    ),
-                  ),
-                ),
-
-                /// 🔹 Checkbox
-                Row(
+        child: Stack(
+          children: [
+            /// 🔹 Scrollable form content
+            SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+              child: Form(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CustomCheckboxButton(
-                      isSelected: neverEnds,
-                      onTap: () {
-                        setState(() {
-                          neverEnds = !neverEnds;
-                          if (neverEnds) endDateController.clear();
-                        });
-                      },
-                      label: 'Never (Leave End Date empty)',
+                    const Text(
+                      'Edit Medicine',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-                CustomTextInputCard(
-                  controller: quantityController,
-                  label: 'Quantity',
-                  validator: (value) =>
-                      value!.isEmpty ? 'Please enter quantity' : null,
-                ),
-                const SizedBox(height: 12),
-                const Text('Select Days'),
-                Wrap(
-                  spacing: 8,
-                  children: daysOfWeek.map((day) {
-                    final selected = selectedDays.contains(day);
-                    return ChoiceChip(
-                      label: Text(day),
-                      selected: selected,
-                      onSelected: (_) {
+                    const SizedBox(height: 24),
+                    CustomTextInputCard(
+                      controller: nameController,
+                      label: 'Medicine Name',
+                      validator: (value) =>
+                          value!.isEmpty ? 'Please enter medicine name' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    CustomTextInputCard(
+                      controller: dosageController,
+                      label: 'Dosage',
+                      validator: (value) =>
+                          value!.isEmpty ? 'Please enter dosage' : null,
+                    ),
+                    const SizedBox(height: 16),
+                    CustomTextInputCard(
+                      controller: modeController,
+                      label: 'Form of Medicine',
+                      validator: (value) => value!.isEmpty
+                          ? 'Please enter form of medicine'
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                    MealTimingSelector(
+                      selectedOption: mealTimingController.text,
+                      onChanged: (val) {
                         setState(() {
-                          selected
-                              ? selectedDays.remove(day)
-                              : selectedDays.add(day);
+                          mealTimingController.text = val;
                         });
                       },
-                    );
-                  }).toList(),
-                ),
-                ...scheduleBlocks.asMap().entries.map((entry) {
-                  final index = entry.key;
-                  final block = entry.value;
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () async {
-                              final picked = await showTimePicker(
-                                context: context,
-                                initialTime: block.time,
-                              );
-                              if (picked != null) {
-                                setState(() => block.time = picked);
-                              }
-                            },
-                            child: InputDecorator(
-                              decoration:
-                                  const InputDecoration(labelText: 'Time'),
-                              child: Text(block.time.format(context)),
-                            ),
+                    ),
+                    const SizedBox(height: 32),
+
+                    /// Divider before Edit Schedule
+                    const Divider(thickness: 1.2, color: Colors.grey),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'Edit Schedule',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+
+                    const SizedBox(height: 32),
+                    const Text(
+                      'Start Date',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.normal,
+                        color: Colors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Focus(
+                      onFocusChange: (hasFocus) => setState(() {}),
+                      child: TextField(
+                        controller: startDateController,
+                        readOnly: true,
+                        onTap: () => pickDate(context, startDateController),
+                        style: const TextStyle(
+                          color: Colors.blue,
+                          fontWeight: FontWeight.normal,
+                        ),
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: Color(0xFFF9F6F9),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: const BorderSide(
+                                color: Colors.grey, width: 1.5),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: const BorderSide(
+                                color: Colors.blue, width: 1.5),
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        IconButton(
-                          icon: const Icon(Icons.delete, color: Colors.red),
-                          onPressed: () => removeScheduleBlock(index),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'End Date',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.normal,
+                        color: Colors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Focus(
+                      onFocusChange: (hasFocus) => setState(() {}),
+                      child: TextField(
+                        controller: endDateController,
+                        readOnly: true,
+                        onTap: () => pickDate(context, endDateController),
+                        style: const TextStyle(
+                          color: Colors.blue,
+                          fontWeight: FontWeight.normal,
+                        ),
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: Color(0xFFF9F6F9),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: const BorderSide(
+                                color: Colors.grey, width: 1.5),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: const BorderSide(
+                                color: Colors.blue, width: 1.5),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        CustomCheckboxButton(
+                          isSelected: neverEnds,
+                          onTap: () {
+                            setState(() {
+                              neverEnds = !neverEnds;
+                              if (neverEnds) endDateController.clear();
+                            });
+                          },
+                          label: 'Never (Leave End Date empty)',
                         ),
                       ],
                     ),
-                  );
-                }).toList(),
-                ElevatedButton(
-                  onPressed: () async {
-                    try {
-                      bool changed = false;
-
-                      if (isMedicationChanged()) {
-                        try {
-                          await submitMedicationChanges();
-                          changed = true;
-
-                          // ✅ RE-FETCH latest medication info
-                          final prefs = await SharedPreferences.getInstance();
-                          final token = prefs.getString('auth_token');
-                          final res = await http.get(
-                            Uri.parse(
-                              'http://54.254.89.173:80/api/medication/elderly/$medicationId/${widget.elderlyId}',
+                    const SizedBox(height: 16),
+                    CustomTextInputCard(
+                      controller: quantityController,
+                      label: 'Quantity',
+                      validator: (value) =>
+                          value!.isEmpty ? 'Please enter quantity' : null,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Select Days',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.normal,
+                        color: Colors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: daysOfWeek.map((day) {
+                        final selected = selectedDays.contains(day);
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              selected
+                                  ? selectedDays.remove(day)
+                                  : selectedDays.add(day);
+                            });
+                          },
+                          child: Container(
+                            width: 48,
+                            height: 42,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: selected ? Colors.blue : Colors.white,
+                              border: Border.all(
+                                color: selected ? Colors.blue : Colors.grey,
+                                width: 1.5,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            headers: {
-                              'Content-Type': 'application/json',
-                              'Authorization': 'Bearer $token',
-                            },
-                          );
-
-                          if (res.statusCode == 200) {
-                            final List<dynamic> data = jsonDecode(res.body);
-                            if (data.isNotEmpty) {
-                              final updated = data.first;
-                              print(
-                                  '✅ Fetched updated data after PUT: $updated');
-                            }
-                          } else {
-                            print('⚠️ Failed to fetch updated med after PUT');
-                          }
-                        } catch (e) {
-                          print('⚠️ PUT failed but continuing: $e');
-                          changed = true; // allow fallback on 404-like error
-                        }
-                      }
-
-                      if (isScheduleChanged()) {
-                        await submitScheduleUpdates();
-                        changed = true;
-                      }
-
-                      if (!mounted) return;
-
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            changed
-                                ? '✅ Changes saved.'
-                                : 'No changes detected.',
+                            child: Text(
+                              day,
+                              style: TextStyle(
+                                color: selected ? Colors.white : Colors.black54,
+                                fontWeight: FontWeight.normal,
+                                fontSize: 14,
+                              ),
+                            ),
                           ),
+                        );
+                      }).toList(),
+                    ),
+                    const Text(
+                      'Time',
+                      style: TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.normal),
+                    ),
+                    const SizedBox(height: 8),
+                    ...scheduleBlocks.asMap().entries.map((entry) {
+                      final index = entry.key;
+                      final block = entry.value;
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12.0),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () async {
+                                  final picked = await showTimePicker(
+                                    context: context,
+                                    initialTime: block.time,
+                                  );
+                                  if (picked != null) {
+                                    setState(() => block.time = picked);
+                                  }
+                                },
+                                child: Container(
+                                  height: 56,
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 16, horizontal: 20),
+                                  decoration: BoxDecoration(
+                                    color: Color(0xFFF9F6F9),
+                                    border: Border.all(
+                                        color: Colors.grey, width: 1.5),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        block.time.format(context),
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                      const Icon(Icons.access_time,
+                                          color: Colors.grey),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                              onPressed: () => removeScheduleBlock(index),
+                            ),
+                          ],
                         ),
                       );
-
-                      if (changed && mounted) {
-                        Navigator.pop(
-                            context, true); // ✅ Trigger refresh in ViewAll page
-                      }
-                    } catch (e) {
-                      if (!mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('❌ Error: $e')),
-                      );
-                    }
-                  },
-                  child: const Text('Save Changes'),
+                    }).toList(),
+                    const SizedBox(height: 12),
+                    CustomPrimaryButton(
+                      text: 'Add Time',
+                      onPressed: addScheduleBlock,
+                    ),
+                    const SizedBox(height: 100),
+                  ],
                 ),
-              ],
+              ),
             ),
-          ),
+
+            /// 🔹 Fixed Save Changes Button
+            Positioned(
+              right: 16,
+              bottom: 16,
+              child: CustomPrimaryButton(
+                text: 'Save Changes',
+                onPressed: () async {
+                  try {
+                    bool changed = false;
+
+                    if (isMedicationChanged()) {
+                      try {
+                        await submitMedicationChanges();
+                        changed = true;
+
+                        final prefs = await SharedPreferences.getInstance();
+                        final token = prefs.getString('auth_token');
+                        final res = await http.get(
+                          Uri.parse(
+                            'http://54.254.89.173:80/api/medication/elderly/$medicationId/${widget.elderlyId}',
+                          ),
+                          headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer $token',
+                          },
+                        );
+
+                        if (res.statusCode == 200) {
+                          final List<dynamic> data = jsonDecode(res.body);
+                          if (data.isNotEmpty) {
+                            final updated = data.first;
+                            print('✅ Fetched updated data after PUT: $updated');
+                          }
+                        }
+                      } catch (e) {
+                        print('⚠️ PUT failed but continuing: $e');
+                        changed = true;
+                      }
+                    }
+
+                    if (isScheduleChanged()) {
+                      await submitScheduleUpdates();
+                      changed = true;
+                    }
+
+                    if (!mounted) return;
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          changed ? '✅ Changes saved.' : 'No changes detected.',
+                        ),
+                      ),
+                    );
+
+                    if (changed && mounted) {
+                      Navigator.pop(context, true);
+                    }
+                  } catch (e) {
+                    if (!mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('❌ Error: $e')),
+                    );
+                  }
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -664,28 +786,26 @@ class ScheduleBlockData {
     }
 
     block.isNew = false; // ✅ fetched from backend
-
     return block;
   }
 
-  Map<String, dynamic> toJson({
-    required int elderlyId,
-    required int medicationId,
-    required DateTime startDate,
-    DateTime? endDate,
-    required int quantity,
-    required String day,
-  }) {
+  ScheduleBlockData copy() {
+    return ScheduleBlockData(
+      scheduleId: scheduleId,
+      selectedDays: Set.from(selectedDays),
+      isNew: isNew,
+    )
+      ..time = time
+      ..originalTime = originalTime
+      ..originalSelectedDays = Set.from(originalSelectedDays);
+  }
+
+  /// ✅ Used in isScheduleChanged() to detect meaningful changes
+  Map<String, dynamic> toComparableMap() {
     return {
-      'elderly_id': elderlyId,
-      'medication_id': medicationId,
-      'start_date': DateFormat('yyyy-MM-dd').format(startDate),
-      'end_date':
-          endDate != null ? DateFormat('yyyy-MM-dd').format(endDate) : null,
-      'quantity': quantity,
       'time':
-          '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}:00',
-      'day': day,
+          '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+      'days': selectedDays.toList()..sort(), // for consistent comparison
     };
   }
 }
