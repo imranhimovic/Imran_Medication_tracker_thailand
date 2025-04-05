@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../widgets/custom_measurement_card.dart';
 import 'add_activity_page.dart'; // Import the AddActivityPage
 
 class MeasurementPage extends StatefulWidget {
@@ -153,28 +152,6 @@ class _MeasurementPageState extends State<MeasurementPage> {
       appBar: AppBar(
         title: Text('Measurements'),
       ),
-      body: isLoading
-          ? Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              physics: NeverScrollableScrollPhysics(), // 👈 disable scrolling
-              padding: EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  CustomMeasurementCard(
-                    title: 'Blood Pressure',
-                    history: mostRecentBP,
-                    nextReminder: nextBPReminder,
-                    elderlyId: widget.elderlyId,
-                  ),
-                  CustomMeasurementCard(
-                    title: 'Blood Sugar',
-                    history: mostRecentSugar,
-                    nextReminder: nextSugarReminder,
-                    elderlyId: widget.elderlyId,
-                  ),
-                ],
-              ),
-            ),
     );
   }
 }
