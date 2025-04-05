@@ -61,7 +61,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
   Future<void> fetchBloodPressureData(String token) async {
     try {
       final bpResponse = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -76,7 +77,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
       }
 
       final nextBPResponse = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/blood_pressure/reminders/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/blood_pressure/reminders/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -97,7 +99,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
   Future<void> fetchBloodSugarData(String token) async {
     try {
       final sugarResponse = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -112,7 +115,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
       }
 
       final nextSugarResponse = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/blood_sugar/reminders/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/blood_sugar/reminders/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -152,24 +156,25 @@ class _MeasurementPageState extends State<MeasurementPage> {
       body: isLoading
           ? Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            CustomMeasurementCard(
-              title: 'Blood Pressure',
-              history: mostRecentBP,
-              nextReminder: nextBPReminder,
-              elderlyId: widget.elderlyId,
+              physics: NeverScrollableScrollPhysics(), // 👈 disable scrolling
+              padding: EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  CustomMeasurementCard(
+                    title: 'Blood Pressure',
+                    history: mostRecentBP,
+                    nextReminder: nextBPReminder,
+                    elderlyId: widget.elderlyId,
+                  ),
+                  CustomMeasurementCard(
+                    title: 'Blood Sugar',
+                    history: mostRecentSugar,
+                    nextReminder: nextSugarReminder,
+                    elderlyId: widget.elderlyId,
+                  ),
+                ],
+              ),
             ),
-            CustomMeasurementCard(
-              title: 'Blood Sugar',
-              history: mostRecentSugar,
-              nextReminder: nextSugarReminder,
-              elderlyId: widget.elderlyId,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

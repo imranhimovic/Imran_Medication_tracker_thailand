@@ -114,7 +114,8 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
                                   name: med['medication_name'] ?? 'Unknown',
                                   dosage: med['dosage'] ?? 'N/A',
                                   time: med['scheduled_time'] ?? 'N/A',
-                                  tagText: med['note'] ?? 'Before eat',
+                                  tagText:
+                                      med['mealTiming'] ?? 'Before flutteat',
                                   imageUrl: med['image_url'] ?? '',
                                 );
                               },

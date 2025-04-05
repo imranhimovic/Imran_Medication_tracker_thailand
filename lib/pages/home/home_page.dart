@@ -14,6 +14,7 @@ import '../../widgets/custom_buttons.dart';
 import '../../widgets/custom_cards.dart';
 import '../../widgets/live_time_text.dart';
 import '../activity/measurement_page.dart';
+import '../medication/view_all_medication_page.dart';
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
@@ -94,6 +95,16 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Future<void> navigateToViewAllMedication() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            ViewAllMedicationPage(elderlyId: widget.elderlyId),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final dateToday = DateFormat('EEE, dd MMM').format(DateTime.now());
@@ -164,7 +175,8 @@ class _HomePageState extends State<HomePage> {
                                             med['medication_name'] ?? 'Unknown',
                                         dosage: med['dosage'] ?? 'N/A',
                                         time: med['scheduled_time'] ?? 'N/A',
-                                        tagText: med['note'] ?? 'Before eat',
+                                        tagText:
+                                            med['mealTiming'] ?? 'Before eat',
                                         imageUrl: med['image_url'] ?? '',
                                       );
                                     }).toList(),
@@ -196,6 +208,7 @@ class _HomePageState extends State<HomePage> {
         elderlyId: widget.elderlyId,
         navigateToAddMedication: navigateToAddMedication,
         navigateToAddActivity: navigateToAddActivity,
+        navigateToViewAllMedication: navigateToViewAllMedication,
       ),
     );
   }
