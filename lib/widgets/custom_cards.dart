@@ -35,16 +35,24 @@ class CustomMedicationCard extends StatelessWidget {
   final String dosage;
   final String time;
   final String tagText;
+  final String? assetImage;
   final String? imageUrl;
+  final Color? backgroundColor;
+  final TextStyle? nameStyle;
+  final TextStyle? tagStyle;
 
-  const CustomMedicationCard({
-    Key? key,
-    required this.name,
-    required this.dosage,
-    required this.time,
-    this.tagText = "Before eat",
-    this.imageUrl,
-  }) : super(key: key);
+  const CustomMedicationCard(
+      {Key? key,
+      required this.name,
+      required this.dosage,
+      required this.time,
+      this.tagText = "Before eat",
+      this.imageUrl,
+      this.backgroundColor,
+      this.nameStyle,
+      this.tagStyle,
+      this.assetImage})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -64,19 +72,26 @@ class CustomMedicationCard extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: hasNetworkImage
+            child: imageUrl != null && imageUrl!.isNotEmpty
                 ? Image.network(
                     imageUrl!,
                     width: 75,
                     height: 75,
                     fit: BoxFit.cover,
                   )
-                : Image.asset(
-                    'assets/images/default_pill.png',
-                    width: 75,
-                    height: 75,
-                    fit: BoxFit.cover,
-                  ),
+                : assetImage != null && assetImage!.isNotEmpty
+                    ? Image.asset(
+                        assetImage!,
+                        width: 75,
+                        height: 75,
+                        fit: BoxFit.cover,
+                      )
+                    : Image.asset(
+                        'assets/images/default_pill.png',
+                        width: 75,
+                        height: 75,
+                        fit: BoxFit.cover,
+                      ),
           ),
           const SizedBox(width: 18),
           Expanded(
