@@ -66,8 +66,8 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
 
   Future<void> _submitData() async {
     String startDate = formatDateToISO(startDateController.text);
-    String endDate =
-        isEndDateNever ? 'null' : formatDateToISO(endDateController.text);
+    String? endDate =
+        isEndDateNever ? null : formatDateToISO(endDateController.text);
 
     List<Map<String, dynamic>> medicationSchedules = [];
     for (var schedule in widget.medicationSchedule) {
