@@ -39,6 +39,11 @@ class NotificationService {
       print("⏰ Snooze tapped! Rescheduling...");
       _handleSnooze(response.id, response.payload);
     }
+    else if (response.actionId == 'taken_action'){
+      print("✅ Taken tapped! Marking as taken...");
+      // TODO: log taken in the database or local storage
+    
+    }
   }
 
   static Future<void> _handleSnooze(int? id, String? payload) async {
@@ -114,12 +119,16 @@ class NotificationService {
         priority: Priority.high,
         actions: <AndroidNotificationAction>[
           AndroidNotificationAction(
+            'taken_action', 
+            'Taken',
+            showsUserInterface: true,
+            cancelNotification: true),
+          AndroidNotificationAction(
             'snooze_action', // unique action id
             'Snooze',
             showsUserInterface: true,
             cancelNotification: true,
           ),
-          AndroidNotificationAction('id_2', 'Action 2'),
         ],
       ),
       iOS: DarwinNotificationDetails(),
