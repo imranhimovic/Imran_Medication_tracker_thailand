@@ -22,6 +22,8 @@
 /// Notifications are scheduled with support for background handling on both platforms.
 library;
 
+import 'dart:convert';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -35,18 +37,35 @@ class NotificationService {
     print("Notification tapped: $response");
     if (response.actionId == 'snooze_action') {
       print("⏰ Snooze tapped! Rescheduling...");
-      _handleSnooze(response.id ?? 0);
+      _handleSnooze(response.id, response.payload);
     }
   }
 
-  static Future<void> _handleSnooze(int notificationId) async {
-    final snoozeTime = DateTime.now().add(const Duration(seconds: 5));
-    await showScheduledNotification(
-      id: notificationId,
-      title: '💊 Snoozed Medication Reminder',
-      body: 'Reminder: Take your medication',
-      dateTime: snoozeTime,
-    );
+  static Future<void> _handleSnooze(int? id, String? payload) async {
+    if (payload == null) {
+      print("No payload to handle for snooze action.");
+      return;
+    }
+
+    final decodedPayload = jsonDecode(payload);
+    final title = decodedPayload['title'] ?? 'No Title';
+    final body = decodedPayload['body'] ?? 'No Body';
+    final snoozeCount = decodedPayload['snoozeCount'] ?? 0;
+    if (snoozeCount > 3 || snoozeCount <= 0) {
+      print("Max snooze count reached. Not rescheduling. $snoozeCount");
+      // TODO: Update database, show dialog, notify caregiver, etc.
+      return;
+    } else {
+      final snoozeTime = DateTime.now().add(const Duration(minutes: 10));
+      await showScheduledNotification(
+        id: id ?? DateTime.now().millisecondsSinceEpoch,
+        title: title,
+        body: body,
+        dateTime: snoozeTime,
+        snoozeCount: snoozeCount + 1,
+      );
+      print('🔁 Snoozed ($snoozeCount/3)');
+    }
   }
 
   static Future<void> init() async {
@@ -77,7 +96,13 @@ class NotificationService {
     required String title,
     required String body,
     required DateTime dateTime,
+    required int snoozeCount,
   }) async {
+    final payload = jsonEncode({
+      'title': title,
+      'body': body,
+      'snoozeCount': snoozeCount,
+    });
     print(
         "NotificationService: Scheduling notification: $id, $title, $body, $dateTime");
     const NotificationDetails platformDetails = NotificationDetails(
@@ -103,6 +128,7 @@ class NotificationService {
     await flutterPlugin.zonedSchedule(id, title, body,
         tz.TZDateTime.from(dateTime, tz.local), platformDetails,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        matchDateTimeComponents: DateTimeComponents.time);
+        matchDateTimeComponents: DateTimeComponents.time,
+        payload: payload);
   }
 }

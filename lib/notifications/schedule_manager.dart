@@ -34,6 +34,7 @@ class ScheduleManager {
       title: 'Medication Reminder',
       body: 'Take: ${medsAtThisTime.join(', ')}',
       dateTime: time,
+      snoozeCount: 1
     );
 
     await NotificationStore.addScheduledId(scheduleId);
