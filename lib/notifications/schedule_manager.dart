@@ -26,11 +26,11 @@ class ScheduleManager {
     medsAtThisTime.add(medName);
     timeToMeds[timeKey] = medsAtThisTime;
 
-    // Always use same id per timeKey to avoid duplicate notifications
-    final notificationId = timeKey.hashCode;
+    // // Always use same id per timeKey to avoid duplicate notifications
+    // final notificationId = timeKey.hashCode;
 
     await NotificationService.showScheduledNotification(
-      id: notificationId,
+      id: int.parse(scheduleId),
       title: 'Medication Reminder',
       body: 'Take: ${medsAtThisTime.join(', ')}',
       dateTime: time,

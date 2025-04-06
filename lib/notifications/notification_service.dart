@@ -23,8 +23,9 @@
 library;
 
 import 'dart:convert';
-
+import 'package:http/http.dart' as http;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
@@ -38,11 +39,33 @@ class NotificationService {
     if (response.actionId == 'snooze_action') {
       print("⏰ Snooze tapped! Rescheduling...");
       _handleSnooze(response.id, response.payload);
-    }
-    else if (response.actionId == 'taken_action'){
-      print("✅ Taken tapped! Marking as taken...");
-      // TODO: log taken in the database or local storage
-    
+    } else if (response.actionId == 'taken_action') {
+      // print("✅ Taken tapped! Marking as taken...");
+
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+
+      try {
+        // Send a POST request to mark the medication as taken
+        final http_res = await http.post(
+          Uri.parse('http://54.254.89.173:80/api/medication_history/'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token'
+          },
+          body: jsonEncode(
+              {'schedule_id': response.id, 'status': "Taken", "note": "None"}),
+        );
+
+        if (http_res.statusCode == 201) {
+          // http response: {"success": True, "history_id": history_id}
+          print("Medication marked as taken: ${http_res.statusCode}");
+        } else {
+          print("Failed to mark medication as taken: ${http_res.statusCode}");
+        }
+      } catch (e) {
+        print("Error marking medication as taken: $e");
+      }
     }
   }
 
@@ -57,11 +80,35 @@ class NotificationService {
     final body = decodedPayload['body'] ?? 'No Body';
     final snoozeCount = decodedPayload['snoozeCount'] ?? 0;
     if (snoozeCount > 3 || snoozeCount <= 0) {
+      // 3 times max otherwise counted as missed
       print("Max snooze count reached. Not rescheduling. $snoozeCount");
-      // TODO: Update database, show dialog, notify caregiver, etc.
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+
+      try {
+        // Send a POST request to mark the medication as taken
+        final http_res = await http.post(
+          Uri.parse('http://54.254.89.173:80/api/medication_history/'),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token'
+          },
+          body: jsonEncode(
+              {'schedule_id': id, 'status': "Missed", "note": "None"}),
+        );
+
+        if (http_res.statusCode == 201) {
+          // http response: {"success": True, "history_id": history_id}
+          print("Medication marked as taken: ${http_res.statusCode}");
+        } else {
+          print("Failed to mark medication as taken: ${http_res.statusCode}");
+        }
+      } catch (e) {
+        print("Error marking medication as taken: $e");
+      }
       return;
     } else {
-      final snoozeTime = DateTime.now().add(const Duration(minutes: 10));
+      final snoozeTime = DateTime.now().add(const Duration(seconds: 5));
       await showScheduledNotification(
         id: id ?? DateTime.now().millisecondsSinceEpoch,
         title: title,
@@ -117,12 +164,10 @@ class NotificationService {
         channelDescription: "Scheduled medication reminders",
         importance: Importance.high,
         priority: Priority.high,
+        timeoutAfter: 30000,
         actions: <AndroidNotificationAction>[
-          AndroidNotificationAction(
-            'taken_action', 
-            'Taken',
-            showsUserInterface: true,
-            cancelNotification: true),
+          AndroidNotificationAction('taken_action', 'Taken',
+              showsUserInterface: true, cancelNotification: true),
           AndroidNotificationAction(
             'snooze_action', // unique action id
             'Snooze',
