@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../widgets/custom_cards.dart';
 import '../../widgets/custom_buttons.dart';
+import '../../notifications/schedule_manager.dart';
 
 class CurrentMedicationPage extends StatefulWidget {
   final int elderlyId;
@@ -21,7 +22,9 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
   @override
   void initState() {
     super.initState();
+    print('CurrentMedicationPage initialized with elderlyId: ${widget.elderlyId}');
     fetchMedications();
+  
   }
 
   Future<void> fetchMedications() async {
@@ -46,9 +49,12 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         },
       );
 
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         setState(() => medications = data);
+        print('Fetched medications status: ${response.statusCode}');
+        scheduleSyncedMedications(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to fetch medications')),
@@ -130,5 +136,61 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         ),
       ),
     );
+  }
+
+  void scheduleSyncedMedications(List<dynamic> meds) {
+    print("Scheduling medications $meds");
+    for (final med in meds) {
+      final scheduleId = med['schedule_id'].toString();
+      final name = med['medication_name'];
+      final timeStr = med['scheduled_time'] ?? '00:00:00';
+
+      final parts = timeStr.split(':'); // HH:mm:ss
+      final now = DateTime.now();
+      DateTime scheduledTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.parse(parts[0]),
+        int.parse(parts[1]),
+      );
+
+
+      final targetWeekday = _getWeekdayNumber(med['scheduled_day']); // e.g., "Saturday" → 6
+
+
+      while (scheduledTime.weekday != targetWeekday || scheduledTime.isBefore(now)) {
+        scheduledTime = scheduledTime.add(const Duration(days: 1));
+        // print("Rescheduling to next $targetWeekday: ${scheduledTime.weekday}");
+      }
+      
+
+      ScheduleManager.scheduleMedication(
+        scheduleId: scheduleId,
+        time: scheduledTime,
+        medName: name,
+      );
+    
+    }
+  }
+  int _getWeekdayNumber(String weekday) {
+    switch (weekday.toLowerCase()) {
+      case 'monday':
+        return DateTime.monday;
+      case 'tuesday':
+        return DateTime.tuesday;
+      case 'wednesday':
+        return DateTime.wednesday;
+      case 'thursday':
+        return DateTime.thursday;
+      case 'friday':
+        return DateTime.friday;
+      case 'saturday':
+        return DateTime.saturday;
+      case 'sunday':
+        return DateTime.sunday;
+      default:
+        throw Exception('Invalid weekday: $weekday');
+    }
   }
 }

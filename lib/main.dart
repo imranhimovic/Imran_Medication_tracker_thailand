@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'pages/login/login_page.dart';
 import 'pages/home/home_page.dart';
+import 'notifications/notification_service.dart';
+import 'package:timezone/data/latest.dart' as tz;
 
 Future<void> main() async {
   WidgetsFlutterBinding
       .ensureInitialized(); // Ensure Flutter is initialized before clearing SharedPreferences
   await clearSharedPreferences(); // Clear SharedPreferences before starting the app
+
+  tz.initializeTimeZones(); // Initialize timezone (required for scheduled notifications)
+  await NotificationService.init(); // Initialize NotificationService
+
   runApp(MyApp());
 }
 
