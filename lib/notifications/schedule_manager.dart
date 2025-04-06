@@ -41,4 +41,25 @@ class ScheduleManager {
     print("======================================");
     print("Scheduled notification for $scheduleId at ${DateFormat.Hm().format(time)}");
   }
+
+  static int getWeekdayNumber(String weekday) {
+    switch (weekday.toLowerCase()) {
+      case 'monday':
+        return DateTime.monday;
+      case 'tuesday':
+        return DateTime.tuesday;
+      case 'wednesday':
+        return DateTime.wednesday;
+      case 'thursday':
+        return DateTime.thursday;
+      case 'friday':
+        return DateTime.friday;
+      case 'saturday':
+        return DateTime.saturday;
+      case 'sunday':
+        return DateTime.sunday;
+      default:
+        throw Exception('Invalid weekday: $weekday');
+    }
+  }
 }

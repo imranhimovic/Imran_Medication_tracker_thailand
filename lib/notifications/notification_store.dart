@@ -22,10 +22,19 @@ class NotificationStore {
     final raw = prefs.getString(_timeToMedsKey);
     if (raw == null) return {};
 
-    return Map<String, List<String>>.from(
-      Map<String, dynamic>.from(await Future.value(Uri.decodeComponent(raw))
-          .then((e) => Map<String, dynamic>.from(jsonDecode(e)))),
+    final decodedMap = Map<String, dynamic>.from(
+      jsonDecode(Uri.decodeComponent(raw)),
     );
+
+    // Safely convert dynamic values to List<String>
+    Map<String, List<String>> result = {};
+    decodedMap.forEach((key, value) {
+      if (value is List) {
+        result[key] = List<String>.from(value.map((item) => item.toString()));
+      }
+    });
+
+    return result;
   }
 
   static Future<void> saveTimeToMeds(Map<String, List<String>> data) async {
@@ -40,6 +49,5 @@ class NotificationStore {
     schedule.forEach((time, meds) {
       print('⏰ $time => ${meds.join(', ')}');
     });
-
   }
 }

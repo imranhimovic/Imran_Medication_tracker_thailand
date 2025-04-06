@@ -156,7 +156,7 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
       );
 
 
-      final targetWeekday = _getWeekdayNumber(med['scheduled_day']); // e.g., "Saturday" → 6
+      final targetWeekday = ScheduleManager.getWeekdayNumber(med['scheduled_day']); // e.g., "Saturday" → 6
 
 
       while (scheduledTime.weekday != targetWeekday || scheduledTime.isBefore(now)) {
@@ -171,26 +171,6 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         medName: name,
       );
     
-    }
-  }
-  int _getWeekdayNumber(String weekday) {
-    switch (weekday.toLowerCase()) {
-      case 'monday':
-        return DateTime.monday;
-      case 'tuesday':
-        return DateTime.tuesday;
-      case 'wednesday':
-        return DateTime.wednesday;
-      case 'thursday':
-        return DateTime.thursday;
-      case 'friday':
-        return DateTime.friday;
-      case 'saturday':
-        return DateTime.saturday;
-      case 'sunday':
-        return DateTime.sunday;
-      default:
-        throw Exception('Invalid weekday: $weekday');
     }
   }
 }

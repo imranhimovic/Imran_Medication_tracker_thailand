@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
+import 'package:medicine_tracker/notifications/schedule_manager.dart';
 import 'package:medicine_tracker/widgets/custom_buttons.dart';
 
 class AddMedicationPage4 extends StatefulWidget {
@@ -10,6 +11,7 @@ class AddMedicationPage4 extends StatefulWidget {
   final int medicationId;
   final List<Map<String, dynamic>> medicationSchedule;
   final String mealTiming;
+  final String medicationName;
 
   const AddMedicationPage4({
     super.key,
@@ -17,6 +19,7 @@ class AddMedicationPage4 extends StatefulWidget {
     required this.medicationId,
     required this.medicationSchedule,
     required this.mealTiming,
+    required this.medicationName,
   });
 
   @override
@@ -99,6 +102,36 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
           const SnackBar(
               content: Text('Medication schedules created successfully')),
         );
+
+        for (var schedule in jsonDecode(response.body)['schedules']) {
+          final timeStr = schedule['time'] ?? '00:00:00';
+
+          final parts = timeStr.split(':'); // HH:mm:ss
+          final now = DateTime.now();
+          DateTime scheduledTime = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            int.parse(parts[0]),
+            int.parse(parts[1]),
+          );
+
+          final targetWeekday =
+              ScheduleManager.getWeekdayNumber(schedule['day']);
+
+          while (scheduledTime.weekday != targetWeekday ||
+              scheduledTime.isBefore(now)) {
+            scheduledTime = scheduledTime.add(const Duration(days: 1));
+            // print("Rescheduling to next $targetWeekday: ${scheduledTime.weekday}");
+          }
+
+          ScheduleManager.scheduleMedication(
+            scheduleId: schedule['schedule_id'].toString(),
+            time: scheduledTime,
+            medName: widget.medicationName,
+          );
+        }
+
         // Return true to the previous screen
         Navigator.pop(context, true);
       } else {
