@@ -8,12 +8,12 @@ class CustomMeasurementCard extends StatelessWidget {
   final int elderlyId; // Elderly ID for navigation
 
   const CustomMeasurementCard({
-    Key? key,
+    super.key,
     required this.title,
     required this.history,
     required this.nextReminder,
     required this.elderlyId,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

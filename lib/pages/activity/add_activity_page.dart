@@ -6,7 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AddActivityPage extends StatefulWidget {
   final int elderlyId;
 
-  AddActivityPage({required this.elderlyId});
+  const AddActivityPage({super.key, required this.elderlyId});
 
   @override
   _AddActivityPageState createState() => _AddActivityPageState();

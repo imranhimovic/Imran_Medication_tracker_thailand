@@ -306,7 +306,7 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
           'medication_id': medicationId,
           // Convert to ISO8601 using toIso8601String()
           'start_date': start.toIso8601String(),
-          'end_date': end != null ? end.toIso8601String() : null,
+          'end_date': end?.toIso8601String(),
           'day': dayFull,
           'time':
               '${block.time.hour.toString().padLeft(2, '0')}:${block.time.minute.toString().padLeft(2, '0')}:00',
@@ -658,7 +658,7 @@ class _EditMedicationPageState extends State<EditMedicationPage> {
                           ],
                         ),
                       );
-                    }).toList(),
+                    }),
                     const SizedBox(height: 12),
                     CustomPrimaryButton(
                       text: 'Add Time',

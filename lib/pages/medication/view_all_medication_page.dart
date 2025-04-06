@@ -8,8 +8,7 @@ import '../medication/edit_medication_page.dart';
 class ViewAllMedicationPage extends StatefulWidget {
   final int elderlyId;
 
-  const ViewAllMedicationPage({Key? key, required this.elderlyId})
-      : super(key: key);
+  const ViewAllMedicationPage({super.key, required this.elderlyId});
 
   @override
   State<ViewAllMedicationPage> createState() => _ViewAllMedicationPageState();
@@ -284,7 +283,7 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
                                   onDelete: () =>
                                       handleDelete(med['medication_id']),
                                 );
-                              }).toList(),
+                              }),
                               const SizedBox(height: 60),
                             ],
                           ),

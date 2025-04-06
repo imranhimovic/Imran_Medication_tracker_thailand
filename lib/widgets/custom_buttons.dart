@@ -64,25 +64,16 @@ class CustomSpeedDial extends StatelessWidget {
   final Future<void> Function() navigateToViewAllMedication;
 
   const CustomSpeedDial({
-    Key? key,
+    super.key,
     required this.elderlyId,
     required this.navigateToAddMedication,
     required this.navigateToAddActivity,
     required this.navigateToViewAllMedication,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     return SpeedDial(
-      child: Text(
-        '+',
-        style: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.bold,
-          fontSize: 20,
-          color: Colors.white,
-        ),
-      ),
       backgroundColor: Colors.blue,
       overlayColor: Colors.black,
       overlayOpacity: 0.5,
@@ -112,6 +103,15 @@ class CustomSpeedDial extends StatelessWidget {
           onTap: navigateToViewAllMedication,
         ),
       ],
+      child: Text(
+        '+',
+        style: TextStyle(
+          fontFamily: 'Poppins',
+          fontWeight: FontWeight.bold,
+          fontSize: 20,
+          color: Colors.white,
+        ),
+      ),
     );
   }
 }

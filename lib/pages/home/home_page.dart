@@ -179,7 +179,7 @@ class _HomePageState extends State<HomePage> {
                                             med['mealTiming'] ?? 'Before eat',
                                         imageUrl: med['image_url'] ?? '',
                                       );
-                                    }).toList(),
+                                    }),
                                     const SizedBox(height: 60),
                                   ],
                                 ),

@@ -8,12 +8,12 @@ class CustomCard extends StatelessWidget {
   final Color borderColor;
 
   const CustomCard({
-    Key? key,
+    super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.margin = const EdgeInsets.only(bottom: 12),
     this.borderColor = const Color(0xFF0E1B42),
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +42,7 @@ class CustomMedicationCard extends StatelessWidget {
   final TextStyle? tagStyle;
 
   const CustomMedicationCard(
-      {Key? key,
+      {super.key,
       required this.name,
       required this.dosage,
       required this.time,
@@ -51,8 +51,7 @@ class CustomMedicationCard extends StatelessWidget {
       this.backgroundColor,
       this.nameStyle,
       this.tagStyle,
-      this.assetImage})
-      : super(key: key);
+      this.assetImage});
 
   @override
   Widget build(BuildContext context) {
@@ -168,7 +167,7 @@ class MedicationInfoCard extends StatelessWidget {
   final VoidCallback? onDelete;
 
   const MedicationInfoCard({
-    Key? key,
+    super.key,
     required this.name,
     required this.dosage,
     required this.modeOfIntake,
@@ -177,7 +176,7 @@ class MedicationInfoCard extends StatelessWidget {
     this.imageUrl,
     this.onEdit,
     this.onDelete,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

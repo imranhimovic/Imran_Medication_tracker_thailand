@@ -8,7 +8,7 @@ import 'add_activity_page.dart'; // Import the AddActivityPage
 class MeasurementPage extends StatefulWidget {
   final int elderlyId;
 
-  MeasurementPage({required this.elderlyId});
+  const MeasurementPage({super.key, required this.elderlyId});
 
   @override
   _MeasurementPageState createState() => _MeasurementPageState();
