@@ -34,18 +34,29 @@ class NotificationService {
 
   static Future<void> onDidReceivedNotification(
       NotificationResponse response) async {
-    // You can navigate or log here
-    print("Notification tapped: $response");
+    if (response.payload == null) {
+      print("No payload to handle for action.");
+      return;
+    }
+    final decodedPayload = jsonDecode(response.payload ?? '{}');
+
     if (response.actionId == 'snooze_action') {
+      // Snooze action tapped
       print("⏰ Snooze tapped! Rescheduling...");
-      _handleSnooze(response.id, response.payload);
+      _handleSnooze(decodedPayload);
     } else if (response.actionId == 'taken_action') {
-      // print("✅ Taken tapped! Marking as taken...");
+      _handleTaken(decodedPayload);
+    }
+  }
 
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token');
+  static Future<void> _handleTaken(Map<String, dynamic> payload) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
 
-      try {
+    final ids = payload['scheduleIds'];
+
+    try {
+      for (int id in ids) {
         // Send a POST request to mark the medication as taken
         final httpRes = await http.post(
           Uri.parse('http://54.254.89.173:80/api/medication_history/'),
@@ -54,31 +65,25 @@ class NotificationService {
             'Authorization': 'Bearer $token'
           },
           body: jsonEncode(
-              {'schedule_id': response.id, 'status': "Taken", "note": "None"}),
+              {'schedule_id': id, 'status': "Taken", "note": "None"}),
         );
-
         if (httpRes.statusCode == 201) {
           // http response: {"success": True, "history_id": history_id}
           print("Medication marked as taken: ${httpRes.statusCode}");
         } else {
           print("Failed to mark medication as taken: ${httpRes.statusCode}");
         }
-      } catch (e) {
-        print("Error marking medication as taken: $e");
       }
+    } catch (e) {
+      print("Error handling taken action: $e");
     }
   }
 
-  static Future<void> _handleSnooze(int? id, String? payload) async {
-    if (payload == null) {
-      print("No payload to handle for snooze action.");
-      return;
-    }
-
-    final decodedPayload = jsonDecode(payload);
-    final title = decodedPayload['title'] ?? 'No Title';
-    final body = decodedPayload['body'] ?? 'No Body';
-    final snoozeCount = decodedPayload['snoozeCount'] ?? 0;
+  static Future<void> _handleSnooze(Map<String, dynamic> payload) async {
+    final List<int> ids = payload['scheduleIds'];
+    final title = payload['title'] ?? 'No Title';
+    final body = payload['body'] ?? 'No Body';
+    final snoozeCount = payload['snoozeCount'] ?? 0;
     if (snoozeCount > 3 || snoozeCount <= 0) {
       // 3 times max otherwise counted as missed
       print("Max snooze count reached. Not rescheduling. $snoozeCount");
@@ -86,22 +91,24 @@ class NotificationService {
       final token = prefs.getString('auth_token');
 
       try {
-        // Send a POST request to mark the medication as taken
-        final httpRes = await http.post(
-          Uri.parse('http://54.254.89.173:80/api/medication_history/'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token'
-          },
-          body: jsonEncode(
-              {'schedule_id': id, 'status': "Missed", "note": "None"}),
-        );
+        for (int id in ids) {
+          // Send a POST request to mark the medication as taken
+          final httpRes = await http.post(
+            Uri.parse('http://54.254.89.173:80/api/medication_history/'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $token'
+            },
+            body: jsonEncode(
+                {'schedule_id': id, 'status': "Missed", "note": "None"}),
+          );
 
-        if (httpRes.statusCode == 201) {
-          // http response: {"success": True, "history_id": history_id}
-          print("Medication marked as taken: ${httpRes.statusCode}");
-        } else {
-          print("Failed to mark medication as taken: ${httpRes.statusCode}");
+          if (httpRes.statusCode == 201) {
+            // http response: {"success": True, "history_id": history_id}
+            print("Medication marked as taken: ${httpRes.statusCode}");
+          } else {
+            print("Failed to mark medication as taken: ${httpRes.statusCode}");
+          }
         }
       } catch (e) {
         print("Error marking medication as taken: $e");
@@ -110,7 +117,8 @@ class NotificationService {
     } else {
       final snoozeTime = DateTime.now().add(const Duration(seconds: 5));
       await showScheduledNotification(
-        id: id ?? DateTime.now().millisecondsSinceEpoch,
+        id: DateTime.now().millisecondsSinceEpoch,
+        scheduleIds: ids,
         title: title,
         body: body,
         dateTime: snoozeTime,
@@ -145,18 +153,20 @@ class NotificationService {
 
   static Future<void> showScheduledNotification({
     required int id,
+    required List<int> scheduleIds,
     required String title,
     required String body,
     required DateTime dateTime,
     required int snoozeCount,
   }) async {
     final payload = jsonEncode({
+      'scheduleIds': scheduleIds,
       'title': title,
       'body': body,
       'snoozeCount': snoozeCount,
     });
     print(
-        "NotificationService: Scheduling notification: $id, $title, $body, $dateTime");
+        "NotificationService: Scheduling notification: $scheduleIds, $title, $body, $dateTime");
     const NotificationDetails platformDetails = NotificationDetails(
       android: AndroidNotificationDetails(
         "medication_channel",
