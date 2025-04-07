@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'add_blood_pressure_post_page.dart';
 import 'add_blood_pressure_put_page.dart';
-import 'add_blood_sugar_page.dart';
+import 'add_blood_sugar_post_page.dart';
+import 'add_blood_sugar_put_page.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
@@ -17,22 +18,30 @@ class AddActivityPage extends StatelessWidget {
         Uri.parse('http://54.254.89.173/api/activity/elderly/$elderlyId');
 
     try {
-      final response = await http.get(url);
       print('[GET] Requesting activity for elderlyId: $elderlyId');
+
+      final response = await http.get(url);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        print('[GET] Response Data: $data');
+        print('[GET] Raw Response: $data');
 
-        final bool exists = data['activity_type'] == type;
-        final activityId = data['activity_id'];
+        final activities = data as List;
 
-        print('[LOG] Type: $type');
-        print('[LOG] Exists: $exists');
-        print('[LOG] Activity ID: $activityId');
+        final matchedActivity = activities.firstWhere(
+          (a) => a['activity_type'] == type,
+          orElse: () => null,
+        );
+
+        final bool exists = matchedActivity != null;
+        final int? activityId = matchedActivity?['activity_id'];
+
+        print('[LOG] Type selected: $type');
+        print('[LOG] Activity exists: $exists');
+        print('[LOG] Matched activity ID: $activityId');
 
         if (type == 'Blood Pressure') {
-          if (exists) {
+          if (exists && activityId != null) {
             Navigator.push(
               context,
               MaterialPageRoute(
@@ -53,15 +62,26 @@ class AddActivityPage extends StatelessWidget {
             );
           }
         } else if (type == 'Blood Sugar Level') {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AddBloodSugarPage(
-                elderlyId: elderlyId,
-                usePut: exists,
+          if (exists && activityId != null) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AddBloodSugarPutPage(
+                  elderlyId: elderlyId,
+                  activityId: activityId,
+                ),
               ),
-            ),
-          );
+            );
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AddBloodSugarPostPage(
+                  elderlyId: elderlyId,
+                ),
+              ),
+            );
+          }
         }
       } else {
         print(
@@ -69,28 +89,11 @@ class AddActivityPage extends StatelessWidget {
         throw Exception('Request failed');
       }
     } catch (e) {
-      print('[ERROR] Exception: $e');
-
-      if (type == 'Blood Pressure') {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => AddBloodPressurePostPage(
-              elderlyId: elderlyId,
-            ),
-          ),
-        );
-      } else {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => AddBloodSugarPage(
-              elderlyId: elderlyId,
-              usePut: false,
-            ),
-          ),
-        );
-      }
+      print('[ERROR] Exception during navigation: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text('Something went wrong. Please try again.')),
+      );
     }
   }
 
