@@ -75,10 +75,10 @@ class MealTimingSelector extends StatelessWidget {
   final ValueChanged<String> onChanged;
 
   const MealTimingSelector({
-    Key? key,
+    super.key,
     required this.selectedOption,
     required this.onChanged,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

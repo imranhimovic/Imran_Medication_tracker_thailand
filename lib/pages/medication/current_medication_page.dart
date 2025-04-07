@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:medicine_tracker/notifications/notification_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../widgets/custom_cards.dart';
 import '../../widgets/custom_buttons.dart';
+import '../../notifications/schedule_manager.dart';
 
 class CurrentMedicationPage extends StatefulWidget {
   final int elderlyId;
@@ -21,6 +23,8 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
   @override
   void initState() {
     super.initState();
+    print(
+        'CurrentMedicationPage initialized with elderlyId: ${widget.elderlyId}');
     fetchMedications();
   }
 
@@ -49,6 +53,8 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         setState(() => medications = data);
+        print('Fetched medications status: ${response.statusCode}');
+        scheduleSyncedMedications(data);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to fetch medications')),
@@ -130,5 +136,50 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         ),
       ),
     );
+  }
+
+  void scheduleSyncedMedications(List<dynamic> meds) {
+    print("Scheduling medications $meds");
+    for (final med in meds) {
+      final scheduleId = med['schedule_id'].toString();
+      final name = med['medication_name'];
+      final timeStr = med['scheduled_time'] ?? '00:00:00';
+      final dayStr = med['scheduled_day'] ?? 'Monday';
+      final endDate = med['end_date']; // Optional, can be null 
+
+      final parts = timeStr.split(':'); // HH:mm:ss
+      final now = DateTime.now();
+      DateTime scheduledTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.parse(parts[0]),
+        int.parse(parts[1]),
+      );
+
+      final targetWeekday = ScheduleManager.getWeekdayNumber(dayStr); // 1-7
+
+      if (scheduledTime.weekday != targetWeekday ||
+          scheduledTime.isBefore(now)) {
+        // Move to the next occurrence of targetWeekday
+        int daysUntilTarget = (targetWeekday - scheduledTime.weekday) % 7;
+        if (daysUntilTarget == 0) {
+          daysUntilTarget = 7; // today has already passed, so jump to next week
+        }
+        scheduledTime = scheduledTime.add(Duration(days: daysUntilTarget));
+      }
+
+      final key = "$dayStr ${parts[0]}:${parts[1]}";
+
+      ScheduleManager.scheduleMedication(
+        scheduleId: scheduleId,
+        time: scheduledTime,
+        medName: name,
+        mapKey: key,
+        endDate: endDate,
+      );
+    }
+
+    NotificationStore.printSchedules();
   }
 }

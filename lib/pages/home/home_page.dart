@@ -6,7 +6,6 @@ import 'dart:convert';
 import 'package:intl/intl.dart';
 import '../history/medication_history_calendar.dart';
 import '../medication/add_medication_page.dart';
-import '../activity/add_activity_page.dart';
 import '../settings/settings_page.dart';
 import '../medication/current_medication_page.dart';
 import '../../widgets/custom_buttons.dart';
@@ -178,7 +177,7 @@ class _HomePageState extends State<HomePage> {
                                             med['mealTiming'] ?? 'Before eat',
                                         imageUrl: med['image_url'] ?? '',
                                       );
-                                    }).toList(),
+                                    }),
                                     const SizedBox(height: 60),
                                   ],
                                 ),

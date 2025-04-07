@@ -10,6 +10,7 @@ class AddMedicationPage23 extends StatefulWidget {
   final int medicationId;
   final String dosage;
   final String mealTiming; // ✅ added
+  final String medicationName ; // Placeholder
 
   const AddMedicationPage23({
     super.key,
@@ -17,6 +18,7 @@ class AddMedicationPage23 extends StatefulWidget {
     required this.medicationId,
     required this.dosage,
     required this.mealTiming, // ✅ added
+    required this.medicationName, // Placeholder
   });
 
   @override
@@ -93,11 +95,11 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
               Expanded(
                 child: CupertinoPicker(
                   scrollController: FixedExtentScrollController(
-                    initialItem: times[index].minute ~/ 5,
+                    initialItem: times[index].minute ~/ 1,
                   ),
                   itemExtent: 32,
                   onSelectedItemChanged: (selectedMinuteIndex) {
-                    int minute = selectedMinuteIndex * 5;
+                    int minute = selectedMinuteIndex * 1;
                     setState(() {
                       times[index] = TimeOfDay(
                         hour: times[index].hour,
@@ -106,9 +108,9 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
                     });
                   },
                   children: List.generate(
-                      12,
+                      60,
                       (i) => Center(
-                          child: Text((i * 5).toString().padLeft(2, '0')))),
+                          child: Text((i * 1).toString().padLeft(2, '0')))),
                 ),
               ),
             ],
@@ -142,7 +144,8 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
           elderlyId: widget.elderlyId,
           medicationId: widget.medicationId,
           medicationSchedule: medicationSchedule,
-          mealTiming: widget.mealTiming, // ✅ passed forward
+          mealTiming: widget.mealTiming,
+          medicationName: widget.medicationName, // ✅ passed forward
         ),
       ),
     );
