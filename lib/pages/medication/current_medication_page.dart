@@ -145,6 +145,7 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
       final name = med['medication_name'];
       final timeStr = med['scheduled_time'] ?? '00:00:00';
       final dayStr = med['scheduled_day'] ?? 'Monday';
+      final endDate = med['end_date']; // Optional, can be null 
 
       final parts = timeStr.split(':'); // HH:mm:ss
       final now = DateTime.now();
@@ -174,7 +175,8 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         scheduleId: scheduleId,
         time: scheduledTime,
         medName: name,
-        mapKey: key
+        mapKey: key,
+        endDate: endDate,
       );
     }
 

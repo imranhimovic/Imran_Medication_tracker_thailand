@@ -138,6 +138,7 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
             time: scheduledTime,
             medName: widget.medicationName,
             mapKey: key,
+            endDate: endDate
           );
         }
 

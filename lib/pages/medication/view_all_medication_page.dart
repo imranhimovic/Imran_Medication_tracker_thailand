@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:medicine_tracker/notifications/schedule_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../widgets/custom_cards.dart';
@@ -127,7 +128,7 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
     }
   }
 
-  void handleDelete(int medId) async {
+  void handleDelete(int medId, String medName) async {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -228,6 +229,9 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
           const SnackBar(content: Text('Medication deleted successfully')),
         );
         await fetchMedications(); // Refresh the medication list
+        // delete schedule 
+        ScheduleManager.deleteSchedulesByMedicationName(medName);
+
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -281,7 +285,7 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
                                   imageUrl: '',
                                   onEdit: () => handleEdit(med),
                                   onDelete: () =>
-                                      handleDelete(med['medication_id']),
+                                      handleDelete(med['medication_id'], med['name']),
                                 );
                               }),
                               const SizedBox(height: 60),
