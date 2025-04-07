@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:medicine_tracker/notifications/notification_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../widgets/custom_cards.dart';
@@ -22,9 +23,9 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
   @override
   void initState() {
     super.initState();
-    print('CurrentMedicationPage initialized with elderlyId: ${widget.elderlyId}');
+    print(
+        'CurrentMedicationPage initialized with elderlyId: ${widget.elderlyId}');
     fetchMedications();
-  
   }
 
   Future<void> fetchMedications() async {
@@ -48,7 +49,6 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
           'Authorization': 'Bearer $token',
         },
       );
-
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -144,6 +144,7 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
       final scheduleId = med['schedule_id'].toString();
       final name = med['medication_name'];
       final timeStr = med['scheduled_time'] ?? '00:00:00';
+      final dayStr = med['scheduled_day'] ?? 'Monday';
 
       final parts = timeStr.split(':'); // HH:mm:ss
       final now = DateTime.now();
@@ -155,22 +156,28 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         int.parse(parts[1]),
       );
 
+      final targetWeekday = ScheduleManager.getWeekdayNumber(dayStr); // 1-7
 
-      final targetWeekday = ScheduleManager.getWeekdayNumber(med['scheduled_day']); // e.g., "Saturday" → 6
-
-
-      while (scheduledTime.weekday != targetWeekday || scheduledTime.isBefore(now)) {
-        scheduledTime = scheduledTime.add(const Duration(days: 1));
-        // print("Rescheduling to next $targetWeekday: ${scheduledTime.weekday}");
+      if (scheduledTime.weekday != targetWeekday ||
+          scheduledTime.isBefore(now)) {
+        // Move to the next occurrence of targetWeekday
+        int daysUntilTarget = (targetWeekday - scheduledTime.weekday) % 7;
+        if (daysUntilTarget == 0) {
+          daysUntilTarget = 7; // today has already passed, so jump to next week
+        }
+        scheduledTime = scheduledTime.add(Duration(days: daysUntilTarget));
       }
-      
+
+      final key = "$dayStr ${parts[0]}:${parts[1]}";
 
       ScheduleManager.scheduleMedication(
         scheduleId: scheduleId,
         time: scheduledTime,
         medName: name,
+        mapKey: key
       );
-    
     }
+
+    NotificationStore.printSchedules();
   }
 }

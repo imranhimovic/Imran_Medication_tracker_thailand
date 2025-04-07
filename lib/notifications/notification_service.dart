@@ -47,7 +47,7 @@ class NotificationService {
 
       try {
         // Send a POST request to mark the medication as taken
-        final http_res = await http.post(
+        final httpRes = await http.post(
           Uri.parse('http://54.254.89.173:80/api/medication_history/'),
           headers: {
             'Content-Type': 'application/json',
@@ -57,11 +57,11 @@ class NotificationService {
               {'schedule_id': response.id, 'status': "Taken", "note": "None"}),
         );
 
-        if (http_res.statusCode == 201) {
+        if (httpRes.statusCode == 201) {
           // http response: {"success": True, "history_id": history_id}
-          print("Medication marked as taken: ${http_res.statusCode}");
+          print("Medication marked as taken: ${httpRes.statusCode}");
         } else {
-          print("Failed to mark medication as taken: ${http_res.statusCode}");
+          print("Failed to mark medication as taken: ${httpRes.statusCode}");
         }
       } catch (e) {
         print("Error marking medication as taken: $e");
@@ -87,7 +87,7 @@ class NotificationService {
 
       try {
         // Send a POST request to mark the medication as taken
-        final http_res = await http.post(
+        final httpRes = await http.post(
           Uri.parse('http://54.254.89.173:80/api/medication_history/'),
           headers: {
             'Content-Type': 'application/json',
@@ -97,11 +97,11 @@ class NotificationService {
               {'schedule_id': id, 'status': "Missed", "note": "None"}),
         );
 
-        if (http_res.statusCode == 201) {
+        if (httpRes.statusCode == 201) {
           // http response: {"success": True, "history_id": history_id}
-          print("Medication marked as taken: ${http_res.statusCode}");
+          print("Medication marked as taken: ${httpRes.statusCode}");
         } else {
-          print("Failed to mark medication as taken: ${http_res.statusCode}");
+          print("Failed to mark medication as taken: ${httpRes.statusCode}");
         }
       } catch (e) {
         print("Error marking medication as taken: $e");
@@ -182,7 +182,12 @@ class NotificationService {
     await flutterPlugin.zonedSchedule(id, title, body,
         tz.TZDateTime.from(dateTime, tz.local), platformDetails,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        matchDateTimeComponents: DateTimeComponents.time,
+        matchDateTimeComponents: DateTimeComponents.dateAndTime,
         payload: payload);
+  }
+
+  static Future<void> cancelScheduledNotification(int id) async {
+    await flutterPlugin.cancel(id);
+    print('🗑️ Notification $id cancelled');
   }
 }

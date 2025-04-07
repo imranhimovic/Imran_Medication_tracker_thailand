@@ -1,3 +1,4 @@
+import 'package:medicine_tracker/notifications/notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
@@ -37,17 +38,73 @@ class NotificationStore {
     return result;
   }
 
-  static Future<void> saveTimeToMeds(Map<String, List<String>> data) async {
-    print('Saving time to meds in shared preferences: $data');
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-        _timeToMedsKey, Uri.encodeComponent(jsonEncode(data)));
+  static void printSchedules() {
+    getScheduledIds().then((ids) {
+      print('Scheduled IDs: $ids');
+    });
+    getTimeToMeds().then((meds) {
+      print('Scheduled medications: $meds');
+    });
   }
 
-  static void printCurrentScheduledMeds() async {
-    final schedule = await getTimeToMeds();
-    schedule.forEach((time, meds) {
-      print('⏰ $time => ${meds.join(', ')}');
+  static Future<void> saveTimeToMeds(Map<String, List<String>> newData) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    // Load current data
+    final existingRaw = prefs.getString(_timeToMedsKey);
+    Map<String, List<String>> existingData = {};
+
+    if (existingRaw != null) {
+      final decoded = jsonDecode(Uri.decodeComponent(existingRaw));
+      existingData = Map<String, List<String>>.from(
+        decoded.map((key, value) => MapEntry(key, List<String>.from(value))),
+      );
+    }
+
+    // Merge: add or append items from newData
+    newData.forEach((key, valueList) {
+      if (existingData.containsKey(key)) {
+        final currentList = existingData[key]!;
+        for (final item in valueList) {
+          if (!currentList.contains(item)) {
+            currentList.add(item);
+          }
+        }
+      } else {
+        existingData[key] = List.from(valueList);
+      }
     });
+
+    // Save back
+    final encoded = Uri.encodeComponent(jsonEncode(existingData));
+    await prefs.setString(_timeToMedsKey, encoded);
+
+    print('✅ [safe] Saved merged time-to-meds: $existingData');
+  }
+
+  static Future<void> removeSchedule(
+      String scheduleId, String time, String medName) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    // Remove from ID list
+    final ids = await getScheduledIds();
+    ids.remove(scheduleId);
+    await prefs.setStringList(_scheduledKey, ids.toList());
+
+    // Remove med name from time slot
+    final timeMap = await getTimeToMeds();
+    final medsAtTime = timeMap[time];
+    if (medsAtTime != null) {
+      medsAtTime.remove(medName);
+      if (medsAtTime.isEmpty) {
+        timeMap.remove(time);
+        await NotificationService.cancelScheduledNotification(time.hashCode);
+      } else {
+        timeMap[time] = medsAtTime;
+      }
+      await saveTimeToMeds(timeMap);
+    }
+
+    print('🧹 Schedule removed: $scheduleId for $medName at $time');
   }
 }
