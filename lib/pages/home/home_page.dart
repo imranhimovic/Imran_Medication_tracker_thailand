@@ -13,6 +13,7 @@ import '../../widgets/custom_cards.dart';
 import '../../widgets/live_time_text.dart';
 import '../activity/measurement_page.dart';
 import '../medication/view_all_medication_page.dart';
+import '../activity/add_activity_page.dart';
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
