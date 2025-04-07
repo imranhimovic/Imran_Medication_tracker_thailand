@@ -174,6 +174,7 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
                     value == null || value.isEmpty ? 'Enter quantity' : null,
               ),
               const SizedBox(height: 24),
+              const SizedBox(width: 12),
               const Text(
                 'Time',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
@@ -210,7 +211,6 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
                           ),
                         ),
                       ),
-                      const SizedBox(width: 12),
                       Expanded(
                         flex: 1,
                         child: Container(
