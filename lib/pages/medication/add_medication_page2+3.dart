@@ -95,11 +95,11 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
               Expanded(
                 child: CupertinoPicker(
                   scrollController: FixedExtentScrollController(
-                    initialItem: times[index].minute ~/ 1,
+                    initialItem: times[index].minute ~/ 5,
                   ),
                   itemExtent: 32,
                   onSelectedItemChanged: (selectedMinuteIndex) {
-                    int minute = selectedMinuteIndex * 1;
+                    int minute = selectedMinuteIndex * 5;
                     setState(() {
                       times[index] = TimeOfDay(
                         hour: times[index].hour,
@@ -108,9 +108,9 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
                     });
                   },
                   children: List.generate(
-                      60,
+                      12,
                       (i) => Center(
-                          child: Text((i * 1).toString().padLeft(2, '0')))),
+                          child: Text((i * 5).toString().padLeft(2, '0')))),
                 ),
               ),
             ],

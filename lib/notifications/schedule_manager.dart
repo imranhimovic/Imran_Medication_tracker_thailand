@@ -50,7 +50,8 @@ class ScheduleManager {
         body:
             'Take: ${timeToMeds[mapKey]!.map((e) => e['medName']).join(', ')}',
         dateTime: time,
-        snoozeCount: 1);
+        snoozeCount: 1,
+        isRecurring: true);
 
     // Save metadata for background cleanup
     final prefs = await SharedPreferences.getInstance();

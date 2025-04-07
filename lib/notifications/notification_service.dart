@@ -53,7 +53,7 @@ class NotificationService {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
 
-    final ids = payload['scheduleIds'];
+    final List<int> ids = (payload['scheduleIds'] as List).cast<int>();
 
     try {
       for (int id in ids) {
@@ -80,7 +80,7 @@ class NotificationService {
   }
 
   static Future<void> _handleSnooze(Map<String, dynamic> payload) async {
-    final List<int> ids = payload['scheduleIds'];
+    final List<int> ids = (payload['scheduleIds'] as List).cast<int>();
     final title = payload['title'] ?? 'No Title';
     final body = payload['body'] ?? 'No Body';
     final snoozeCount = payload['snoozeCount'] ?? 0;
@@ -115,9 +115,9 @@ class NotificationService {
       }
       return;
     } else {
-      final snoozeTime = DateTime.now().add(const Duration(seconds: 5));
+      final snoozeTime = DateTime.now().add(const Duration(minutes: 10));
       await showScheduledNotification(
-        id: DateTime.now().millisecondsSinceEpoch,
+        id: title.hashCode,
         scheduleIds: ids,
         title: title,
         body: body,
@@ -129,6 +129,8 @@ class NotificationService {
   }
 
   static Future<void> init() async {
+    await flutterPlugin.cancelAll(); // For development only, clear all notifications
+
     const AndroidInitializationSettings androidInitSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
     const DarwinInitializationSettings iosInitSettings =
@@ -158,6 +160,7 @@ class NotificationService {
     required String body,
     required DateTime dateTime,
     required int snoozeCount,
+    bool isRecurring = false
   }) async {
     final payload = jsonEncode({
       'scheduleIds': scheduleIds,
@@ -192,7 +195,7 @@ class NotificationService {
     await flutterPlugin.zonedSchedule(id, title, body,
         tz.TZDateTime.from(dateTime, tz.local), platformDetails,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        matchDateTimeComponents: DateTimeComponents.dateAndTime,
+        matchDateTimeComponents: isRecurring ? DateTimeComponents.dayOfWeekAndTime : DateTimeComponents.dateAndTime,
         payload: payload);
   }
 

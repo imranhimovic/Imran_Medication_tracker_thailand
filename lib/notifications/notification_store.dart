@@ -101,6 +101,7 @@ class NotificationStore {
           body: 'Take: ${medsAtTime.map((e) => e['medName']).join(', ')}',
           dateTime: parsedTime, // or the next scheduled time
           snoozeCount: 1,
+          isRecurring: true,
         );
       }
       await prefs.setString(
