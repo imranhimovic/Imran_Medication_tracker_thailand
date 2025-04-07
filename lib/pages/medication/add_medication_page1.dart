@@ -5,6 +5,8 @@ import 'package:medicine_tracker/pages/medication/add_medication_page2+3.dart';
 import 'package:medicine_tracker/widgets/custom_questions.dart'; // ✅ Correct
 import 'package:medicine_tracker/widgets/custom_buttons.dart';
 
+import '../../widgets/custom_medication_form.dart';
+
 class AddMedicationPage1 extends StatefulWidget {
   final int elderlyId;
 
@@ -104,20 +106,56 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
                       value!.isEmpty ? 'Please enter medication name' : null,
                 ),
                 SizedBox(height: 16),
-                CustomTextInputCard(
-                  controller: dosageController,
-                  label: 'Dosage',
-                  hint: '10 mg',
-                  validator: (value) =>
-                      value!.isEmpty ? 'Please enter dosage' : null,
+                Text(
+                  'Form of Medicine',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal,
+                    color: Colors.black,
+                  ),
                 ),
-                SizedBox(height: 16),
-                CustomTextInputCard(
-                  controller: modeOfIntakeController,
-                  label: 'Form of Medicine',
-                  hint: 'Tablet / Capsule / Syrup',
-                  validator: (value) =>
-                      value!.isEmpty ? 'Please enter form of medicine' : null,
+                CustomMedicationFormCard(
+                  formOptions: [
+                    {
+                      "label": "Tablet",
+                      "imagePath": "assets/images/tablet.jpg",
+                    },
+                    {
+                      "label": "Capsule",
+                      "imagePath": "assets/images/capsule.jpg"
+                    },
+                    {
+                      "label": "Syrup",
+                      "imagePath": "assets/images/syrup.jpg",
+                    },
+                    {
+                      "label": "Injection",
+                      "imagePath": "assets/images/injection.jpg",
+                    },
+                    {
+                      "label": "Drops",
+                      "imagePath": "assets/images/drops.jpg",
+                    },
+                    {
+                      "label": "Cream/Ointment",
+                      "imagePath": "assets/images/ointment.jpg",
+                    },
+                    {
+                      "label": "Inhaler",
+                      "imagePath": "assets/images/inhaler.jpg",
+                    },
+                    {
+                      "label": "Suppository",
+                      "imagePath": "assets/images/suppository.jpg",
+                    },
+                    {
+                      "label": "Patch",
+                      "imagePath": "assets/images/patch.jpg",
+                    }
+                    // Add more forms here if needed
+                  ],
+                  formController: modeOfIntakeController,
+                  dosageController: dosageController,
                 ),
                 SizedBox(height: 16),
                 MealTimingSelector(
