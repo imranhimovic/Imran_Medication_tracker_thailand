@@ -1,4 +1,5 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
-    "cmake.sourceDirectory": "C:/src/clone/medication-tracker/windows/flutter"
+    "cmake.sourceDirectory": "C:/src/clone/medication-tracker/windows/flutter",
+    "java.compile.nullAnalysis.mode": "automatic"
 }

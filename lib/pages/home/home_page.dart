@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:medicine_tracker/globals.dart';
-import 'package:medicine_tracker/pages/activity/add_activity_page1.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
@@ -14,6 +13,7 @@ import '../../widgets/custom_cards.dart';
 import '../../widgets/live_time_text.dart';
 import '../activity/measurement_page.dart';
 import '../medication/view_all_medication_page.dart';
+import '../activity/add_activity_page.dart';
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
@@ -89,7 +89,7 @@ class _HomePageState extends State<HomePage> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => AddActivityPage1(elderlyId: widget.elderlyId),
+        builder: (context) => AddActivityPage(elderlyId: widget.elderlyId),
       ),
     );
   }

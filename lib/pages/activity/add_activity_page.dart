@@ -1,227 +1,204 @@
 import 'package:flutter/material.dart';
+import 'add_blood_pressure_post_page.dart';
+import 'add_blood_pressure_put_page.dart';
+import 'add_blood_sugar_post_page.dart';
+import 'add_blood_sugar_put_page.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
 
-class AddActivityPage extends StatefulWidget {
+class AddActivityPage extends StatelessWidget {
   final int elderlyId;
-
   const AddActivityPage({super.key, required this.elderlyId});
 
-  @override
-  _AddActivityPageState createState() => _AddActivityPageState();
-}
-
-class _AddActivityPageState extends State<AddActivityPage> {
-  // Controllers for Blood Pressure inputs
-  final TextEditingController systolicController = TextEditingController();
-  final TextEditingController diastolicController = TextEditingController();
-  final TextEditingController pulseController = TextEditingController();
-
-  // Controller for Blood Sugar input
-  final TextEditingController sugarLevelController = TextEditingController();
-
-  // Schedule ID (replace with actual schedule ID from backend)
-  late final int scheduleId; // Example schedule ID
-
-  // Function to submit Blood Pressure data
-  Future<void> submitBloodPressure() async {
-    final systolic = systolicController.text;
-    final diastolic = diastolicController.text;
-    final pulse = pulseController.text;
-
-    if (systolic.isEmpty || diastolic.isEmpty || pulse.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please fill in all Blood Pressure fields')),
-      );
-      return;
-    }
+  Future<void> _navigateToPage({
+    required BuildContext context,
+    required String type,
+  }) async {
+    final url =
+        Uri.parse('http://54.254.89.173/api/activity/elderly/$elderlyId');
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token');
+      print('[GET] Requesting activity for elderlyId: $elderlyId');
 
-      if (token == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Authorization token not found')),
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        print('[GET] Raw Response: $data');
+
+        final activities = data as List;
+
+        final matchedActivity = activities.firstWhere(
+          (a) => a['activity_type'] == type,
+          orElse: () => null,
         );
-        return;
-      }
 
-      final response = await http.post(
-        Uri.parse('http://54.254.89.173:80/api/history/blood_pressure'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'schedule_id': scheduleId,
-          'systolic': int.parse(systolic),
-          'diastolic': int.parse(diastolic),
-          'pulse': int.parse(pulse),
-          'status': 'Performed',
-        }),
-      );
+        final bool exists = matchedActivity != null;
+        final int? activityId = matchedActivity?['activity_id'];
 
-      print(response.statusCode);
+        print('[LOG] Type selected: $type');
+        print('[LOG] Activity exists: $exists');
+        print('[LOG] Matched activity ID: $activityId');
 
-      if (response.statusCode == 201) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Blood Pressure submitted successfully')),
-        );
-        clearBloodPressureFields();
+        if (type == 'Blood Pressure') {
+          if (exists && activityId != null) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AddBloodPressurePutPage(
+                  elderlyId: elderlyId,
+                  activityId: activityId,
+                ),
+              ),
+            );
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AddBloodPressurePostPage(
+                  elderlyId: elderlyId,
+                ),
+              ),
+            );
+          }
+        } else if (type == 'Blood Sugar Level') {
+          if (exists && activityId != null) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AddBloodSugarPutPage(
+                  elderlyId: elderlyId,
+                  activityId: activityId,
+                ),
+              ),
+            );
+          } else {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AddBloodSugarPostPage(
+                  elderlyId: elderlyId,
+                ),
+              ),
+            );
+          }
+        }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to submit Blood Pressure')),
-        );
+        print(
+            '[GET] Failed with status: ${response.statusCode}, body: ${response.body}');
+        throw Exception('Request failed');
       }
     } catch (e) {
+      print('[ERROR] Exception during navigation: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('An error occurred: $e')),
+        const SnackBar(
+            content: Text('Something went wrong. Please try again.')),
       );
     }
-  }
-
-  // Function to submit Blood Sugar data
-  Future<void> submitBloodSugar() async {
-    final sugarLevel = sugarLevelController.text;
-
-    if (sugarLevel.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please fill in the Blood Sugar field')),
-      );
-      return;
-    }
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('auth_token');
-
-      if (token == null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Authorization token not found')),
-        );
-        return;
-      }
-
-      final response = await http.post(
-        Uri.parse('http://54.254.89.173:80/api/history/blood_sugar'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'schedule_id': scheduleId,
-          'sugar_level': int.parse(sugarLevel),
-          'status': 'Performed',
-        }),
-      );
-
-      print(response.statusCode);
-
-      if (response.statusCode == 201) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Blood Sugar submitted successfully')),
-        );
-        clearBloodSugarField();
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to submit Blood Sugar')),
-        );
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('An error occurred: $e')),
-      );
-    }
-  }
-
-  // Clear Blood Pressure input fields
-  void clearBloodPressureFields() {
-    systolicController.clear();
-    diastolicController.clear();
-    pulseController.clear();
-  }
-
-  // Clear Blood Sugar input field
-  void clearBloodSugarField() {
-    sugarLevelController.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Add Activity'),
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(16.0),
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Blood Pressure Card
-            Card(
-              elevation: 4,
-              margin: EdgeInsets.symmetric(vertical: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Add Blood Pressure',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                    SizedBox(height: 8),
-                    TextField(
-                      controller: systolicController,
-                      decoration: InputDecoration(labelText: 'Systolic'),
-                      keyboardType: TextInputType.number,
-                    ),
-                    TextField(
-                      controller: diastolicController,
-                      decoration: InputDecoration(labelText: 'Diastolic'),
-                      keyboardType: TextInputType.number,
-                    ),
-                    TextField(
-                      controller: pulseController,
-                      decoration: InputDecoration(labelText: 'Pulse'),
-                      keyboardType: TextInputType.number,
-                    ),
-                    SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: submitBloodPressure,
-                      child: Text('Submit Blood Pressure'),
-                    ),
-                  ],
-                ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back, size: 28),
+                onPressed: () => Navigator.pop(context),
               ),
             ),
-
-            // Blood Sugar Card
-            Card(
-              elevation: 4,
-              margin: EdgeInsets.symmetric(vertical: 8),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Add Blood Sugar',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Add Activity',
+                      style:
+                          TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
                     ),
-                    SizedBox(height: 8),
-                    TextField(
-                      controller: sugarLevelController,
-                      decoration: InputDecoration(labelText: 'Sugar Level'),
-                      keyboardType: TextInputType.number,
+                    const SizedBox(height: 8),
+                    const Text('What activity would you like to add?',
+                        style: TextStyle(fontSize: 16)),
+                    const SizedBox(height: 48),
+
+                    // Blood Pressure
+                    SizedBox(
+                      width: double.infinity,
+                      height: 100,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.blue,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () => _navigateToPage(
+                          context: context,
+                          type: 'Blood Pressure',
+                        ),
+                        child: const Text(
+                          'Blood Pressure',
+                          style: TextStyle(fontSize: 20, color: Colors.white),
+                        ),
+                      ),
                     ),
-                    SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: submitBloodSugar,
-                      child: Text('Submit Blood Sugar'),
+
+                    const SizedBox(height: 32),
+                    Row(
+                      children: const [
+                        Expanded(
+                          child: Divider(
+                            color: Colors.grey,
+                            thickness: 1.2,
+                            endIndent: 10,
+                          ),
+                        ),
+                        Text('or',
+                            style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500)),
+                        Expanded(
+                          child: Divider(
+                            color: Colors.grey,
+                            thickness: 1.2,
+                            indent: 10,
+                          ),
+                        ),
+                      ],
                     ),
+                    const SizedBox(height: 32),
+
+                    // Blood Sugar
+                    SizedBox(
+                      width: double.infinity,
+                      height: 100,
+                      child: OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.blue, width: 2),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () => _navigateToPage(
+                          context: context,
+                          type: 'Blood Sugar Level',
+                        ),
+                        child: const Text(
+                          'Blood Sugar',
+                          style: TextStyle(fontSize: 20, color: Colors.blue),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 40),
                   ],
                 ),
               ),

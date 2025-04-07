@@ -153,28 +153,6 @@ class _MeasurementPageState extends State<MeasurementPage> {
       appBar: AppBar(
         title: Text('Measurements'),
       ),
-      body: isLoading
-          ? Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              physics: NeverScrollableScrollPhysics(), // 👈 disable scrolling
-              padding: EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  CustomMeasurementCard(
-                    title: 'Blood Pressure',
-                    history: mostRecentBP,
-                    nextReminder: nextBPReminder,
-                    elderlyId: widget.elderlyId,
-                  ),
-                  CustomMeasurementCard(
-                    title: 'Blood Sugar',
-                    history: mostRecentSugar,
-                    nextReminder: nextSugarReminder,
-                    elderlyId: widget.elderlyId,
-                  ),
-                ],
-              ),
-            ),
     );
   }
 }
