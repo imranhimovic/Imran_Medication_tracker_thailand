@@ -3,22 +3,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
 class NotificationStore {
-  static const _scheduledKey = 'scheduled_ids';
   static const _timeToMedsKey = 'time_to_med_map';
 
-  static Future<Set<String>> getScheduledIds() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getStringList(_scheduledKey)?.toSet() ?? {};
-  }
-
-  static Future<void> addScheduledId(String id) async {
-    final prefs = await SharedPreferences.getInstance();
-    final current = await getScheduledIds();
-    current.add(id);
-    await prefs.setStringList(_scheduledKey, current.toList());
-  }
-
-  static Future<Map<String, List<String>>> getTimeToMeds() async {
+  static Future<Map<String, List<Map<String, String>>>> getTimeToMeds() async {
+    // Retrieve the time-to-meds map from SharedPreferences
+    // Example format:
+    /*
+        {
+        "Monday 08:00": [
+                          { "scheduleId": "12345", "medName": "Paracetamol" },
+                          { "scheduleId": "67890", "medName": "Aspirin" }
+                        ],
+        }
+    */
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_timeToMedsKey);
     if (raw == null) return {};
@@ -27,11 +24,13 @@ class NotificationStore {
       jsonDecode(Uri.decodeComponent(raw)),
     );
 
-    // Safely convert dynamic values to List<String>
-    Map<String, List<String>> result = {};
+    final Map<String, List<Map<String, String>>> result = {};
+
     decodedMap.forEach((key, value) {
       if (value is List) {
-        result[key] = List<String>.from(value.map((item) => item.toString()));
+        result[key] = value.map<Map<String, String>>((item) {
+          return Map<String, String>.from(item);
+        }).toList();
       }
     });
 
@@ -39,34 +38,27 @@ class NotificationStore {
   }
 
   static void printSchedules() {
-    getScheduledIds().then((ids) {
-      print('Scheduled IDs: $ids');
-    });
     getTimeToMeds().then((meds) {
       print('Scheduled medications: $meds');
     });
   }
 
-  static Future<void> saveTimeToMeds(Map<String, List<String>> newData) async {
+  static Future<void> saveTimeToMeds(
+      Map<String, List<Map<String, String>>> newData) async {
+    // Saving the schedule time : [medication names] in shared preferences
     final prefs = await SharedPreferences.getInstance();
 
     // Load current data
-    final existingRaw = prefs.getString(_timeToMedsKey);
-    Map<String, List<String>> existingData = {};
-
-    if (existingRaw != null) {
-      final decoded = jsonDecode(Uri.decodeComponent(existingRaw));
-      existingData = Map<String, List<String>>.from(
-        decoded.map((key, value) => MapEntry(key, List<String>.from(value))),
-      );
-    }
+    Map<String, List<Map<String, String>>> existingData = await getTimeToMeds();
 
     // Merge: add or append items from newData
+    // day time : [schedule info]
     newData.forEach((key, valueList) {
       if (existingData.containsKey(key)) {
         final currentList = existingData[key]!;
         for (final item in valueList) {
-          if (!currentList.contains(item)) {
+          // item is like {"scheduleId": "12345", "medName": "Paracetamol"}
+          if (!currentList.any((e) => e['scheduleId'] == item['scheduleId'])) {
             currentList.add(item);
           }
         }
@@ -82,27 +74,40 @@ class NotificationStore {
     print('✅ [safe] Saved merged time-to-meds: $existingData');
   }
 
-  static Future<void> removeSchedule(
-      String scheduleId, String time, String medName) async {
+  static Future<void> removeSchedule(String scheduleId, String time,
+      String medName, String scheduledTime) async {
     final prefs = await SharedPreferences.getInstance();
-
-    // Remove from ID list
-    final ids = await getScheduledIds();
-    ids.remove(scheduleId);
-    await prefs.setStringList(_scheduledKey, ids.toList());
 
     // Remove med name from time slot
     final timeMap = await getTimeToMeds();
     final medsAtTime = timeMap[time];
     if (medsAtTime != null) {
-      medsAtTime.remove(medName);
+      medsAtTime.removeWhere((entry) =>
+          entry['scheduleId'] == scheduleId && entry['medName'] == medName);
+
+      print("removed $medName from $time: $medsAtTime");
+      print(medsAtTime);
+      await NotificationService.cancelScheduledNotification(time.hashCode);
       if (medsAtTime.isEmpty) {
         timeMap.remove(time);
-        await NotificationService.cancelScheduledNotification(time.hashCode);
       } else {
         timeMap[time] = medsAtTime;
+        final parsedTime = DateTime.tryParse(scheduledTime) ?? DateTime.now();
+        await NotificationService.showScheduledNotification(
+          id: time.hashCode,
+          scheduleIds:
+              medsAtTime.map((e) => int.parse(e['scheduleId']!)).toList(),
+          title: 'Medication Reminder',
+          body: 'Take: ${medsAtTime.map((e) => e['medName']).join(', ')}',
+          dateTime: parsedTime, // or the next scheduled time
+          snoozeCount: 1,
+          isRecurring: true,
+        );
       }
-      await saveTimeToMeds(timeMap);
+      await prefs.setString(
+        _timeToMedsKey,
+        Uri.encodeComponent(jsonEncode(timeMap)),
+      );
     }
 
     print('🧹 Schedule removed: $scheduleId for $medName at $time');
