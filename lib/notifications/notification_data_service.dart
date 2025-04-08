@@ -1,12 +1,18 @@
-import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class DataService {
-  static const String baseUrl = 'http://54.254.89.173:80/api';
+class DataFetcher {
+  // Fetch medication data
+  Future<List<dynamic>> fetchMedications(int elderlyId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    if (token == null) {
+      throw Exception('Authorization token not found');
+    }
 
-  Future<List<dynamic>> getMedications(int elderlyId, String token) async {
     final response = await http.get(
-      Uri.parse('$baseUrl/medication/elderly/$elderlyId'),
+      Uri.parse('http://54.254.89.173:80/api/medication/elderly/$elderlyId'),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
@@ -14,41 +20,58 @@ class DataService {
     );
 
     if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+      final data = jsonDecode(response.body);
+      return data;
     } else {
       throw Exception('Failed to fetch medications');
     }
   }
 
-  Future<List<dynamic>> getBloodPressureReminders(int elderlyId, String token) async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/blood_pressure/reminders/$elderlyId'),
+  // Fetch blood pressure data
+  Future<Map<String, dynamic>> fetchBloodPressureData(int elderlyId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    if (token == null) {
+      throw Exception('Authorization token not found');
+    }
+
+    final bpResponse = await http.get(
+      Uri.parse('http://54.254.89.173:80/api/blood_pressure/reminders/$elderlyId'),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
       },
     );
 
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+    if (bpResponse.statusCode == 200) {
+      final bpData = jsonDecode(bpResponse.body);
+      return bpData?.first ?? {};
     } else {
-      throw Exception('Failed to fetch blood pressure reminders');
+      throw Exception('Failed to fetch blood pressure data');
     }
   }
 
-  Future<List<dynamic>> getBloodSugarReminders(int elderlyId, String token) async {
-    final response = await http.get(
-      Uri.parse('$baseUrl/blood_sugar/reminders/$elderlyId'),
+  // Fetch blood sugar data
+  Future<Map<String, dynamic>> fetchBloodSugarData(int elderlyId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    if (token == null) {
+      throw Exception('Authorization token not found');
+    }
+
+    final sugarResponse = await http.get(
+      Uri.parse('http://54.254.89.173:80/api/blood_sugar/reminders/$elderlyId'),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $token',
       },
     );
 
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+    if (sugarResponse.statusCode == 200) {
+      final sugarData = jsonDecode(sugarResponse.body);
+      return sugarData?.first ?? {};
     } else {
-      throw Exception('Failed to fetch blood sugar reminders');
+      throw Exception('Failed to fetch blood sugar data');
     }
   }
 }
