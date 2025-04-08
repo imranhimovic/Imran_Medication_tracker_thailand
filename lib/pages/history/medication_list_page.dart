@@ -35,7 +35,7 @@ class _MedicationListPageState extends State<MedicationListPage> {
       // Retrieve the token from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       final token =
-          prefs.getString('auth_token'); // Replace 'auth_token' with your key
+      prefs.getString('auth_token'); // Replace 'auth_token' with your key
 
       if (token == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -46,7 +46,7 @@ class _MedicationListPageState extends State<MedicationListPage> {
 
       // Format the selected date as YYYY-MM-DD
       final selectedDateString =
-          widget.selectedDate.toIso8601String().split("T")[0];
+      widget.selectedDate.toIso8601String().split("T")[0];
 
       // Calculate the end date (one day after the selected date)
       final endDate = widget.selectedDate.add(Duration(days: 1));
@@ -72,7 +72,7 @@ class _MedicationListPageState extends State<MedicationListPage> {
         if (data['success'] == true && data['history'] != null) {
           setState(() {
             medicationHistory = data['history']
-                [selectedDateString]; // Assign the history directly
+            [selectedDateString]; // Assign the history directly
           });
         } else {
           setState(() {
@@ -86,7 +86,7 @@ class _MedicationListPageState extends State<MedicationListPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-                  Text('Failed to fetch medication history: ${response.body}')),
+              Text('Failed to fetch medication history: ${response.body}')),
         );
       }
     } catch (e) {
@@ -114,52 +114,52 @@ class _MedicationListPageState extends State<MedicationListPage> {
       body: isLoading
           ? Center(child: CircularProgressIndicator())
           : medicationHistory.isEmpty
-              ? Center(child: Text('No medications found for this date'))
-              : ListView.builder(
-                  itemCount: medicationHistory.length,
-                  itemBuilder: (context, index) {
-                    final medication = medicationHistory[index];
-                    final medicationName =
-                        medication['medication_name'] ?? 'Unknown Medication';
-                    final status = medication['status'] ?? 'Unknown Status';
-                    final timestamp = medication['timestamp'] ?? 'Unknown Time';
-                    final dosage = medication['dosage'] ?? 'Unknown dosage';
+          ? Center(child: Text('No medications found for this date'))
+          : ListView.builder(
+        itemCount: medicationHistory.length,
+        itemBuilder: (context, index) {
+          final medication = medicationHistory[index];
+          final medicationName =
+              medication['medication_name'] ?? 'Unknown Medication';
+          final status = medication['status'] ?? 'Unknown Status';
+          final timestamp = medication['timestamp'] ?? 'Unknown Time';
+          final dosage = medication['dosage'] ?? 'Unknown dosage';
 
-                    // Format the timestamp to a readable time
-                    String formattedTime = 'Unknown Time';
-                    try {
-                      final dateTime =
-                          DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'")
-                              .parseUTC(timestamp)
-                              .toLocal();
-                      formattedTime = DateFormat('hh:mm a')
-                          .format(dateTime); // Format as HH:MM AM/PM
-                    } catch (e) {
-                      print("Error parsing timestamp: $e");
-                    }
+          // Format the timestamp to a readable time
+          String formattedTime = 'Unknown Time';
+          try {
+            final dateTime =
+            DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'")
+                .parseUTC(timestamp)
+                .toLocal();
+            formattedTime = DateFormat('hh:mm a')
+                .format(dateTime); // Format as HH:MM AM/PM
+          } catch (e) {
+            print("Error parsing timestamp: $e");
+          }
 
-                    return  Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: SizedBox(
-                        width: double.infinity, // Ensure it takes full width
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0), // Match padding
-                          child: CustomMedicationCard(
-                            name: medicationName,
-                            dosage: dosage,
-                            time: formattedTime,
-                            tagText: status == 'Taken' ? 'Taken in time' : (status == 'Missed' ? 'Missed' : 'N/A'),
-                            tagStyle: TextStyle(
-                              color: Colors.black,
-                            ),
-                            backgroundColor: status == 'Taken' ? Colors.green[400] : (status == 'Missed' ? Colors.red[400] : Colors.black),
+          return  Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8.0),
+            child: SizedBox(
+              width: double.infinity, // Ensure it takes full width
+              child: Padding(
+                padding: const EdgeInsets.all(16.0), // Match padding
+                child: CustomMedicationCard(
+                  name: medicationName,
+                  dosage: dosage,
+                  time: formattedTime,
+                  tagText: status == 'Taken' ? 'Taken in time' : (status == 'Missed' ? 'Missed' : 'N/A'),
+                  tagStyle: TextStyle(
+                    color: Colors.black,
+                  ),
+                  backgroundColor: status == 'Taken' ? Colors.green[400] : (status == 'Missed' ? Colors.red[400] : Colors.black),
 
-                          ),
-                        ),
-                      ),
-                    );
-                  },
                 ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }
