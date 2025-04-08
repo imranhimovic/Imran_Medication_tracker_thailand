@@ -10,7 +10,6 @@ class AddMedicationPage23 extends StatefulWidget {
   final int medicationId;
   final String dosage;
   final String mealTiming; // ✅ added
-  final String medicationName ; // Placeholder
 
   const AddMedicationPage23({
     super.key,
@@ -18,7 +17,6 @@ class AddMedicationPage23 extends StatefulWidget {
     required this.medicationId,
     required this.dosage,
     required this.mealTiming, // ✅ added
-    required this.medicationName, // Placeholder
   });
 
   @override
@@ -144,8 +142,7 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
           elderlyId: widget.elderlyId,
           medicationId: widget.medicationId,
           medicationSchedule: medicationSchedule,
-          mealTiming: widget.mealTiming,
-          medicationName: widget.medicationName, // ✅ passed forward
+          mealTiming: widget.mealTiming, // ✅ passed forward
         ),
       ),
     );
@@ -177,7 +174,6 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
                     value == null || value.isEmpty ? 'Enter quantity' : null,
               ),
               const SizedBox(height: 24),
-              const SizedBox(width: 12),
               const Text(
                 'Time',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
@@ -214,6 +210,7 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
                           ),
                         ),
                       ),
+                      const SizedBox(width: 12),
                       Expanded(
                         flex: 1,
                         child: Container(
