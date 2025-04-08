@@ -31,6 +31,10 @@ class SettingsPage extends StatelessWidget {
               elderlyFirstName,
               style: TextStyle(fontSize: 16),
             ),
+            Text(
+              elderlyLastName,
+              style: TextStyle(fontSize: 16),
+            ),
             SizedBox(height: 32),
             Text(
               'Settings Options:',

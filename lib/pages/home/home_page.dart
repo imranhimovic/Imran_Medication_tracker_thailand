@@ -48,24 +48,42 @@ class _HomePageState extends State<HomePage> {
         return;
       }
 
+      final url = 'http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}';
+      print('Fetching medications from URL: $url');
+      print('Authorization token: $token');
+
       final response = await http.get(
-        Uri.parse(
-            'http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}'),
+        Uri.parse(url),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
         },
       );
 
+      print('Response status code: ${response.statusCode}');
+      print('Response body: ${response.body}');
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        setState(() => medications = data);
-      } else {
+        if (data.isEmpty) {
+          print('No medications found for elderlyId: ${widget.elderlyId}');
+          setState(() => medications = []);
+        } else {
+          setState(() => medications = data);
+        }
+      } else if (response.statusCode == 404) {
+        print('No medication schedules found for elderlyId: ${widget.elderlyId}');
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to fetch medications')),
+          SnackBar(content: Text('No medications found for ${widget.elderlyId}')),
+        );
+      } else {
+        print('Failed to fetch medications: ${response.body}');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to fetch medications for ${widget.elderlyId}')),
         );
       }
     } catch (e) {
+      print('Error fetching medications: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An error occurred: $e')),
       );
@@ -163,7 +181,7 @@ class _HomePageState extends State<HomePage> {
                           ? const Center(child: CircularProgressIndicator())
                           : medications.isEmpty
                               ? const Center(
-                                  child: Text('No medications found'))
+                                  child: Text('No medications found for '))
                               : ListView(
                                   physics:
                                       const NeverScrollableScrollPhysics(), // 🚫 No scroll inside this list
