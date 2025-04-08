@@ -14,6 +14,7 @@ import '../../widgets/live_time_text.dart';
 import '../activity/measurement_page.dart';
 import '../medication/view_all_medication_page.dart';
 import '../activity/add_activity_page.dart';
+import 'package:medicine_tracker/main.dart'; // adjust if `routeObserver` is in another file
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
@@ -24,13 +25,32 @@ class HomePage extends StatefulWidget {
   _HomePageState createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with RouteAware {
   List<dynamic> medications = [];
   bool isLoading = true;
 
   @override
   void initState() {
     super.initState();
+    fetchMedications();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    routeObserver.subscribe(this, ModalRoute.of(context)!);
+  }
+
+  @override
+  void dispose() {
+    routeObserver.unsubscribe(this);
+    super.dispose();
+  }
+
+  @override
+  void didPopNext() {
+    // This is called when you return to HomePage from another screen
+    print('📢 HomePage regained focus. Refetching...');
     fetchMedications();
   }
 
@@ -45,6 +65,7 @@ class _HomePageState extends State<HomePage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Authorization token not found')),
         );
+        setState(() => isLoading = false); // ← don't forget this!
         return;
       }
 
@@ -59,18 +80,24 @@ class _HomePageState extends State<HomePage> {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        setState(() => medications = data);
+        print('✅ Medication API response: $data');
+
+        setState(() {
+          medications = data;
+        });
       } else {
+        print('❌ API error ${response.statusCode}: ${response.body}');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to fetch medications')),
         );
       }
     } catch (e) {
+      print('❌ Exception during fetch: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An error occurred: $e')),
       );
     } finally {
-      setState(() => isLoading = false);
+      setState(() => isLoading = false); // ✅ Always reset loading
     }
   }
 
@@ -95,13 +122,17 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> navigateToViewAllMedication() async {
-    await Navigator.push(
+    final result = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) =>
             ViewAllMedicationPage(elderlyId: widget.elderlyId),
       ),
     );
+
+    if (result == true) {
+      fetchMedications(); // ⬅️ Re-fetch meds on return from edit
+    }
   }
 
   @override
@@ -110,9 +141,8 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       body: PageView(
-        scrollDirection: Axis.vertical, // allow vertical page swiping
+        scrollDirection: Axis.vertical,
         children: [
-          // Medication Page
           Scaffold(
             body: SafeArea(
               child: Padding(
@@ -130,7 +160,9 @@ class _HomePageState extends State<HomePage> {
                     Text(
                       dateToday,
                       style: const TextStyle(
-                          fontSize: 28, fontWeight: FontWeight.bold),
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     const LiveTimeText(),
@@ -138,14 +170,20 @@ class _HomePageState extends State<HomePage> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: () {
-                          showModalBottomSheet(
+                        onPressed: () async {
+                          final result = await showModalBottomSheet(
                             context: context,
                             isScrollControlled: true,
                             backgroundColor: Colors.transparent,
                             builder: (_) => CurrentMedicationPage(
                                 elderlyId: widget.elderlyId),
                           );
+
+                          if (result == true) {
+                            await Future.delayed(
+                                const Duration(milliseconds: 300));
+                            fetchMedications(); // ✅ Refresh after editing inside modal
+                          }
                         },
                         child: const Text(
                           'View More',
@@ -164,23 +202,64 @@ class _HomePageState extends State<HomePage> {
                           : medications.isEmpty
                               ? const Center(
                                   child: Text('No medications found'))
-                              : ListView(
-                                  physics:
-                                      const NeverScrollableScrollPhysics(), // 🚫 No scroll inside this list
-                                  children: [
-                                    ...medications.take(3).map((med) {
-                                      return CustomMedicationCard(
-                                        name:
-                                            med['medication_name'] ?? 'Unknown',
-                                        dosage: med['dosage'] ?? 'N/A',
-                                        time: med['scheduled_time'] ?? 'N/A',
-                                        tagText:
-                                            med['mealTiming'] ?? 'Before eat',
-                                        imageUrl: med['image_url'] ?? '',
-                                      );
-                                    }),
-                                    const SizedBox(height: 60),
-                                  ],
+                              : Builder(
+                                  builder: (_) {
+                                    final today = DateTime.now();
+                                    final todayWeekday = [
+                                      'Monday',
+                                      'Tuesday',
+                                      'Wednesday',
+                                      'Thursday',
+                                      'Friday',
+                                      'Saturday',
+                                      'Sunday'
+                                    ][today.weekday - 1];
+
+                                    final todayMedications = medications
+                                        .where((med) =>
+                                            med['scheduled_day'] ==
+                                                todayWeekday &&
+                                            med['scheduled_time'] != null)
+                                        .toList();
+
+                                    todayMedications.sort((a, b) {
+                                      final timeA =
+                                          a['scheduled_time'] as String;
+                                      final timeB =
+                                          b['scheduled_time'] as String;
+                                      return timeA.compareTo(timeB);
+                                    });
+
+                                    final topThree =
+                                        todayMedications.take(3).toList();
+
+                                    return topThree.isEmpty
+                                        ? const Center(
+                                            child: Text(
+                                                'No medications scheduled for today'))
+                                        : ListView(
+                                            physics:
+                                                const NeverScrollableScrollPhysics(),
+                                            children: [
+                                              ...topThree.map((med) {
+                                                return CustomMedicationCard(
+                                                  name:
+                                                      med['medication_name'] ??
+                                                          'Unknown',
+                                                  dosage:
+                                                      med['dosage'] ?? 'N/A',
+                                                  time: med['scheduled_time'] ??
+                                                      'N/A',
+                                                  tagText: med['mealTiming'] ??
+                                                      'Before eat',
+                                                  imageUrl:
+                                                      med['image_url'] ?? '',
+                                                );
+                                              }),
+                                              const SizedBox(height: 60),
+                                            ],
+                                          );
+                                  },
                                 ),
                     ),
                   ],
@@ -188,14 +267,8 @@ class _HomePageState extends State<HomePage> {
               ),
             ),
           ),
-
-          // Measurement Page (not scrollable inside anyway)
           MeasurementPage(elderlyId: widget.elderlyId),
-
-          // History Page
           MedicationHistoryPage(elderlyId: widget.elderlyId),
-
-          // Settings Page
           SettingsPage(
             elderlyFirstName: globalElderlyFirstName.toString(),
             elderlyLastName: globalElderlyLastName.toString(),

@@ -5,21 +5,23 @@ import 'pages/home/home_page.dart';
 import 'notifications/notification_service.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
-Future<void> main() async {
-  WidgetsFlutterBinding
-      .ensureInitialized(); // Ensure Flutter is initialized before clearing SharedPreferences
-  await clearSharedPreferences(); // Clear SharedPreferences before starting the app
+// ✅ RouteObserver to notify when pages become active again
+final RouteObserver<ModalRoute<void>> routeObserver =
+    RouteObserver<ModalRoute<void>>();
 
-  tz.initializeTimeZones(); // Initialize timezone (required for scheduled notifications)
-  await NotificationService.init(); // Initialize NotificationService
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await clearSharedPreferences();
+
+  tz.initializeTimeZones();
+  await NotificationService.init();
 
   runApp(MyApp());
 }
 
-// Function to clear SharedPreferences
 Future<void> clearSharedPreferences() async {
   final prefs = await SharedPreferences.getInstance();
-  await prefs.clear(); // Clear all stored data
+  await prefs.clear();
   print('SharedPreferences cleared');
 }
 
@@ -32,6 +34,7 @@ class MyApp extends StatelessWidget {
       title: 'Medication App',
       theme: ThemeData(primarySwatch: Colors.blue, fontFamily: 'Poppins'),
       home: SplashScreen(),
+      navigatorObservers: [routeObserver], // ✅ RouteObserver added here
     );
   }
 }
@@ -56,13 +59,11 @@ class _SplashScreenState extends State<SplashScreen> {
     final elderlyId = prefs.getInt('elderly_id');
 
     if (token != null && elderlyId != null) {
-      // Navigate to Home Page if token exists
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => HomePage(elderlyId: elderlyId)),
       );
     } else {
-      // Navigate to Login Page if no token && elderlyId
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => LoginPage()),
@@ -72,7 +73,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       body: Center(child: CircularProgressIndicator()),
     );
   }
