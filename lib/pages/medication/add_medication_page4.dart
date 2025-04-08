@@ -138,8 +138,11 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
             time: scheduledTime,
             medName: widget.medicationName,
             mapKey: key,
-            endDate: endDate
+            endDate: endDate,
           );
+
+// ✅ This is what returns to HomePage
+          Navigator.of(context).popUntil((route) => route.isFirst);
         }
 
         // Return true to the previous screen

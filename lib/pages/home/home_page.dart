@@ -14,7 +14,8 @@ import '../../widgets/live_time_text.dart';
 import '../activity/measurement_page.dart';
 import '../medication/view_all_medication_page.dart';
 import '../activity/add_activity_page.dart';
-import 'package:medicine_tracker/main.dart'; // adjust if `routeObserver` is in another file
+import 'past_home_page.dart';
+import 'package:medicine_tracker/main.dart';
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
@@ -28,6 +29,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> with RouteAware {
   List<dynamic> medications = [];
   bool isLoading = true;
+  bool showPastView = false;
 
   @override
   void initState() {
@@ -49,8 +51,6 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
   @override
   void didPopNext() {
-    // This is called when you return to HomePage from another screen
-    print('📢 HomePage regained focus. Refetching...');
     fetchMedications();
   }
 
@@ -65,7 +65,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Authorization token not found')),
         );
-        setState(() => isLoading = false); // ← don't forget this!
+        setState(() => isLoading = false);
         return;
       }
 
@@ -80,25 +80,102 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        print('✅ Medication API response: $data');
-
-        setState(() {
-          medications = data;
-        });
+        setState(() => medications = data);
       } else {
-        print('❌ API error ${response.statusCode}: ${response.body}');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to fetch medications')),
         );
       }
     } catch (e) {
-      print('❌ Exception during fetch: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An error occurred: $e')),
       );
     } finally {
-      setState(() => isLoading = false); // ✅ Always reset loading
+      setState(() => isLoading = false);
     }
+  }
+
+  Widget _buildToggleButton(String label, bool isActive, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 30,
+          decoration: BoxDecoration(
+            color: isActive ? Colors.white : Colors.blue, // 🔄 switch colors
+            borderRadius: BorderRadius.circular(20),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              color:
+                  isActive ? Colors.grey[800] : Colors.white, // 🔄 invert text
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTodayMedications() {
+    final today = DateTime.now();
+    final todayWeekday = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday'
+    ][today.weekday - 1];
+
+    final todayMedications = medications
+        .where((med) =>
+            med['scheduled_day'] == todayWeekday &&
+            med['scheduled_time'] != null)
+        .toList();
+
+    todayMedications.sort((a, b) {
+      final timeA = a['scheduled_time'] as String;
+      final timeB = b['scheduled_time'] as String;
+      return timeA.compareTo(timeB);
+    });
+
+    final topThree = todayMedications.take(3).toList();
+
+    if (topThree.isEmpty) {
+      return const Center(child: Text('No medications scheduled for today'));
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.all(color: Colors.black, width: 2.6),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: ListView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: topThree.length,
+        itemBuilder: (context, index) {
+          final med = topThree[index];
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: index == topThree.length - 1 ? 0 : 4,
+            ),
+            child: CustomMedicationCard(
+              name: med['medication_name'] ?? 'Unknown',
+              dosage: med['dosage'] ?? 'N/A',
+              time: med['scheduled_time'] ?? 'N/A',
+              tagText: med['mealTiming'] ?? 'Before eat',
+              imageUrl: med['image_url'] ?? '',
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Future<void> navigateToAddMedication() async {
@@ -131,7 +208,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
     );
 
     if (result == true) {
-      fetchMedications(); // ⬅️ Re-fetch meds on return from edit
+      fetchMedications();
     }
   }
 
@@ -152,7 +229,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Your Medicine Today',
+                      'Your Medicine',
                       style:
                           TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
                     ),
@@ -160,16 +237,56 @@ class _HomePageState extends State<HomePage> with RouteAware {
                     Text(
                       dateToday,
                       style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
+                          fontSize: 28, fontWeight: FontWeight.bold),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
                     const LiveTimeText(),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 0),
+
+                    // Toggle Button (right above medication cards)
                     Align(
                       alignment: Alignment.centerRight,
-                      child: TextButton(
+                      child: Container(
+                        width: 140,
+                        height: 35,
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Colors.blue, // 🔵 Background of entire pill
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          children: [
+                            _buildToggleButton(
+                              'Next',
+                              !showPastView,
+                              () => setState(() => showPastView = false),
+                            ),
+                            _buildToggleButton(
+                              'Missed',
+                              showPastView,
+                              () => setState(() => showPastView = true),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Medication List
+                    Expanded(
+                      child: isLoading
+                          ? const Center(child: CircularProgressIndicator())
+                          : showPastView
+                              ? PastHomePage(elderlyId: widget.elderlyId)
+                              : _buildTodayMedications(),
+                    ),
+                    const SizedBox(height: 16), // ⬅️ add this
+                    // View More Button
+                    Align(
+                      alignment: Alignment.center,
+                      child: CustomPrimaryButton(
+                        text: 'View More',
                         onPressed: () async {
                           final result = await showModalBottomSheet(
                             context: context,
@@ -182,86 +299,12 @@ class _HomePageState extends State<HomePage> with RouteAware {
                           if (result == true) {
                             await Future.delayed(
                                 const Duration(milliseconds: 300));
-                            fetchMedications(); // ✅ Refresh after editing inside modal
+                            fetchMedications();
                           }
                         },
-                        child: const Text(
-                          'View More',
-                          style: TextStyle(
-                            fontSize: 12,
-                            decoration: TextDecoration.underline,
-                            color: Colors.black,
-                          ),
-                        ),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Expanded(
-                      child: isLoading
-                          ? const Center(child: CircularProgressIndicator())
-                          : medications.isEmpty
-                              ? const Center(
-                                  child: Text('No medications found'))
-                              : Builder(
-                                  builder: (_) {
-                                    final today = DateTime.now();
-                                    final todayWeekday = [
-                                      'Monday',
-                                      'Tuesday',
-                                      'Wednesday',
-                                      'Thursday',
-                                      'Friday',
-                                      'Saturday',
-                                      'Sunday'
-                                    ][today.weekday - 1];
-
-                                    final todayMedications = medications
-                                        .where((med) =>
-                                            med['scheduled_day'] ==
-                                                todayWeekday &&
-                                            med['scheduled_time'] != null)
-                                        .toList();
-
-                                    todayMedications.sort((a, b) {
-                                      final timeA =
-                                          a['scheduled_time'] as String;
-                                      final timeB =
-                                          b['scheduled_time'] as String;
-                                      return timeA.compareTo(timeB);
-                                    });
-
-                                    final topThree =
-                                        todayMedications.take(3).toList();
-
-                                    return topThree.isEmpty
-                                        ? const Center(
-                                            child: Text(
-                                                'No medications scheduled for today'))
-                                        : ListView(
-                                            physics:
-                                                const NeverScrollableScrollPhysics(),
-                                            children: [
-                                              ...topThree.map((med) {
-                                                return CustomMedicationCard(
-                                                  name:
-                                                      med['medication_name'] ??
-                                                          'Unknown',
-                                                  dosage:
-                                                      med['dosage'] ?? 'N/A',
-                                                  time: med['scheduled_time'] ??
-                                                      'N/A',
-                                                  tagText: med['mealTiming'] ??
-                                                      'Before eat',
-                                                  imageUrl:
-                                                      med['image_url'] ?? '',
-                                                );
-                                              }),
-                                              const SizedBox(height: 60),
-                                            ],
-                                          );
-                                  },
-                                ),
-                    ),
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),

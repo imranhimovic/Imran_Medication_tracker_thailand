@@ -120,12 +120,12 @@ class CustomMedicationCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 2),
                 Text(
                   formattedTime,
                   style: const TextStyle(fontSize: 14),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 2),
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -134,20 +134,26 @@ class CustomMedicationCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: Color(0xFFFF8C00), width: 1),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.info_outline,
-                          size: 14, color: Color(0xFFFF8C00)),
-                      const SizedBox(width: 4),
-                      Text(
-                        tagText,
-                        style: const TextStyle(
-                          color: Color(0xFFFF8C00),
-                          fontSize: 12,
+                  child: Flexible(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.info_outline,
+                            size: 14, color: Color(0xFFFF8C00)),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            tagText,
+                            overflow:
+                                TextOverflow.ellipsis, // ⬅️ Optional for safety
+                            style: const TextStyle(
+                              color: Color(0xFFFF8C00),
+                              fontSize: 12,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -318,6 +324,106 @@ class MedicationInfoCard extends StatelessWidget {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class MissedMedicationCard extends StatelessWidget {
+  final String name;
+  final String dosage;
+  final String time;
+  final String tagText;
+  final String mode;
+  final int historyId;
+
+  const MissedMedicationCard({
+    super.key,
+    required this.name,
+    required this.dosage,
+    required this.time,
+    required this.tagText,
+    required this.mode,
+    required this.historyId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    String formattedTime;
+    try {
+      final parsed = DateFormat('HH:mm:ss').parse(time);
+      formattedTime = DateFormat('hh:mm a').format(parsed);
+    } catch (_) {
+      formattedTime = time;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.red[50],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.red),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.error_outline, color: Colors.red),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: '$name:',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: ' $dosage ($mode)',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  formattedTime,
+                  style: const TextStyle(fontSize: 13, color: Colors.black87),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.red[100],
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.red, width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.info_outline,
+                          size: 14, color: Colors.red),
+                      const SizedBox(width: 4),
+                      Text(
+                        tagText,
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
