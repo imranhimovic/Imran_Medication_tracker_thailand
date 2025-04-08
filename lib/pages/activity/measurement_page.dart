@@ -3,12 +3,12 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../widgets/custom_measurement_card.dart';
-// Import the AddActivityPage
+import 'add_activity_page.dart'; // Import the AddActivityPage
 
 class MeasurementPage extends StatefulWidget {
   final int elderlyId;
 
-  const MeasurementPage({super.key, required this.elderlyId});
+  MeasurementPage({required this.elderlyId});
 
   @override
   _MeasurementPageState createState() => _MeasurementPageState();
@@ -61,8 +61,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
   Future<void> fetchBloodPressureData(String token) async {
     try {
       final bpResponse = await http.get(
-        Uri.parse(
-            'http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
+        Uri.parse('http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -77,8 +76,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
       }
 
       final nextBPResponse = await http.get(
-        Uri.parse(
-            'http://54.254.89.173:80/api/blood_pressure/reminders/${widget.elderlyId}'),
+        Uri.parse('http://54.254.89.173:80/api/blood_pressure/reminders/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -99,8 +97,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
   Future<void> fetchBloodSugarData(String token) async {
     try {
       final sugarResponse = await http.get(
-        Uri.parse(
-            'http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
+        Uri.parse('http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -115,8 +112,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
       }
 
       final nextSugarResponse = await http.get(
-        Uri.parse(
-            'http://54.254.89.173:80/api/blood_sugar/reminders/${widget.elderlyId}'),
+        Uri.parse('http://54.254.89.173:80/api/blood_sugar/reminders/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -152,6 +148,27 @@ class _MeasurementPageState extends State<MeasurementPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Measurements'),
+      ),
+      body: isLoading
+          ? Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            CustomMeasurementCard(
+              title: 'Blood Pressure',
+              history: mostRecentBP,
+              nextReminder: nextBPReminder,
+              elderlyId: widget.elderlyId,
+            ),
+            CustomMeasurementCard(
+              title: 'Blood Sugar',
+              history: mostRecentSugar,
+              nextReminder: nextSugarReminder,
+              elderlyId: widget.elderlyId,
+            ),
+          ],
+        ),
       ),
     );
   }
