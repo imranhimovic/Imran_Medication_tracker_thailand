@@ -106,40 +106,7 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
         for (var schedule in jsonDecode(response.body)['schedules']) {
           final timeStr = schedule['time'] ?? '00:00:00';
           final dayStr = schedule['day'] ?? 'Monday';
-          final parts = timeStr.split(':'); // HH:mm:ss
-          final now = DateTime.now();
-          DateTime scheduledTime = DateTime(
-            now.year,
-            now.month,
-            now.day,
-            int.parse(parts[0]),
-            int.parse(parts[1]),
-          );
-
-          final targetWeekday = ScheduleManager.getWeekdayNumber(dayStr);
-
-          if (scheduledTime.weekday != targetWeekday ||
-              scheduledTime.isBefore(now)) {
-            // Move to the next occurrence of targetWeekday
-            int daysUntilTarget = (targetWeekday - scheduledTime.weekday) % 7;
-            if (daysUntilTarget == 0) {
-              daysUntilTarget =
-                  7; // today has already passed, so jump to next week
-            }
-            scheduledTime = scheduledTime.add(Duration(days: daysUntilTarget));
-          }
-
-          final key = "$dayStr ${parts[0]}:${parts[1]}";
-
-          print("Scheduling medication for $key at $scheduledTime");
-
-          ScheduleManager.scheduleMedication(
-            scheduleId: schedule['schedule_id'].toString(),
-            time: scheduledTime,
-            medName: widget.medicationName,
-            mapKey: key,
-            endDate: endDate
-          );
+          ScheduleManager.scheduleMedication(schedule["schedule_id"], widget.medicationName, timeStr, dayStr, endDate);
         }
 
         // Return true to the previous screen
