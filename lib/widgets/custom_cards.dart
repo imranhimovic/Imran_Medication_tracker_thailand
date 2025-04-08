@@ -6,6 +6,7 @@ class CustomCard extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final EdgeInsetsGeometry margin;
   final Color borderColor;
+  final Color? backgroundColor;
 
   const CustomCard({
     super.key,
@@ -13,6 +14,7 @@ class CustomCard extends StatelessWidget {
     this.padding = const EdgeInsets.all(16),
     this.margin = const EdgeInsets.only(bottom: 12),
     this.borderColor = const Color(0xFF0E1B42),
+    this.backgroundColor,
   });
 
   @override
@@ -21,7 +23,7 @@ class CustomCard extends StatelessWidget {
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: backgroundColor ?? Colors.white,
         border: Border.all(color: borderColor, width: 2.4),
         borderRadius: BorderRadius.circular(10),
       ),
@@ -66,6 +68,7 @@ class CustomMedicationCard extends StatelessWidget {
     }
 
     return CustomCard(
+      backgroundColor: backgroundColor,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

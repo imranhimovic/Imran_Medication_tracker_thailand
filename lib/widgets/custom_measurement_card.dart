@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../pages/activity/add_activity_page1.dart';
+import '../pages/activity/add_activity_page.dart';
 
 class CustomMeasurementCard extends StatelessWidget {
-  final String title; // Title of the card (e.g., "Blood Pressure" or "Blood Sugar")
+  final String
+      title; // Title of the card (e.g., "Blood Pressure" or "Blood Sugar")
   final Map<String, dynamic>? history; // Most recent history data
   final Map<String, dynamic>? nextReminder; // Next reminder data
   final int elderlyId; // Elderly ID for navigation
@@ -153,7 +154,8 @@ class CustomMeasurementCard extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => AddActivityPage1(elderlyId: elderlyId),
+                            builder: (context) =>
+                                AddActivityPage(elderlyId: elderlyId),
                           ),
                         );
                       },
