@@ -131,7 +131,7 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
 
           final key = "$dayStr ${parts[0]}:${parts[1]}";
 
-          print("Scheduling medication for $key at ${scheduledTime}");
+          print("Scheduling medication for $key at $scheduledTime");
 
           ScheduleManager.scheduleMedication(
             scheduleId: schedule['schedule_id'].toString(),
