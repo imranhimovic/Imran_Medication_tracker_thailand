@@ -114,6 +114,7 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
                     color: Colors.black,
                   ),
                 ),
+                SizedBox(height: 8),
                 CustomMedicationFormCard(
                   formOptions: [
                     {

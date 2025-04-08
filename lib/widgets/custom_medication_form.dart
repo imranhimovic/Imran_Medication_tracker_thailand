@@ -40,7 +40,15 @@ class _CustomMedicationFormCardState extends State<CustomMedicationFormCard> {
       case 'suppository':
         return ['10 mg', '20 mg', '50 mg', '100 mg'];
       case 'patch':
-        return ['5 mg/hour', '10 mg/hour', '20 mg/hour', '25 mg/hour', '5 mcg/hour', '10 mcg/hour', '25 mcg/hour'];
+        return [
+          '5 mg/hour',
+          '10 mg/hour',
+          '20 mg/hour',
+          '25 mg/hour',
+          '5 mcg/hour',
+          '10 mcg/hour',
+          '25 mcg/hour'
+        ];
       default:
         return ['Custom dosage'];
     }
@@ -56,26 +64,21 @@ class _CustomMedicationFormCardState extends State<CustomMedicationFormCard> {
   }
 
   @override
-  @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final cardWidth = (screenWidth - 48) / 2; // Responsive width with spacing
+    final screenWidth = MediaQuery
+        .of(context)
+        .size
+        .width;
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Center(
-          child: GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: widget.formOptions.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1, // Adjust if needed
-            ),
+        SizedBox(
+          height: 140, // Adjust height depending on image and text size
+          child: ListView.builder(
+            scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
+            itemCount: widget.formOptions.length,
             itemBuilder: (context, index) {
               final form = widget.formOptions[index];
               final isSelected = selectedForm == form['label'];
@@ -89,29 +92,35 @@ class _CustomMedicationFormCardState extends State<CustomMedicationFormCard> {
                     widget.dosageController.clear();
                   });
                 },
-                child: Card(
-                  elevation: 4,
-                  color: isSelected ? Colors.blue.shade100 : Colors.white,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          form['imagePath'],
-                          height: 60,
-                          errorBuilder: (context, error, stackTrace) {
-                            return const Icon(Icons.broken_image, size: 60, color: Colors.grey);
-                          },
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          form['label'],
-                          style: const TextStyle(fontSize: 16),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
+                child: Container(
+                  width: 120, // Fixed width per card (you can adjust)
+                  margin: const EdgeInsets.only(right: 12),
+                  decoration: BoxDecoration(
+                    color: isSelected ? Colors.blue.shade100 : Colors.white,
+                    border: Border.all(
+                      color: isSelected ? Colors.blue : Colors.grey,
+                      width: 1,
                     ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        form['imagePath'],
+                        height: 60,
+                        errorBuilder: (context, error, stackTrace) {
+                          return const Icon(Icons.broken_image, size: 60, color: Colors.grey);
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        form['label'],
+                        style: const TextStyle(fontSize: 14),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -120,17 +129,34 @@ class _CustomMedicationFormCardState extends State<CustomMedicationFormCard> {
         ),
         const SizedBox(height: 16),
         if (selectedForm.isNotEmpty)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                'Dosage',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.normal,
+                  color: Colors.black,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8),
           DropdownButtonFormField<String>(
             decoration: const InputDecoration(
               labelText: 'Dosage',
-              border: OutlineInputBorder(),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(12)), // Set your desired border radius here
+              ),
             ),
             value: selectedDosage,
             items: getDosageOptions(selectedForm)
-                .map((value) => DropdownMenuItem(
-              value: value,
-              child: Text(value),
-            ))
+                .map((value) =>
+                DropdownMenuItem(
+                  value: value,
+                  child: Text(value),
+                ))
                 .toList(),
             onChanged: (value) {
               setState(() {
