@@ -54,7 +54,17 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         final data = jsonDecode(response.body);
         setState(() => medications = data);
         print('Fetched medications status: ${response.statusCode}');
-        scheduleSyncedMedications(data);
+        print("Scheduling medications $data");
+        for (final med in data) {
+          ScheduleManager.scheduleMedication(
+              med['schedule_id'].toString(),
+              med['medication_name'],
+              med['scheduled_time'],
+              med['scheduled_day'],
+              med['end_date']);
+        }
+
+        NotificationStore.printSchedules();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to fetch medications')),
@@ -136,50 +146,5 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         ),
       ),
     );
-  }
-
-  void scheduleSyncedMedications(List<dynamic> meds) {
-    print("Scheduling medications $meds");
-    for (final med in meds) {
-      final scheduleId = med['schedule_id'].toString();
-      final name = med['medication_name'];
-      final timeStr = med['scheduled_time'] ?? '00:00:00';
-      final dayStr = med['scheduled_day'] ?? 'Monday';
-      final endDate = med['end_date']; // Optional, can be null 
-
-      final parts = timeStr.split(':'); // HH:mm:ss
-      final now = DateTime.now();
-      DateTime scheduledTime = DateTime(
-        now.year,
-        now.month,
-        now.day,
-        int.parse(parts[0]),
-        int.parse(parts[1]),
-      );
-
-      final targetWeekday = ScheduleManager.getWeekdayNumber(dayStr); // 1-7
-
-      if (scheduledTime.weekday != targetWeekday ||
-          scheduledTime.isBefore(now)) {
-        // Move to the next occurrence of targetWeekday
-        int daysUntilTarget = (targetWeekday - scheduledTime.weekday) % 7;
-        if (daysUntilTarget == 0) {
-          daysUntilTarget = 7; // today has already passed, so jump to next week
-        }
-        scheduledTime = scheduledTime.add(Duration(days: daysUntilTarget));
-      }
-
-      final key = "$dayStr ${parts[0]}:${parts[1]}";
-
-      ScheduleManager.scheduleMedication(
-        scheduleId: scheduleId,
-        time: scheduledTime,
-        medName: name,
-        mapKey: key,
-        endDate: endDate,
-      );
-    }
-
-    NotificationStore.printSchedules();
   }
 }
