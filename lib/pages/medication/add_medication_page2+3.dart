@@ -146,6 +146,7 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
           medicationSchedule: medicationSchedule,
           mealTiming: widget.mealTiming,
           medicationName: widget.medicationName, // ✅ passed forward
+          dosage: widget.dosage,
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 String formatMedicationInfo(List<Map<String, String>> tasks) {
+  print(tasks);
   List<String> medications = [];
   List<String> activities = [];
 
@@ -30,7 +31,7 @@ String formatMedicationInfo(List<Map<String, String>> tasks) {
     }
     result += 'Measure: ${activities.join(', ')}';
   }
-
+  print("formatted medication info: $result");
   return result;
 }
 
@@ -106,4 +107,15 @@ Future<Map<String, dynamic>> buildPayloadFromScheduleIds(List<int> ids) async {
     'medications': medications,
     'measurements': measurements,
   };
+}
+
+
+String getIconFromBody(String body) {
+  if (body.contains('Blood Pressure')) {
+    return 'bp';
+  } else if (body.contains('Blood Sugar Level')) {
+    return 'bs';
+  } else {
+    return 'medicine';
+  }
 }
