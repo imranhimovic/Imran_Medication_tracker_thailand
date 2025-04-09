@@ -73,11 +73,11 @@ class NotificationService {
             bodyPayload =
                 formatPayload(id, "note", systolic: 1, diastolic: 1, pulse: 1);
             url =
-                'http://54.254.89.173:80/api/activity_history/blood_pressure/';
+                'http://54.254.89.173:80/api/activity_history/blood_pressure';
             break;
           case 'Blood Sugar Level':
             bodyPayload = formatPayload(id, "note", sugarLevel: 1);
-            url = 'http://54.254.89.173:80/api/activity_history/blood_sugar/';
+            url = 'http://54.254.89.173:80/api/activity_history/blood_sugar';
             break;
           default:
             bodyPayload = formatPayload(id, "note");
@@ -132,11 +132,11 @@ class NotificationService {
               bodyPayload = formatPayload(id, "note",
                   systolic: 1, diastolic: 1, pulse: 1, status: "Missed");
               url =
-                  'http://54.254.89.173:80/api/activity_history/blood_pressure/';
+                  'http://54.254.89.173:80/api/activity_history/blood_pressure';
               break;
             case 'Blood Sugar Level':
               bodyPayload = formatPayload(id, "note", sugarLevel: 1, status: "Missed");
-              url = 'http://54.254.89.173:80/api/activity_history/blood_sugar/';
+              url = 'http://54.254.89.173:80/api/activity_history/blood_sugar';
               break;
             default:
               bodyPayload = formatPayload(id, "note", status: "Missed");
