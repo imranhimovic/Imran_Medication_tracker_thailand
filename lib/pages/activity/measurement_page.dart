@@ -9,7 +9,7 @@ import '../../widgets/custom_measurement_card.dart';
 class MeasurementPage extends StatefulWidget {
   final int elderlyId;
 
-  MeasurementPage({required this.elderlyId});
+  const MeasurementPage({super.key, required this.elderlyId});
 
   @override
   _MeasurementPageState createState() => _MeasurementPageState();
@@ -92,7 +92,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
               bp['activity_type'],
               bp['scheduled_time'],
               bp['scheduled_day'],
-              bp['end_date']);
+              endDate: bp['end_date']);
         }
 
         setState(() {
@@ -137,7 +137,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
               bp['activity_type'],
               bp['scheduled_time'],
               bp['scheduled_day'],
-              bp['end_date']);
+              endDate:bp['end_date']);
         }
         setState(() {
           nextSugarReminder = getNextImmediateReminder(nextSugarData);

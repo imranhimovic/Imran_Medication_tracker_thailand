@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 String formatMedicationInfo(List<Map<String, String>> tasks) {
+  print(tasks);
   List<String> medications = [];
   List<String> activities = [];
 
@@ -30,7 +31,7 @@ String formatMedicationInfo(List<Map<String, String>> tasks) {
     }
     result += 'Measure: ${activities.join(', ')}';
   }
-
+  print("formatted medication info: $result");
   return result;
 }
 
