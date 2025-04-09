@@ -25,6 +25,7 @@ library;
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:medicine_tracker/notifications/notification_helpers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -55,17 +56,44 @@ class NotificationService {
 
     final List<int> ids = (payload['scheduleIds'] as List).cast<int>();
 
+    // Navigate to pop up
+    // Note text box for overall note/ health status
+    // Blood pressure has additional text boxes for systolic, diastolic, and pulse, status = Performed
+    // Blood pressure has a text box for sugar_level status = Performed
+
     try {
       for (int id in ids) {
+        String? remindingType =
+            jsonDecode(prefs.getString('schedule_meta_$id')!)["med_name"];
+        String url;
+        Map<String, dynamic> bodyPayload;
+        switch (remindingType) {
+          // temporary
+          case 'Blood Pressure':
+            bodyPayload =
+                formatPayload(id, "note", systolic: 1, diastolic: 1, pulse: 1);
+            url =
+                'http://54.254.89.173:80/api/activity_history/blood_pressure';
+            break;
+          case 'Blood Sugar Level':
+            bodyPayload = formatPayload(id, "note", sugarLevel: 1);
+            url = 'http://54.254.89.173:80/api/activity_history/blood_sugar';
+            break;
+          default:
+            bodyPayload = formatPayload(id, "note");
+            url = 'http://54.254.89.173:80/api/medication_history';
+            break;
+        }
+        print("Payload: $bodyPayload, ScheduleID: $id, Type: $remindingType");
+
         // Send a POST request to mark the medication as taken
         final httpRes = await http.post(
-          Uri.parse('http://54.254.89.173:80/api/medication_history/'),
+          Uri.parse(url),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token'
           },
-          body: jsonEncode(
-              {'schedule_id': id, 'status': "Taken", "note": "None"}),
+          body: jsonEncode(bodyPayload),
         );
         if (httpRes.statusCode == 201) {
           // http response: {"success": True, "history_id": history_id}
@@ -92,15 +120,35 @@ class NotificationService {
 
       try {
         for (int id in ids) {
+          String? remindingType =
+              jsonDecode(prefs.getString('schedule_meta_$id')!)["med_name"];
+          String url;
+          Map<String, dynamic> bodyPayload;
+          switch (remindingType) {
+            // temporary
+            case 'Blood Pressure':
+              bodyPayload = formatPayload(id, "note",
+                  systolic: 1, diastolic: 1, pulse: 1, status: "Missed");
+              url =
+                  'http://54.254.89.173:80/api/activity_history/blood_pressure/';
+              break;
+            case 'Blood Sugar Level':
+              bodyPayload = formatPayload(id, "note", sugarLevel: 1, status: "Missed");
+              url = 'http://54.254.89.173:80/api/activity_history/blood_sugar/';
+              break;
+            default:
+              bodyPayload = formatPayload(id, "note", status: "Missed");
+              url = 'http://54.254.89.173:80/api/medication_history/';
+              break;
+          }
           // Send a POST request to mark the medication as taken
           final httpRes = await http.post(
-            Uri.parse('http://54.254.89.173:80/api/medication_history/'),
+            Uri.parse(url),
             headers: {
               'Content-Type': 'application/json',
               'Authorization': 'Bearer $token'
             },
-            body: jsonEncode(
-                {'schedule_id': id, 'status': "Missed", "note": "None"}),
+            body: jsonEncode(bodyPayload),
           );
 
           if (httpRes.statusCode == 201) {
@@ -129,7 +177,8 @@ class NotificationService {
   }
 
   static Future<void> init() async {
-    await flutterPlugin.cancelAll(); // For development only, clear all notifications
+    await flutterPlugin
+        .cancelAll(); // For development only, clear all notifications
 
     const AndroidInitializationSettings androidInitSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -153,15 +202,14 @@ class NotificationService {
         ?.requestNotificationsPermission();
   }
 
-  static Future<void> showScheduledNotification({
-    required int id,
-    required List<int> scheduleIds,
-    required String title,
-    required String body,
-    required DateTime dateTime,
-    required int snoozeCount,
-    bool isRecurring = false
-  }) async {
+  static Future<void> showScheduledNotification(
+      {required int id,
+      required List<int> scheduleIds,
+      required String title,
+      required String body,
+      required DateTime dateTime,
+      required int snoozeCount,
+      bool isRecurring = false}) async {
     final payload = jsonEncode({
       'scheduleIds': scheduleIds,
       'title': title,
@@ -195,7 +243,9 @@ class NotificationService {
     await flutterPlugin.zonedSchedule(id, title, body,
         tz.TZDateTime.from(dateTime, tz.local), platformDetails,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        matchDateTimeComponents: isRecurring ? DateTimeComponents.dayOfWeekAndTime : DateTimeComponents.dateAndTime,
+        matchDateTimeComponents: isRecurring
+            ? DateTimeComponents.dayOfWeekAndTime
+            : DateTimeComponents.dateAndTime,
         payload: payload);
   }
 

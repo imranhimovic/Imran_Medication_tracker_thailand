@@ -1,6 +1,4 @@
 import 'dart:convert';
-
-import 'package:intl/intl.dart';
 import 'package:medicine_tracker/notifications/notification_helpers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'notification_store.dart';
@@ -29,6 +27,7 @@ class ScheduleManager {
       // already scheduled? skip
       if (timeToMeds[mapKey]?.any((e) => e['scheduleId'] == scheduleId) ??
           false) {
+         print("Scheduling $medName for $mapKey at $time, already scheduled");
         // print("Already scheduled for $mapKey with scheduleId: $scheduleId");
         return;
       }
@@ -63,14 +62,15 @@ class ScheduleManager {
           'time': time.toIso8601String(),
         }));
 
-    print(
-        "Scheduled notification for $scheduleId at ${DateFormat.Hm().format(time)}");
+     print("Scheduling $medName for $mapKey at $time");
   }
 
   static Future<void> deleteSchedulesByMedicationName(String medName) async {
     final prefs = await SharedPreferences.getInstance();
     final timeMap = await NotificationStore.getTimeToMeds();
     List<List<String>> toBeDeleted = [];
+    print('🧼 Deleting all schedules for medication: $medName');
+    print('Current schedules: $timeMap');
     for (final entry in timeMap.entries) {
       final mapKey = entry.key;
       final scheduleInfos = entry.value;
@@ -98,7 +98,6 @@ class ScheduleManager {
 
 
   static void scheduleMedication(String scheduleId, String name, String timeStr, String dayStr,String? endDate) {
-      print("Scheduling $name $scheduleId");
       final parts = timeStr.split(':'); // HH:mm:ss
       final now = DateTime.now();
       DateTime scheduledTime = DateTime(
@@ -122,7 +121,7 @@ class ScheduleManager {
       }
 
       final key = "$dayStr ${parts[0]}:${parts[1]}";
-      print("Scheduling medication for $key at $scheduledTime");
+     
 
       _scheduleMedication(
         scheduleId: scheduleId,
