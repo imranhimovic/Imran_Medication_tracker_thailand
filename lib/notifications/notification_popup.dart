@@ -1,202 +1,179 @@
 import 'package:flutter/material.dart';
-import 'dart:ui'; // for BackdropFilter
-import 'package:intl/intl.dart'; // for date formatting
-import 'package:medicine_tracker/notifications/schedule_manager.dart';
-import '../widgets/custom_cards.dart';
-import 'notification_data_service.dart';
-import 'notification_store.dart'; // Import the DataFetcher class
+import 'package:intl/intl.dart';
 
-class CombinedDataPopup extends StatefulWidget {
-  final int elderlyId;
+class MedicationReminderPopup extends StatefulWidget {
+  final Map<String, dynamic> payload;
 
-  const CombinedDataPopup({super.key, required this.elderlyId});
+  const MedicationReminderPopup({super.key, required this.payload});
 
   @override
-  State<CombinedDataPopup> createState() => _CombinedDataPopupState();
+  State<MedicationReminderPopup> createState() =>
+      _MedicationReminderPopupState();
 }
 
-class _CombinedDataPopupState extends State<CombinedDataPopup> {
-  bool isLoading = true;
-  List<dynamic> medications = [];
-  Map<String, dynamic>? nextBPReminder;
-  Map<String, dynamic>? nextSugarReminder;
-
+class _MedicationReminderPopupState extends State<MedicationReminderPopup> {
   final TextEditingController sysController = TextEditingController();
   final TextEditingController diaController = TextEditingController();
   final TextEditingController pulseController = TextEditingController();
-  final TextEditingController sugarLevelController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    fetchData();
-  }
-
-  Future<void> fetchData() async {
-    setState(() {
-      isLoading = true;
-    });
-
-    try {
-      final dataFetcher = DataFetcher();
-
-      // Fetch medication data
-      medications = await dataFetcher.fetchMedications(widget.elderlyId);
-      for (final med in medications) {
-        ScheduleManager.scheduleMedication(
-            med['schedule_id'].toString(),
-            med['medication_name'],
-            med['scheduled_time'],
-            med['scheduled_day'],
-            med['end_date']);
-      }
-
-      NotificationStore.printSchedules();
-      // Fetch measurement data (Blood Pressure and Blood Sugar)
-      nextBPReminder = await dataFetcher.fetchBloodPressureData(widget.elderlyId);
-      nextSugarReminder = await dataFetcher.fetchBloodSugarData(widget.elderlyId);
-
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('An error occurred: $e')),
-      );
-    } finally {
-      setState(() {
-        isLoading = false;
-      });
-    }
-  }
+  final TextEditingController sugarController = TextEditingController();
+  final TextEditingController noteController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final dayOfWeek = DateFormat('EEEE').format(now); // e.g., Monday
+    final date = DateFormat('dd MMM yyyy').format(now); // e.g., 09 Apr 2025
+    final time = DateFormat('hh:mm a').format(now);
+
+    final List<dynamic> medications = widget.payload['medications'] ?? [];
+    final List<dynamic> measurements = widget.payload['measurements'] ?? [];
+
     return Dialog(
-      backgroundColor: Colors.transparent, // Transparent background for the dialog
-      child: Stack(
-        children: [
-          // Popup content
-          Align(
-            alignment: Alignment.center,
-            child: Material(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16.0),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: SingleChildScrollView( // Wrap the entire content in SingleChildScrollView
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text(
-                              '${DateTime.now().weekday == DateTime.monday ? 'Monday' :
-                              DateTime.now().weekday == DateTime.tuesday ? 'Tuesday' :
-                              DateTime.now().weekday == DateTime.wednesday ? 'Wednesday' :
-                              DateTime.now().weekday == DateTime.thursday ? 'Thursday' :
-                              DateTime.now().weekday == DateTime.friday ? 'Friday' :
-                              DateTime.now().weekday == DateTime.saturday ? 'Saturday' : 'Sunday'}, '
-                                  '${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
-                              style: const TextStyle(fontSize: 14, color: Colors.grey),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '${TimeOfDay.now().format(context)} Lists',
-                              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                        ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      insetPadding: const EdgeInsets.all(20),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('$dayOfWeek, $date',
+                style: const TextStyle(color: Colors.grey, fontSize: 16)),
+
+            const SizedBox(height: 10),
+            Text('$time — Lists',
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold, fontSize: 18)),
+
+            const SizedBox(height: 20),
+
+            /// Medications Card
+            if (medications.isNotEmpty)
+              _buildCard(
+                title: 'Medications',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: medications.map((med) {
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(
+                        '- ${med['name']} (${med['dosage']})',
+                        style: const TextStyle(fontSize: 16),
                       ),
-                      isLoading
-                          ? const Center(child: CircularProgressIndicator())
-                          : Column(
+                    );
+                  }).toList(),
+                ),
+              ),
+
+            /// Measurements Card
+            if (measurements.isNotEmpty)
+              _buildCard(
+                title: 'Measurements',
+                child: Column(
+                  children: measurements.map((meas) {
+                    if (meas['type'] == 'blood_pressure') {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Medication section
-                          const Text('Medications', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w500)),
-                          ...medications.isNotEmpty
-                              ? medications.map((med) {
-                            return CustomMedicationCard(
-                              name: med['name'] ?? 'Unknown',
-                              dosage: med['dosage'] ?? 'N/A',
-                              time: med['scheduled_time'] ?? 'N/A',
-                              tagText: med['mealTiming'] ?? 'Before eat',
-                              imageUrl: med['image_url'] ?? '',
-                            );
-                          }).toList()
-                              : [Text('No medications to show.')],
-
-                          // Blood Pressure section
-                          const SizedBox(height: 20),
-                          const Text('Blood Pressure', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                          nextBPReminder != null
-                              ? Column(
+                          const Text('Blood Pressure (mmHg)',
+                              style: TextStyle(fontWeight: FontWeight.w600)),
+                          const SizedBox(height: 8),
+                          Row(
                             children: [
-                              Text('Next Reminder: ${nextBPReminder!['time']}'),
-                              const SizedBox(height: 10),
-                              Text('Enter Blood Pressure Data:'),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: TextField(
-                                      controller: sysController,
-                                      decoration: const InputDecoration(labelText: 'Systolic (Sys)'),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: TextField(
-                                      controller: diaController,
-                                      decoration: const InputDecoration(labelText: 'Diastolic (Dia)'),
-                                    ),
-                                  ),
-                                ],
+                              Expanded(
+                                child: TextField(
+                                  controller: sysController,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                      labelText: 'Sys (systolic)'),
+                                ),
                               ),
-                              const SizedBox(height: 8),
-                              TextField(
-                                controller: pulseController,
-                                decoration: const InputDecoration(labelText: 'Pulse'),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: TextField(
+                                  controller: diaController,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                      labelText: 'Dia (diastolic)'),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: TextField(
+                                  controller: pulseController,
+                                  keyboardType: TextInputType.number,
+                                  decoration: const InputDecoration(
+                                      labelText: 'Pulse'),
+                                ),
                               ),
                             ],
-                          )
-                              : Text('No blood pressure reminder available.'),
-
-                          // Blood Sugar section
-                          const SizedBox(height: 20),
-                          const Text('Blood Sugar', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                          nextSugarReminder != null
-                              ? Column(
-                            children: [
-                              Text('Next Reminder: ${nextSugarReminder!['time']}'),
-                              const SizedBox(height: 10),
-                              Text('Enter Blood Sugar Level:'),
-                              TextField(
-                                controller: sugarLevelController,
-                                decoration: const InputDecoration(labelText: 'Sugar Level'),
-                              ),
-                            ],
-                          )
-                              : Text('No blood sugar reminder available.'),
+                          ),
                         ],
-                      ),
-                      // Centered 'Done' button
-                      Center(
-                        child: TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pop(); // Close the popup
-                          },
-                          child: const Text('Done'),
-                        ),
-                      ),
-                    ],
-                  ),
+                      );
+                    } else if (meas['type'] == 'blood_sugar') {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 16),
+                          const Text('Blood Sugar (mg/dL)',
+                              style: TextStyle(fontWeight: FontWeight.w600)),
+                          TextField(
+                            controller: sugarController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Sugar Level',
+                              suffixText: 'mg/dL',
+                            ),
+                          ),
+                        ],
+                      );
+                    } else {
+                      return const SizedBox();
+                    }
+                  }).toList(),
+                ),
+              ),
+            _buildCard(
+              title: 'Note',
+              child: TextField(
+                controller: noteController,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  hintText: 'Write a note here...',
+                  border: OutlineInputBorder(),
                 ),
               ),
             ),
-          ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Done'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCard({required String title, required Widget child}) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade100,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(2, 2)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title,
+              style:
+              const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          child,
         ],
       ),
     );
