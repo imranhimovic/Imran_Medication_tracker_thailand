@@ -18,6 +18,7 @@ import '../medication/view_all_medication_page.dart';
 import '../activity/add_activity_page.dart';
 import 'past_home_page.dart';
 import 'package:medicine_tracker/main.dart';
+import '../activity/main_activity.dart';
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
@@ -257,6 +258,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
       body: PageView(
         scrollDirection: Axis.vertical,
         children: [
+          // Page 1 – Medication Dashboard
           Scaffold(
             body: SafeArea(
               child: Padding(
@@ -309,17 +311,42 @@ class _HomePageState extends State<HomePage> with RouteAware {
                     Expanded(
                       child: isLoading
                           ? const Center(child: CircularProgressIndicator())
-                          : showPastView
-                              ? PastHomePage(elderlyId: widget.elderlyId)
-                              : _buildTodayMedications(),
+                          : Column(
+                              children: [
+                                if (!showPastView)
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: IconButton(
+                                      icon: const Icon(Icons.refresh),
+                                      tooltip: 'Reload medications',
+                                      onPressed: fetchMedications,
+                                    ),
+                                  ),
+                                Expanded(
+                                  child: showPastView
+                                      ? PastHomePage(
+                                          elderlyId: widget.elderlyId)
+                                      : _buildTodayMedications(),
+                                ),
+                              ],
+                            ),
                     ),
                   ],
                 ),
               ),
             ),
           ),
+
+          // ✅ Page 2 – Activity Dashboard
+          MainActivityPage(elderlyId: widget.elderlyId),
+
+          // Page 3 – Measurements
           MeasurementPage(elderlyId: widget.elderlyId),
+
+          // Page 4 – Medication History
           MedicationHistoryPage(elderlyId: widget.elderlyId),
+
+          // Page 5 – Settings
           SettingsPage(
             elderlyFirstName: globalElderlyFirstName.toString(),
             elderlyLastName: globalElderlyLastName.toString(),

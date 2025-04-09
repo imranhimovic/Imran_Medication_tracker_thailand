@@ -42,7 +42,7 @@ class AddActivityPage extends StatelessWidget {
 
         if (type == 'Blood Pressure') {
           if (exists && activityId != null) {
-            Navigator.push(
+            final result = await Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (_) => AddBloodPressurePutPage(
@@ -51,6 +51,10 @@ class AddActivityPage extends StatelessWidget {
                 ),
               ),
             );
+
+            if (result == true) {
+              Navigator.of(context).pop(true); // Notify parent to refresh
+            }
           } else {
             Navigator.push(
               context,

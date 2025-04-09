@@ -185,3 +185,72 @@ class CustomCheckboxButton extends StatelessWidget {
     );
   }
 }
+
+class CustomMissedActivityButton extends StatelessWidget {
+  final String text;
+  final Widget? modalContent;
+  final VoidCallback? onPressed;
+  final bool loading;
+  final bool shouldOpenDialog;
+
+  const CustomMissedActivityButton({
+    Key? key,
+    required this.text,
+    this.modalContent,
+    this.onPressed,
+    this.loading = false,
+    this.shouldOpenDialog = true,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 48,
+      child: ElevatedButton(
+        onPressed: loading
+            ? null
+            : () {
+                if (shouldOpenDialog && modalContent != null) {
+                  showDialog(
+                    context: context,
+                    builder: (_) => Dialog(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 400),
+                        child: modalContent!,
+                      ),
+                    ),
+                  );
+                } else if (onPressed != null) {
+                  onPressed!(); // <-- this is where submit() will be called
+                }
+              },
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: Colors.blue,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+        child: loading
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              )
+            : Text(text),
+      ),
+    );
+  }
+}

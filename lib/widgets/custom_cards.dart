@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../widgets/custom_modals.dart';
 
 class CustomCard extends StatelessWidget {
   final Widget child;
@@ -558,6 +559,178 @@ class MissedMedicationForTodayCard extends StatelessWidget {
                 ),
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class CustomActivityCard extends StatelessWidget {
+  final String activityType; // "Blood Pressure" or "Blood Sugar"
+  final DateTime scheduledDateTime;
+
+  const CustomActivityCard({
+    super.key,
+    required this.activityType,
+    required this.scheduledDateTime,
+  });
+
+  String getFormattedTime() {
+    return DateFormat('hh:mm a').format(scheduledDateTime);
+  }
+
+  String getImageAssetPath() {
+    return activityType.toLowerCase().contains('pressure')
+        ? 'assets/images/default_blood_pressure.png'
+        : 'assets/images/default_blood_sugar.png';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Image.asset(
+            getImageAssetPath(),
+            width: 65,
+            height: 65,
+            fit: BoxFit.cover,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  activityType == 'Blood Sugar Level'
+                      ? 'Blood Sugar'
+                      : activityType,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  getFormattedTime(), // shows e.g., "07:38 PM"
+                  style: const TextStyle(fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class MissedActivityCard extends StatelessWidget {
+  final String activityType;
+  final String time; // format: "HH:mm:ss"
+  final String date; // format: "yyyy-MM-dd"
+  final int historyId;
+  final VoidCallback? onPerformed;
+
+  const MissedActivityCard({
+    super.key,
+    required this.activityType,
+    required this.time,
+    required this.date,
+    required this.historyId,
+    this.onPerformed,
+  });
+
+  DateTime get scheduledDateTime {
+    try {
+      return DateTime.parse('$date $time');
+    } catch (_) {
+      return DateTime.now();
+    }
+  }
+
+  String getFormattedTime() {
+    return DateFormat('hh:mm a').format(scheduledDateTime);
+  }
+
+  String getImageAssetPath() {
+    return activityType.toLowerCase().contains('pressure')
+        ? 'assets/images/default_blood_pressure.png'
+        : 'assets/images/default_blood_sugar.png';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // 🟦 Image
+          Image.asset(
+            getImageAssetPath(),
+            width: 55,
+            height: 55,
+            fit: BoxFit.cover,
+          ),
+          const SizedBox(width: 16),
+
+          // 🟨 Info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  activityType == 'Blood Sugar Level'
+                      ? 'Blood Sugar'
+                      : activityType,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  getFormattedTime(),
+                  style: const TextStyle(fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+
+          // 🟩 "Done" Button (Always shown)
+          Align(
+            alignment: Alignment.centerRight,
+            child: ElevatedButton(
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(16)),
+                  ),
+                  builder: (context) {
+                    if (activityType.toLowerCase().contains('pressure')) {
+                      return BloodPressureModalContent(historyId: historyId);
+                    } else {
+                      return BloodSugarModalContent(historyId: historyId);
+                    }
+                  },
+                );
+              },
+// do nothing if null
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue,
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                textStyle: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              child: const Text('Done'),
+            ),
+          ),
         ],
       ),
     );
