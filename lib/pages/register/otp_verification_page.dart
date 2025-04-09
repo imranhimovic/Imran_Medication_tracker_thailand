@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'user_details_page.dart';
+import '../../widgets/send_otp_button.dart';
+import 'user_details_page1.dart';
 
 class OtpVerificationPage extends StatefulWidget {
   final String phoneNumber;
@@ -14,13 +15,22 @@ class OtpVerificationPage extends StatefulWidget {
 }
 
 class _OtpVerificationPageState extends State<OtpVerificationPage> {
-  final TextEditingController otpController = TextEditingController();
+  final List<TextEditingController> otpControllers =
+  List.generate(4, (_) => TextEditingController());
   bool isLoading = false;
 
   @override
   void initState() {
     super.initState();
     requestOtp(); // Automatically request OTP when the page loads
+  }
+
+  @override
+  void dispose() {
+    for (var controller in otpControllers) {
+      controller.dispose();
+    }
+    super.dispose();
   }
 
   // Function to request OTP
@@ -38,14 +48,15 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final otp = data['otp']; // Extract the OTP from the response
+        final otp = data['otp'].toString(); // Ensure OTP is treated as a string
 
-        setState(() {
-          otpController.text = otp.toString(); // Prefill the OTP field
-        });
+        // Pre-fill the OTP fields
+        for (int i = 0; i < otp.length && i < otpControllers.length; i++) {
+          otpControllers[i].text = otp[i];
+        }
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('OTP sent successfully!')),
+          const SnackBar(content: Text('OTP sent successfully!')),
         );
       } else {
         final error = jsonDecode(response.body)['error'];
@@ -71,12 +82,14 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
     });
 
     try {
+      final otp = otpControllers.map((controller) => controller.text).join();
+
       final response = await http.post(
         Uri.parse('http://54.254.89.173:80/api/verify_otp'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'phone': widget.phoneNumber,
-          'otp': otpController.text,
+          'otp': otp,
         }),
       );
 
@@ -85,14 +98,14 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
         final secret = data['secret'];
 
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('OTP verified successfully!')),
+          const SnackBar(content: Text('OTP verified successfully!')),
         );
 
         // Navigate to User Details Page
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => UserDetailsPage(
+            builder: (context) => UserDetailsPage1(
               phoneNumber: widget.phoneNumber,
               secret: secret,
             ),
@@ -118,32 +131,61 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Verify OTP')),
+      appBar: AppBar(
+        title: const Text(
+          'Verify OTP',
+          style: TextStyle(color: Colors.white),
+        ),
+        backgroundColor: Colors.brown,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            const SizedBox(height: 50),
             Text(
               'An OTP has been sent to ${widget.phoneNumber}',
-              style: TextStyle(fontSize: 16),
+              style: const TextStyle(fontSize: 16),
             ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: otpController,
-              decoration: InputDecoration(labelText: 'OTP'),
-              keyboardType: TextInputType.number,
+            const SizedBox(height: 30),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: List.generate(4, (index) {
+                return SizedBox(
+                  width: 50,
+                  child: TextField(
+                    controller: otpControllers[index],
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    maxLength: 1,
+                    decoration: const InputDecoration(
+                      counterText: '',
+                      border: OutlineInputBorder(),
+                    ),
+                    onChanged: (value) {
+                      if (value.isNotEmpty && index < 3) {
+                        FocusScope.of(context).nextFocus();
+                      }
+                    },
+                  ),
+                );
+              }),
             ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: isLoading ? null : verifyOtp,
-              child: isLoading
-                  ? CircularProgressIndicator(color: Colors.white)
-                  : Text('Verify OTP'),
+            const SizedBox(height: 30),
+            StyledButton(
+              text: 'Verify OTP',
+              onPressed: verifyOtp,
+              isLoading: isLoading,
             ),
+
             const SizedBox(height: 16),
             TextButton(
-              onPressed: requestOtp, // Allow user to resend OTP
-              child: Text('Resend OTP'),
+              onPressed: requestOtp,
+              child: const Text(
+                'Resend OTP',
+                style: TextStyle(color: Colors.brown, fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),

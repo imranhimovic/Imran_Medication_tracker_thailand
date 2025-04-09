@@ -1,44 +1,80 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:medicine_tracker/globals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
-import '../../globals.dart';
+import '../../widgets/send_otp_button.dart';
 import '../home/home_page.dart';
 
 class OtpPage extends StatefulWidget {
-  final String phoneNumber; // Phone number passed from LoginPage
-  final String otp; // OTP passed from LoginPage
+  final String phoneNumber;
 
-  const OtpPage({Key? key, required this.phoneNumber, required this.otp}) : super(key: key);
+  const OtpPage({Key? key, required this.phoneNumber}) : super(key: key);
 
   @override
   _OtpPageState createState() => _OtpPageState();
 }
 
 class _OtpPageState extends State<OtpPage> {
+  final List<TextEditingController> otpControllers =
+  List.generate(4, (_) => TextEditingController());
   bool isLoading = false;
-
-  // Controllers for each OTP field
-  final List<TextEditingController> otpControllers = List.generate(4, (_) => TextEditingController());
+  bool isResending = false;
 
   @override
   void initState() {
     super.initState();
-    // Pre-fill the OTP fields
-    if (widget.otp.length == 4) {
-      for (int i = 0; i < 4; i++) {
-        otpControllers[i].text = widget.otp[i];
-      }
-    }
+    requestOtp(); // Automatically request OTP when the page loads
   }
 
   @override
   void dispose() {
-    // Dispose all controllers
     for (var controller in otpControllers) {
       controller.dispose();
     }
     super.dispose();
+  }
+
+  // Function to request OTP
+  Future<void> requestOtp() async {
+    setState(() {
+      isResending = true;
+    });
+
+    try {
+      final response = await http.post(
+        Uri.parse('http://54.254.89.173:80/api/send_otp'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'phone': widget.phoneNumber}),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final otp = data['otp'].toString(); // Ensure OTP is treated as a string
+
+        // Pre-fill the OTP fields
+        for (int i = 0; i < otp.length && i < otpControllers.length; i++) {
+          otpControllers[i].text = otp[i];
+        }
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('OTP sent successfully!')),
+        );
+      } else {
+        final error = jsonDecode(response.body)['error'];
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to send OTP: $error')),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('An error occurred: $e')),
+      );
+    } finally {
+      setState(() {
+        isResending = false;
+      });
+    }
   }
 
   // Function to verify OTP
@@ -48,7 +84,6 @@ class _OtpPageState extends State<OtpPage> {
     });
 
     try {
-      // Combine the OTP fields into a single string
       final otp = otpControllers.map((controller) => controller.text).join();
 
       final response = await http.post(
@@ -62,25 +97,27 @@ class _OtpPageState extends State<OtpPage> {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final token = data['key'];
+        final token = data['key']; // Extract the token
         final elderlyId = data['elderly_id'];
         final firstName = data['first_name'];
         final lastName = data['last_name'];
 
-        print(elderlyId);
-        print(firstName);
-        print(lastName);
-
-        globalElderlyId=elderlyId;
-        globalElderlyFirstName=firstName;
-        globalElderlyLastName=lastName;
-
-        // Save user details in SharedPreferences
+        // Save the token and user details in SharedPreferences (if needed)
+// Save the token and user details in SharedPreferences
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('auth_token', token);
         await prefs.setInt('elderly_id', elderlyId);
         await prefs.setString('first_name', firstName);
         await prefs.setString('last_name', lastName);
+
+        globalElderlyId=elderlyId;
+        globalElderlyFirstName=firstName;
+        globalElderlyLastName=lastName;
+
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Login successful!')),
+        );
 
         // Navigate to Home Page
         Navigator.pushReplacement(
@@ -92,7 +129,7 @@ class _OtpPageState extends State<OtpPage> {
       } else {
         final error = jsonDecode(response.body)['error'];
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to verify OTP: $error')),
+          SnackBar(content: Text('OTP verification failed: $error')),
         );
       }
     } catch (e) {
@@ -110,7 +147,10 @@ class _OtpPageState extends State<OtpPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Verify OTP'),
+        title: const Text(
+          'Verify OTP',
+          style: TextStyle(color: Colors.white),
+        ),
         backgroundColor: Colors.brown,
       ),
       body: Padding(
@@ -120,9 +160,8 @@ class _OtpPageState extends State<OtpPage> {
           children: [
             const SizedBox(height: 50),
             Text(
-              'Enter the OTP sent to ${widget.phoneNumber}',
-              style: const TextStyle(fontSize: 18, color: Colors.brown),
-              textAlign: TextAlign.center,
+              'An OTP has been sent to ${widget.phoneNumber}',
+              style: const TextStyle(fontSize: 16),
             ),
             const SizedBox(height: 30),
             Row(
@@ -136,12 +175,11 @@ class _OtpPageState extends State<OtpPage> {
                     textAlign: TextAlign.center,
                     maxLength: 1,
                     decoration: const InputDecoration(
-                      counterText: '', // Hide the character counter
+                      counterText: '',
                       border: OutlineInputBorder(),
                     ),
                     onChanged: (value) {
                       if (value.isNotEmpty && index < 3) {
-                        // Move to the next field automatically
                         FocusScope.of(context).nextFocus();
                       }
                     },
@@ -150,32 +188,19 @@ class _OtpPageState extends State<OtpPage> {
               }),
             ),
             const SizedBox(height: 30),
-            if (isLoading)
-              const CircularProgressIndicator()
-            else
-              ElevatedButton(
-                onPressed: verifyOtp,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.brown,
-                  padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 32.0),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8.0),
-                  ),
-                ),
-                child: const Text(
-                  'Verify OTP',
-                  style: TextStyle(fontSize: 16, color: Colors.white),
-                ),
-              ),
-            const SizedBox(height: 20),
+
+            StyledButton(
+              text: 'Verify OTP',
+              onPressed: verifyOtp,
+              isLoading: isLoading,
+            ),
+
+            const SizedBox(height: 16),
             TextButton(
-              onPressed: () {
-                // Resend OTP logic
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('OTP resent successfully!')),
-                );
-              },
-              child: const Text(
+              onPressed: isResending ? null : requestOtp,
+              child: isResending
+                  ? const CircularProgressIndicator()
+                  : const Text(
                 'Resend OTP',
                 style: TextStyle(color: Colors.brown, fontWeight: FontWeight.bold),
               ),
