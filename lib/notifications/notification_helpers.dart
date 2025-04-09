@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 String formatMedicationInfo(List<Map<String, String>> tasks) {
   List<String> medications = [];
   List<String> activities = [];
@@ -69,4 +73,37 @@ Map<String, dynamic> formatPayload(int scheduleId, String note,
     if (status == "Performed") status = "Taken";
     return {'schedule_id': scheduleId, 'status': status, "note": note};
   }
+}
+
+Future<Map<String, dynamic>> buildPayloadFromScheduleIds(List<int> ids) async {
+  final prefs = await SharedPreferences.getInstance();
+
+  List<Map<String, String>> medications = [];
+  List<Map<String, String>> measurements = [];
+
+  for (int id in ids) {
+    final rawMeta = prefs.getString('schedule_meta_$id');
+    if (rawMeta == null) continue;
+
+    final meta = jsonDecode(rawMeta);
+
+    final medName = meta['med_name'] ?? '';
+    final dosage = meta['dosage']; // will be null for activities
+
+    if (medName == 'Blood Pressure') {
+      measurements.add({'type': 'blood_pressure'});
+    } else if (medName == 'Blood Sugar Level') {
+      measurements.add({'type': 'blood_sugar'});
+    } else {
+      medications.add({
+        'name': medName,
+        'dosage': dosage ?? 'N/A',
+      });
+    }
+  }
+
+  return {
+    'medications': medications,
+    'measurements': measurements,
+  };
 }

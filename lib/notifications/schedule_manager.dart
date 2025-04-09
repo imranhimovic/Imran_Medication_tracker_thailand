@@ -60,6 +60,7 @@ class ScheduleManager {
           'map_key': mapKey, // for easy lookup
           'med_name': medName,
           'time': time.toIso8601String(),
+          'dosage': '1', // or actual dosage if available 
         }));
 
      print("Scheduling $medName for $mapKey at $time");

@@ -41,8 +41,8 @@ class _MedicationReminderPopupState extends State<MedicationReminderPopup> {
 
             const SizedBox(height: 10),
             Text('$time — Lists',
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, fontSize: 18)),
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
 
             const SizedBox(height: 20),
 
@@ -101,8 +101,8 @@ class _MedicationReminderPopupState extends State<MedicationReminderPopup> {
                                 child: TextField(
                                   controller: pulseController,
                                   keyboardType: TextInputType.number,
-                                  decoration: const InputDecoration(
-                                      labelText: 'Pulse'),
+                                  decoration:
+                                      const InputDecoration(labelText: 'Pulse'),
                                 ),
                               ),
                             ],
@@ -145,7 +145,15 @@ class _MedicationReminderPopupState extends State<MedicationReminderPopup> {
             ),
             const SizedBox(height: 20),
             ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: () {
+                Navigator.of(context).pop({
+                  'note': noteController.text,
+                  'systolic': int.tryParse(sysController.text),
+                  'diastolic': int.tryParse(diaController.text),
+                  'pulse': int.tryParse(pulseController.text),
+                  'sugar': int.tryParse(sugarController.text),
+                });
+              },
               child: const Text('Done'),
             ),
           ],
@@ -171,7 +179,7 @@ class _MedicationReminderPopupState extends State<MedicationReminderPopup> {
         children: [
           Text(title,
               style:
-              const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
           child,
         ],
