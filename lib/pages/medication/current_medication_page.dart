@@ -54,14 +54,14 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         final data = jsonDecode(response.body);
         setState(() => medications = data);
         print('Fetched medications status: ${response.statusCode}');
-        print("Scheduling medications $data");
         for (final med in data) {
           ScheduleManager.scheduleMedication(
               med['schedule_id'].toString(),
               med['medication_name'],
               med['scheduled_time'],
               med['scheduled_day'],
-              med['end_date']);
+              endDate: med['end_date'],
+              dosage: med['dosage']);
         }
 
         NotificationStore.printSchedules();

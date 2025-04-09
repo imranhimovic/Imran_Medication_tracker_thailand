@@ -12,6 +12,7 @@ class AddMedicationPage4 extends StatefulWidget {
   final List<Map<String, dynamic>> medicationSchedule;
   final String mealTiming;
   final String medicationName;
+  final String dosage;
 
   const AddMedicationPage4({
     super.key,
@@ -20,6 +21,7 @@ class AddMedicationPage4 extends StatefulWidget {
     required this.medicationSchedule,
     required this.mealTiming,
     required this.medicationName,
+    required this.dosage
   });
 
   @override
@@ -106,7 +108,7 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
         for (var schedule in jsonDecode(response.body)['schedules']) {
           final timeStr = schedule['time'] ?? '00:00:00';
           final dayStr = schedule['day'] ?? 'Monday';
-          ScheduleManager.scheduleMedication(schedule["schedule_id"], widget.medicationName, timeStr, dayStr, endDate);
+          ScheduleManager.scheduleMedication(schedule["schedule_id"], widget.medicationName, timeStr, dayStr, endDate: endDate, dosage:  widget.dosage);
         }
 
         // Return true to the previous screen

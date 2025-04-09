@@ -172,7 +172,7 @@ class _AddBloodSugarPostPageState extends State<AddBloodSugarPostPage> {
           final timeStr = schedule['time'] ?? '00:00:00';
           final dayStr = schedule['day'] ?? 'Monday';
           ScheduleManager.scheduleMedication(schedule["schedule_id"].toString(),
-              "Blood Sugar Level", timeStr, dayStr, formattedEndDate);
+              "Blood Sugar Level", timeStr, dayStr, endDate:  formattedEndDate);
         }
 
         ScaffoldMessenger.of(context).showSnackBar(

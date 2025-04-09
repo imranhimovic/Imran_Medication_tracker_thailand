@@ -167,7 +167,7 @@ class _AddBloodPressurePostPageState extends State<AddBloodPressurePostPage> {
           final timeStr = schedule['time'] ?? '00:00:00';
           final dayStr = schedule['day'] ?? 'Monday';
           ScheduleManager.scheduleMedication(schedule["schedule_id"].toString(),
-              "Blood Pressure", timeStr, dayStr, formattedEndDate);
+              "Blood Pressure", timeStr, dayStr, endDate: formattedEndDate);
         }
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Schedule created successfully!')),
