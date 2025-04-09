@@ -42,6 +42,7 @@ class CustomMedicationCard extends StatelessWidget {
   final Color? backgroundColor;
   final TextStyle? nameStyle;
   final TextStyle? tagStyle;
+  final String modeOfIntake;
 
   const CustomMedicationCard(
       {super.key,
@@ -53,7 +54,8 @@ class CustomMedicationCard extends StatelessWidget {
       this.backgroundColor,
       this.nameStyle,
       this.tagStyle,
-      this.assetImage});
+      this.assetImage,
+      required this.modeOfIntake});
 
   @override
   Widget build(BuildContext context) {
@@ -102,54 +104,69 @@ class CustomMedicationCard extends StatelessWidget {
               children: [
                 Text.rich(
                   TextSpan(
-                    text: '$name:',
+                    text: name,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: Colors.black,
                     ),
-                    children: [
-                      TextSpan(
-                        text: ' $dosage',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.normal,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  formattedTime,
-                  style: const TextStyle(fontSize: 14),
-                ),
+                Row(children: [
+                  Text.rich(TextSpan(
+                    text: '$dosage',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.normal,
+                      color: Colors.black,
+                    ),
+                  )
+                ),Text.rich(TextSpan(
+                    text: ' $modeOfIntake',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.normal,
+                      color: Colors.black,
+                    ),
+                  )
+                  ),
+                ]),
                 const SizedBox(height: 6),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3CD),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Color(0xFFFF8C00), width: 1),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.info_outline,
-                          size: 14, color: Color(0xFFFF8C00)),
-                      const SizedBox(width: 4),
-                      Text(
-                        tagText,
+                  Row(children: [
+                    Text(
+                        formattedTime,
                         style: const TextStyle(
-                          color: Color(0xFFFF8C00),
-                          fontSize: 12,
+                            fontSize: 16,
+                            fontWeight: FontWeight.normal,
+                            color: Colors.black
+                        )
+                    ),
+                  SizedBox(width: 10),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF3CD),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Color(0xFFFF8C00), width: 1),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.info_outline,
+                            size: 14, color: Color(0xFFFF8C00)),
+                        const SizedBox(width: 4),
+                        Text(
+                          tagText,
+                          style: const TextStyle(
+                            color: Color(0xFFFF8C00),
+                            fontSize: 12,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
+                      ],
+                    ),
+                  )]),
               ],
             ),
           ),

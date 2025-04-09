@@ -124,6 +124,7 @@ class _MedicationListPageState extends State<MedicationListPage> {
           final status = medication['status'] ?? 'Unknown Status';
           final timestamp = medication['timestamp'] ?? 'Unknown Time';
           final dosage = medication['dosage'] ?? 'Unknown dosage';
+          final modeOfIntake = medication['mode_of_intake'] ?? 'Unknown Intake';
 
           // Format the timestamp to a readable time
           String formattedTime = 'Unknown Time';
@@ -147,6 +148,7 @@ class _MedicationListPageState extends State<MedicationListPage> {
                 child: CustomMedicationCard(
                   name: medicationName,
                   dosage: dosage,
+                  modeOfIntake: modeOfIntake,
                   time: formattedTime,
                   tagText: status == 'Taken' ? 'Taken in time' : (status == 'Missed' ? 'Missed' : 'N/A'),
                   tagStyle: TextStyle(
