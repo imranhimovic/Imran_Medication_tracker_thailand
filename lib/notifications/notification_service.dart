@@ -73,15 +73,15 @@ class NotificationService {
             bodyPayload =
                 formatPayload(id, "note", systolic: 1, diastolic: 1, pulse: 1);
             url =
-                'http://54.254.89.173:80/api/activity_history/blood_pressure';
+                'http://54.254.89.173:80/api/activity_history/blood_pressure/';
             break;
           case 'Blood Sugar Level':
             bodyPayload = formatPayload(id, "note", sugarLevel: 1);
-            url = 'http://54.254.89.173:80/api/activity_history/blood_sugar';
+            url = 'http://54.254.89.173:80/api/activity_history/blood_sugar/';
             break;
           default:
             bodyPayload = formatPayload(id, "note");
-            url = 'http://54.254.89.173:80/api/medication_history';
+            url = 'http://54.254.89.173:80/api/medication_history/';
             break;
         }
         print("Payload: $bodyPayload, ScheduleID: $id, Type: $remindingType");
@@ -95,12 +95,14 @@ class NotificationService {
           },
           body: jsonEncode(bodyPayload),
         );
-        if (httpRes.statusCode == 201) {
+        if (httpRes.statusCode == 201 || httpRes.statusCode == 200) {
           // http response: {"success": True, "history_id": history_id}
           print("Medication marked as taken: ${httpRes.statusCode}");
         } else {
-          print("Failed to mark medication as taken: ${httpRes.statusCode}");
+          print(url);
+          print("Failed to mark medication as taken: ${httpRes.statusCode}: ${httpRes.body}}");
         }
+        
       }
     } catch (e) {
       print("Error handling taken action: $e");
@@ -218,13 +220,22 @@ class NotificationService {
     });
     print(
         "NotificationService: Scheduling notification: $scheduleIds, $title, $body, $dateTime");
-    const NotificationDetails platformDetails = NotificationDetails(
+
+    final List<String> lines =  body.split('\n'); // depends it could have one line or two line split by \n
+
+    print("NotificationService: lines: $lines from body $body");
+
+    final InboxStyleInformation btinfo = InboxStyleInformation(lines, 
+    contentTitle: title, summaryText: body);
+      
+    final NotificationDetails platformDetails = NotificationDetails(
       android: AndroidNotificationDetails(
         "medication_channel",
         "Medication Reminders",
         channelDescription: "Scheduled medication reminders",
         importance: Importance.high,
         priority: Priority.high,
+        styleInformation: btinfo,
         timeoutAfter: 30000,
         actions: <AndroidNotificationAction>[
           AndroidNotificationAction('taken_action', 'Taken',
