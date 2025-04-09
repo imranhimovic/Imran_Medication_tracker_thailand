@@ -108,3 +108,14 @@ Future<Map<String, dynamic>> buildPayloadFromScheduleIds(List<int> ids) async {
     'measurements': measurements,
   };
 }
+
+
+String getIconFromBody(String body) {
+  if (body.contains('Blood Pressure')) {
+    return 'bp';
+  } else if (body.contains('Blood Sugar Level')) {
+    return 'bs';
+  } else {
+    return 'medicine';
+  }
+}
