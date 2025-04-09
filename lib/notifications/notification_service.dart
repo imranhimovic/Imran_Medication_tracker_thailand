@@ -231,7 +231,7 @@ class NotificationService {
       'snoozeCount': snoozeCount,
     });
 
-    final String iconName = getIconFromBody(body);   
+    // final String iconName = getIconFromBody(body);   
 
     final List<String> lines = body
         .split('\n'); // depends it could have one line or two line split by \n
@@ -241,13 +241,14 @@ class NotificationService {
 
     final NotificationDetails platformDetails = NotificationDetails(
       android: AndroidNotificationDetails(
-        "medication_channel",
+        "Medication Channel",
         "Medication Reminders",
         channelDescription: "Scheduled medication reminders",
         importance: Importance.high,
         priority: Priority.high,
-        sound: const RawResourceAndroidNotificationSound('happy_bell'),
-        largeIcon: FilePathAndroidBitmap(iconName),
+        playSound: true,
+        sound: const RawResourceAndroidNotificationSound('flute_noti'),
+        largeIcon: DrawableResourceAndroidBitmap("sample_large_icon"),
         styleInformation: btinfo,
         timeoutAfter: 30000,
         actions: <AndroidNotificationAction>[
@@ -256,7 +257,6 @@ class NotificationService {
           AndroidNotificationAction(
             'snooze_action', // unique action id
             'Snooze',
-            showsUserInterface: true,
             cancelNotification: true,
           ),
         ],
