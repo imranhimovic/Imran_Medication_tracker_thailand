@@ -23,8 +23,12 @@
 library;
 
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:medicine_tracker/main.dart';
+import 'package:medicine_tracker/notifications/notification_helpers.dart';
+import 'package:medicine_tracker/notifications/notification_popup.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -55,23 +59,60 @@ class NotificationService {
 
     final List<int> ids = (payload['scheduleIds'] as List).cast<int>();
 
+    // Navigate to pop up
+    // Note text box for overall note/ health status
+    // Blood pressure has additional text boxes for systolic, diastolic, and pulse, status = Performed
+    // Blood pressure has a text box for sugar_level status = Performed
+    // make payload
+    final popupPayload = await buildPayloadFromScheduleIds(ids);
+    print("Popup payload: $popupPayload");
+    final result = await navigatorKey.currentState!.push(
+    
+      MaterialPageRoute(
+        builder: (_) => MedicationReminderPopup(payload: popupPayload),
+      ),
+    );
+
     try {
       for (int id in ids) {
+        String? remindingType =
+            jsonDecode(prefs.getString('schedule_meta_$id')!)["med_name"];
+        String url;
+        Map<String, dynamic> bodyPayload;
+        switch (remindingType) {
+          // temporary
+          case 'Blood Pressure':
+            bodyPayload =
+                formatPayload(id, result['note'], systolic: result['systolic'] , diastolic: result['diastolic'], pulse: result['pulse']);
+            url = 'http://54.254.89.173:80/api/activity_history/blood_pressure';
+            break;
+          case 'Blood Sugar Level':
+            bodyPayload = formatPayload(id, result['note'], sugarLevel: result['sugar']);
+            url = 'http://54.254.89.173:80/api/activity_history/blood_sugar';
+            break;
+          default:
+            bodyPayload = formatPayload(id, result['note']);
+            url = 'http://54.254.89.173:80/api/medication_history/';
+            break;
+        }
+        print("Payload: $bodyPayload, ScheduleID: $id, Type: $remindingType");
+
         // Send a POST request to mark the medication as taken
         final httpRes = await http.post(
-          Uri.parse('http://54.254.89.173:80/api/medication_history/'),
+          Uri.parse(url),
           headers: {
             'Content-Type': 'application/json',
             'Authorization': 'Bearer $token'
           },
-          body: jsonEncode(
-              {'schedule_id': id, 'status': "Taken", "note": "None"}),
+          body: jsonEncode(bodyPayload),
         );
-        if (httpRes.statusCode == 201) {
+        if (httpRes.statusCode == 201 || httpRes.statusCode == 200) {
           // http response: {"success": True, "history_id": history_id}
           print("Medication marked as taken: ${httpRes.statusCode}");
         } else {
-          print("Failed to mark medication as taken: ${httpRes.statusCode}");
+          print(url);
+          print(
+              "Failed to mark medication as taken: ${httpRes.statusCode}: ${httpRes.body}}");
         }
       }
     } catch (e) {
@@ -92,15 +133,36 @@ class NotificationService {
 
       try {
         for (int id in ids) {
+          String? remindingType =
+              jsonDecode(prefs.getString('schedule_meta_$id')!)["med_name"];
+          String url;
+          Map<String, dynamic> bodyPayload;
+          switch (remindingType) {
+            // temporary
+            case 'Blood Pressure':
+              bodyPayload = formatPayload(id, "note",
+                  systolic: 1, diastolic: 1, pulse: 1, status: "Missed");
+              url =
+                  'http://54.254.89.173:80/api/activity_history/blood_pressure';
+              break;
+            case 'Blood Sugar Level':
+              bodyPayload =
+                  formatPayload(id, "note", sugarLevel: 1, status: "Missed");
+              url = 'http://54.254.89.173:80/api/activity_history/blood_sugar';
+              break;
+            default:
+              bodyPayload = formatPayload(id, "note", status: "Missed");
+              url = 'http://54.254.89.173:80/api/medication_history/';
+              break;
+          }
           // Send a POST request to mark the medication as taken
           final httpRes = await http.post(
-            Uri.parse('http://54.254.89.173:80/api/medication_history/'),
+            Uri.parse(url),
             headers: {
               'Content-Type': 'application/json',
               'Authorization': 'Bearer $token'
             },
-            body: jsonEncode(
-                {'schedule_id': id, 'status': "Missed", "note": "None"}),
+            body: jsonEncode(bodyPayload),
           );
 
           if (httpRes.statusCode == 201) {
@@ -129,7 +191,8 @@ class NotificationService {
   }
 
   static Future<void> init() async {
-    await flutterPlugin.cancelAll(); // For development only, clear all notifications
+    await flutterPlugin
+        .cancelAll(); // For development only, clear all notifications
 
     const AndroidInitializationSettings androidInitSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -153,15 +216,14 @@ class NotificationService {
         ?.requestNotificationsPermission();
   }
 
-  static Future<void> showScheduledNotification({
-    required int id,
-    required List<int> scheduleIds,
-    required String title,
-    required String body,
-    required DateTime dateTime,
-    required int snoozeCount,
-    bool isRecurring = false
-  }) async {
+  static Future<void> showScheduledNotification(
+      {required int id,
+      required List<int> scheduleIds,
+      required String title,
+      required String body,
+      required DateTime dateTime,
+      required int snoozeCount,
+      bool isRecurring = false}) async {
     final payload = jsonEncode({
       'scheduleIds': scheduleIds,
       'title': title,
@@ -170,13 +232,23 @@ class NotificationService {
     });
     print(
         "NotificationService: Scheduling notification: $scheduleIds, $title, $body, $dateTime");
-    const NotificationDetails platformDetails = NotificationDetails(
+
+    final List<String> lines = body
+        .split('\n'); // depends it could have one line or two line split by \n
+
+    print("NotificationService: lines: $lines from body $body");
+
+    final InboxStyleInformation btinfo =
+        InboxStyleInformation(lines, contentTitle: title, summaryText: body);
+
+    final NotificationDetails platformDetails = NotificationDetails(
       android: AndroidNotificationDetails(
         "medication_channel",
         "Medication Reminders",
         channelDescription: "Scheduled medication reminders",
         importance: Importance.high,
         priority: Priority.high,
+        styleInformation: btinfo,
         timeoutAfter: 30000,
         actions: <AndroidNotificationAction>[
           AndroidNotificationAction('taken_action', 'Taken',
@@ -195,7 +267,9 @@ class NotificationService {
     await flutterPlugin.zonedSchedule(id, title, body,
         tz.TZDateTime.from(dateTime, tz.local), platformDetails,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        matchDateTimeComponents: isRecurring ? DateTimeComponents.dayOfWeekAndTime : DateTimeComponents.dateAndTime,
+        matchDateTimeComponents: isRecurring
+            ? DateTimeComponents.dayOfWeekAndTime
+            : DateTimeComponents.dateAndTime,
         payload: payload);
   }
 

@@ -5,6 +5,8 @@ import 'pages/home/home_page.dart';
 import 'notifications/notification_service.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 Future<void> main() async {
   WidgetsFlutterBinding
       .ensureInitialized(); // Ensure Flutter is initialized before clearing SharedPreferences
@@ -32,6 +34,7 @@ class MyApp extends StatelessWidget {
       title: 'Medication App',
       theme: ThemeData(primarySwatch: Colors.blue, fontFamily: 'Poppins'),
       home: SplashScreen(),
+      navigatorKey: navigatorKey,
     );
   }
 }
