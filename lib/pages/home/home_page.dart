@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:medicine_tracker/globals.dart';
@@ -102,7 +104,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
         child: Container(
           height: 30,
           decoration: BoxDecoration(
-            color: isActive ? Colors.white : Colors.blue, // 🔄 switch colors
+            color: isActive ? Colors.white : Colors.blue,
             borderRadius: BorderRadius.circular(20),
           ),
           alignment: Alignment.center,
@@ -111,8 +113,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 12,
-              color:
-                  isActive ? Colors.grey[800] : Colors.white, // 🔄 invert text
+              color: isActive ? Colors.grey[800] : Colors.white,
             ),
           ),
         ),
@@ -146,34 +147,70 @@ class _HomePageState extends State<HomePage> with RouteAware {
 
     final topThree = todayMedications.take(3).toList();
 
-    if (topThree.isEmpty) {
-      return const Center(child: Text('No medications scheduled for today'));
-    }
-
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.black, width: 2.6),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: ListView.builder(
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: topThree.length,
-        itemBuilder: (context, index) {
-          final med = topThree[index];
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: index == topThree.length - 1 ? 0 : 4,
+      child: Column(
+        children: [
+          Expanded(
+            child: topThree.isEmpty
+                ? const Center(
+                    child: Text('No medications scheduled for today'))
+                : ListView.builder(
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: topThree.length,
+                    itemBuilder: (context, index) {
+                      final med = topThree[index];
+                      return Padding(
+                        padding: EdgeInsets.only(
+                          bottom: index == topThree.length - 1 ? 0 : 4,
+                        ),
+                        child: CustomMedicationCard(
+                          name: med['medication_name'] ?? 'Unknown',
+                          dosage: med['dosage'] ?? 'N/A',
+                          time: med['scheduled_time'] ?? 'N/A',
+                          tagText: med['mealTiming'] ?? 'Before eat',
+                          imageUrl: med['image_url'] ?? '',
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.center,
+            child: CustomPrimaryButton(
+              text: 'View More',
+              onPressed: () async {
+                if (showPastView) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          PastHomePage(elderlyId: widget.elderlyId),
+                    ),
+                  );
+                } else {
+                  final result = await showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) =>
+                        CurrentMedicationPage(elderlyId: widget.elderlyId),
+                  );
+
+                  if (result == true) {
+                    await Future.delayed(const Duration(milliseconds: 300));
+                    fetchMedications();
+                  }
+                }
+              },
             ),
-            child: CustomMedicationCard(
-              name: med['medication_name'] ?? 'Unknown',
-              dosage: med['dosage'] ?? 'N/A',
-              time: med['scheduled_time'] ?? 'N/A',
-              tagText: med['mealTiming'] ?? 'Before eat',
-              imageUrl: med['image_url'] ?? '',
-            ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -242,8 +279,6 @@ class _HomePageState extends State<HomePage> with RouteAware {
                     const SizedBox(height: 4),
                     const LiveTimeText(),
                     const SizedBox(height: 0),
-
-                    // Toggle Button (right above medication cards)
                     Align(
                       alignment: Alignment.centerRight,
                       child: Container(
@@ -251,7 +286,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                         height: 35,
                         padding: const EdgeInsets.all(2),
                         decoration: BoxDecoration(
-                          color: Colors.blue, // 🔵 Background of entire pill
+                          color: Colors.blue,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Row(
@@ -270,10 +305,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
                         ),
                       ),
                     ),
-
                     const SizedBox(height: 12),
-
-                    // Medication List
                     Expanded(
                       child: isLoading
                           ? const Center(child: CircularProgressIndicator())
@@ -281,30 +313,6 @@ class _HomePageState extends State<HomePage> with RouteAware {
                               ? PastHomePage(elderlyId: widget.elderlyId)
                               : _buildTodayMedications(),
                     ),
-                    const SizedBox(height: 16), // ⬅️ add this
-                    // View More Button
-                    Align(
-                      alignment: Alignment.center,
-                      child: CustomPrimaryButton(
-                        text: 'View More',
-                        onPressed: () async {
-                          final result = await showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (_) => CurrentMedicationPage(
-                                elderlyId: widget.elderlyId),
-                          );
-
-                          if (result == true) {
-                            await Future.delayed(
-                                const Duration(milliseconds: 300));
-                            fetchMedications();
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 8),
                   ],
                 ),
               ),

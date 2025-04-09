@@ -82,6 +82,7 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
         'meal_timing': widget.mealTiming, // ✅ added
       });
     }
+    print("✅ Submitting with medicationId: ${widget.medicationId}");
 
     print("📦 Medication Schedule to send:");
     print(const JsonEncoder.withIndent('  ').convert(medicationSchedules));
@@ -93,6 +94,8 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(medicationSchedules),
       );
+      print("📦 Final payload:");
+      print(const JsonEncoder.withIndent('  ').convert(medicationSchedules));
 
       if (response.statusCode == 201) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -100,7 +103,7 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
               content: Text('Medication schedules created successfully')),
         );
         // Return true to the previous screen
-        Navigator.pop(context, true);
+        Navigator.of(context).popUntil((route) => route.isFirst);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to create medication schedule')),

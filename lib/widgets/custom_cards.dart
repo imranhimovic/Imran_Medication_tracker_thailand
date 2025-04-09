@@ -429,3 +429,137 @@ class MissedMedicationCard extends StatelessWidget {
     );
   }
 }
+
+class MissedMedicationForTodayCard extends StatelessWidget {
+  final String name;
+  final String dosage;
+  final String time;
+  final String tagText;
+  final String mode;
+  final int historyId;
+  final VoidCallback? onTaken;
+
+  const MissedMedicationForTodayCard({
+    super.key,
+    required this.name,
+    required this.dosage,
+    required this.time,
+    required this.tagText,
+    required this.mode,
+    required this.historyId,
+    required this.onTaken,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    String formattedTime;
+    try {
+      final parsed = DateFormat('HH:mm:ss').parse(time);
+      formattedTime = DateFormat('hh:mm a').format(parsed);
+    } catch (_) {
+      formattedTime = time;
+    }
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.black, width: 2.4),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.medication, size: 50, color: Colors.blueAccent),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: '$name:',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: ' $dosage',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.normal,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  formattedTime,
+                  style: const TextStyle(fontSize: 14),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF3CD),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Color(0xFFFF8C00), width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.info_outline,
+                          size: 14, color: Color(0xFFFF8C00)),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          '$mode • $tagText',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFFF8C00),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          if (onTaken != null)
+            Align(
+              alignment: Alignment.center,
+              child: ElevatedButton(
+                onPressed: onTaken,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                ),
+                child: const Text(
+                  'Taken',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

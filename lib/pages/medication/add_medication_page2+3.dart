@@ -118,7 +118,7 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
     );
   }
 
-  void _navigateToNextPage() {
+  void _navigateToNextPage() async {
     List<Map<String, dynamic>> medicationSchedule = [];
 
     for (int i = 0; i < times.length; i++) {
@@ -130,22 +130,27 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
           'quantity': quantityController.text,
           'day': day,
           'medication_id': widget.medicationId,
-          'meal_timing': widget.mealTiming, // ✅ added here
+          'meal_timing': widget.mealTiming,
         });
       }
+      print("📋 Schedule entry: ${medicationSchedule[i]}");
     }
-
-    Navigator.push(
+    print("🧭 Navigating to Page 4 with medicationId: ${widget.medicationId}");
+    final result = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => AddMedicationPage4(
           elderlyId: widget.elderlyId,
           medicationId: widget.medicationId,
           medicationSchedule: medicationSchedule,
-          mealTiming: widget.mealTiming, // ✅ passed forward
+          mealTiming: widget.mealTiming,
         ),
       ),
     );
+
+    if (result == true) {
+      Navigator.pop(context, true); // ✅ go back to HomePage
+    }
   }
 
   @override

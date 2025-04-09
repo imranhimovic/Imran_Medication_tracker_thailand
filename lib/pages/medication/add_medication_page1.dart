@@ -42,7 +42,7 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
       if (response.statusCode == 201) {
         final medicationData = jsonDecode(response.body);
         final medicationId = medicationData['medication_id'];
-
+        print("🆔 Created medicationId: $medicationId");
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Medication created, proceed to step 2')),
         );
