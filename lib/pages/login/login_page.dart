@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../home/home_page.dart';
-import '/globals.dart';
+import '../../widgets/send_otp_button.dart';
+import '../register/phone_input_page.dart';
+import '/widgets/telephone_input_form.dart'; // Import the custom widget
+import 'otp_page.dart'; // Import the OTP page
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  const LoginPage({Key? key}) : super(key: key);
 
   @override
   _LoginPageState createState() => _LoginPageState();
@@ -14,112 +15,135 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController phoneController = TextEditingController();
-  final TextEditingController otpController = TextEditingController();
-  bool isOtpSent = false;
+  bool isLoading = false;
 
   // Function to request OTP
   Future<void> requestOtp() async {
-    print('Requesting OTP for phone: ${phoneController.text}'); // Debugging
-    final response = await http.post(
-      Uri.parse(
-          'http://54.254.89.173:80/api/send_otp'), // Replace with your backend URL
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'phone': phoneController.text}),
-    );
+    setState(() {
+      isLoading = true;
+    });
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      final otp = data['otp']; // Extract the OTP from the response
-      print('OTP: $otp'); // Print the OTP to the console for testing
+    try {
+      final sanitizedPhone = phoneController.text.replaceAll(RegExp(r'\D'), '');
 
-      setState(() {
-        isOtpSent = true; // OTP sent successfully
-        otpController.text =
-            otp.toString(); // Automatically populate the OTP field
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('OTP sent successfully!')),
+      final response = await http.post(
+        Uri.parse('http://54.254.89.173:80/api/send_otp'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'phone': sanitizedPhone}),
       );
-    } else {
-      print('Failed to send OTP: ${response.body}'); // Debugging
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to send OTP: ${response.body}')),
-      );
-    }
-  }
 
-  // Function to verify OTP
-  Future<void> verifyOtp() async {
-    final response = await http.post(
-      Uri.parse(
-          'http://54.254.89.173:80/api/login'), // Replace with your backend URL
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'phone': phoneController.text,
-        'otp': otpController.text,
-      }),
-    );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final otp = data['otp']; // Simulated OTP
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      final token = data['key'];
-      final elderlyId = data['elderly_id'];
-      final firstName = data['first_name'];
-      final lastName = data['last_name'];
+        print(otp);
 
-      // Save token securely
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('auth_token', token);
-      await prefs.setInt('elderly_id', elderlyId);
-      await prefs.setString('first_name', firstName);
-      await prefs.setString('last_name', lastName);
 
-      //Store elderly_id in globalElderlyId;
-      globalElderlyId = elderlyId;
-      globalElderlyFirstName = firstName;
-      globalElderlyLastName = lastName;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('OTP sent successfully!')),
+        );
 
-      // Navigate to Home Page
-      Navigator.pushReplacement(
+        // Navigate to the OTP page and pass the OTP
+        Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => HomePage(elderlyId: elderlyId),
-          ));
-    } else {
+            builder: (context) => OtpPage(phoneNumber: sanitizedPhone),
+          ),
+        );
+      } else {
+        final error = jsonDecode(response.body)['error'];
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to send OTP: $error')),
+        );
+      }
+    } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login failed: ${response.body}')),
+        SnackBar(content: Text('An error occurred: $e')),
       );
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Login')),
+      appBar: AppBar(
+        title: const Text('Medication Tracker',
+          style: TextStyle(
+            color: Colors.white, // White color for AppBar text
+          ),),
+        backgroundColor: Colors.brown,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: phoneController,
-              decoration: InputDecoration(labelText: 'Phone Number'),
-              keyboardType: TextInputType.phone,
-            ),
-            if (isOtpSent) ...[
-              SizedBox(height: 16),
-              TextField(
-                controller: otpController,
-                decoration: InputDecoration(labelText: 'OTP'),
-                keyboardType: TextInputType.number,
+        child: Expanded(
+          child: Column(
+            children: [
+              SizedBox(height: 50),
+              Text(
+                'Login to your account',
+                style: TextStyle(
+                  fontSize: 24, // Bigger font size
+                  fontWeight: FontWeight.bold, // Bold text
+                  color: Colors.brown, // Brown color for text
+                ),
+                textAlign: TextAlign.center, // Center align the text
+              ),
+              const SizedBox(height: 30),
+              Text(
+                'Enter phone number',
+                style: TextStyle(
+                  fontSize: 16, // Adjust font size as needed
+                  color: Colors.black, // Adjust color as needed
+                ),
+                textAlign: TextAlign.left, // Align text to the left
+              ),
+              const SizedBox(height: 16),
+              TelephoneInput(
+                controller: phoneController,
+                placeholder: '08X-XXX-XXXX',
+              ),
+              const SizedBox(height: 32),
+              StyledButton(
+                text: 'Request OTP',
+                onPressed: requestOtp,
+                isLoading: isLoading,
+              ),
+          
+              const SizedBox(height: 16),
+              Center(
+                child: TextButton(
+                  onPressed: () {
+                    // Navigate to the RegisterPage
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) =>  PhoneInputPage()),
+                    );
+                  },
+                  child: Text.rich(
+                    TextSpan(
+                      text: "Don't have an account? ", // Regular text
+                      style: const TextStyle(
+                        color: Colors.brown, // Brown color for the entire text
+                        fontSize: 16, // Font size for the text
+                      ),
+                      children: [
+                        TextSpan(
+                          text: 'Sign up', // Bold "Sign up" part
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold, // Bold font weight
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
-            SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: isOtpSent ? verifyOtp : requestOtp,
-              child: Text(isOtpSent ? 'Verify OTP' : 'Request OTP'),
-            ),
-          ],
+          ),
         ),
       ),
     );

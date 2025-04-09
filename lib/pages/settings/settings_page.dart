@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../login/login_page.dart';
 
 class SettingsPage extends StatelessWidget {
   final String elderlyFirstName;
@@ -10,6 +13,18 @@ class SettingsPage extends StatelessWidget {
       required this.elderlyFirstName,
       required this.elderlyLastName,
       required this.elderlyId});
+
+  Future<void> logout(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear(); // Clear all stored session data
+
+    // Navigate to the login page or entry point
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const LoginPage()),
+          (route) => false, // Remove all previous routes
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +44,10 @@ class SettingsPage extends StatelessWidget {
             SizedBox(height: 8),
             Text(
               elderlyFirstName,
+              style: TextStyle(fontSize: 16),
+            ),
+            Text(
+              elderlyLastName,
               style: TextStyle(fontSize: 16),
             ),
             SizedBox(height: 32),
@@ -55,7 +74,7 @@ class SettingsPage extends StatelessWidget {
               leading: Icon(Icons.logout),
               title: Text('Logout'),
               onTap: () {
-                // Handle Logout
+                logout(context);// Handle Logout
               },
             ),
           ],

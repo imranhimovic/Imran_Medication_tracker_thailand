@@ -46,6 +46,8 @@ dependencies:
   flutter_speed_dial: ^5.0.0
   flutter_local_notifications: ^19.0.0
   timezone: ^0.10.0
+  synchronized: ^3.3.0+3
+  flutter_otp_text_field: ^1.0.1
 
 dev_dependencies:
   flutter_test:

@@ -54,7 +54,17 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         final data = jsonDecode(response.body);
         setState(() => medications = data);
         print('Fetched medications status: ${response.statusCode}');
-        scheduleSyncedMedications(data);
+        for (final med in data) {
+          ScheduleManager.scheduleMedication(
+              med['schedule_id'].toString(),
+              med['medication_name'],
+              med['scheduled_time'],
+              med['scheduled_day'],
+              endDate: med['end_date'],
+              dosage: med['dosage']);
+        }
+
+        NotificationStore.printSchedules();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to fetch medications')),

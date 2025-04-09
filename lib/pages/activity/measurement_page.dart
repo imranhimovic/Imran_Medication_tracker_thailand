@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:medicine_tracker/notifications/schedule_manager.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../widgets/custom_measurement_card.dart';
-import 'add_activity_page.dart'; // Import the AddActivityPage
+
 
 class MeasurementPage extends StatefulWidget {
   final int elderlyId;
 
-  MeasurementPage({required this.elderlyId});
+  const MeasurementPage({super.key, required this.elderlyId});
 
   @override
   _MeasurementPageState createState() => _MeasurementPageState();
@@ -85,6 +86,15 @@ class _MeasurementPageState extends State<MeasurementPage> {
 
       if (nextBPResponse.statusCode == 200) {
         final nextBPData = jsonDecode(nextBPResponse.body);
+        for (final bp in nextBPData) {
+          ScheduleManager.scheduleMedication(
+              bp['schedule_id'].toString(),
+              bp['activity_type'],
+              bp['scheduled_time'],
+              bp['scheduled_day'],
+              endDate: bp['end_date']);
+        }
+
         setState(() {
           nextBPReminder = getNextImmediateReminder(nextBPData);
         });
@@ -121,6 +131,14 @@ class _MeasurementPageState extends State<MeasurementPage> {
 
       if (nextSugarResponse.statusCode == 200) {
         final nextSugarData = jsonDecode(nextSugarResponse.body);
+        for (final bp in nextSugarData) {
+          ScheduleManager.scheduleMedication(
+              bp['schedule_id'].toString(),
+              bp['activity_type'],
+              bp['scheduled_time'],
+              bp['scheduled_day'],
+              endDate:bp['end_date']);
+        }
         setState(() {
           nextSugarReminder = getNextImmediateReminder(nextSugarData);
         });
