@@ -195,7 +195,7 @@ class NotificationService {
         .cancelAll(); // For development only, clear all notifications
 
     const AndroidInitializationSettings androidInitSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+        AndroidInitializationSettings('food');
     const DarwinInitializationSettings iosInitSettings =
         DarwinInitializationSettings();
 
@@ -230,13 +230,11 @@ class NotificationService {
       'body': body,
       'snoozeCount': snoozeCount,
     });
-    print(
-        "NotificationService: Scheduling notification: $scheduleIds, $title, $body, $dateTime");
+
+    final String iconName = getIconFromBody(body);   
 
     final List<String> lines = body
         .split('\n'); // depends it could have one line or two line split by \n
-
-    print("NotificationService: lines: $lines from body $body");
 
     final InboxStyleInformation btinfo =
         InboxStyleInformation(lines, contentTitle: title, summaryText: body);
@@ -248,6 +246,8 @@ class NotificationService {
         channelDescription: "Scheduled medication reminders",
         importance: Importance.high,
         priority: Priority.high,
+        sound: const RawResourceAndroidNotificationSound('happy_bell'),
+        largeIcon: FilePathAndroidBitmap(iconName),
         styleInformation: btinfo,
         timeoutAfter: 30000,
         actions: <AndroidNotificationAction>[
