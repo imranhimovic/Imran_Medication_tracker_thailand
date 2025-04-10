@@ -56,12 +56,13 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         print('Fetched medications status: ${response.statusCode}');
         for (final med in data) {
           ScheduleManager.scheduleMedication(
-              med['schedule_id'].toString(),
-              med['medication_name'],
-              med['scheduled_time'],
-              med['scheduled_day'],
-              endDate: med['end_date'],
-              dosage: med['dosage']);
+            med['schedule_id'].toString(),
+            med['medication_name'],
+            med['scheduled_time'],
+            med['scheduled_day'],
+            endDate: med['end_date'],
+            dosage: med['dosage'],
+          );
         }
 
         NotificationStore.printSchedules();
@@ -146,7 +147,6 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
                                 return CustomMedicationCard(
                                   name: med['medication_name'] ?? 'Unknown',
                                   dosage: med['dosage'] ?? 'N/A',
-                                  modeOfIntake: med['mode_of_intake'] ?? 'N/A',
                                   time: med['scheduled_time'] ?? 'N/A',
                                   tagText: med['mealTiming'] ?? 'Before eat',
                                   imageUrl: med['image_url'] ?? '',
@@ -196,14 +196,13 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         scheduledTime = scheduledTime.add(Duration(days: daysUntilTarget));
       }
 
-      final key = "$dayStr ${parts[0]}:${parts[1]}";
-
       ScheduleManager.scheduleMedication(
-        scheduleId: scheduleId,
-        time: scheduledTime,
-        medName: name,
-        mapKey: key,
+        scheduleId,
+        name,
+        timeStr,
+        dayStr,
         endDate: endDate,
+        dosage: med['dosage'],
       );
     }
 
