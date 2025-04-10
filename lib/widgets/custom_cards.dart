@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../widgets/custom_modals.dart';
 
 class CustomCard extends StatelessWidget {
   final Widget child;
@@ -121,27 +122,23 @@ class CustomMedicationCard extends StatelessWidget {
                       fontWeight: FontWeight.normal,
                       color: Colors.black,
                     ),
-                  )
-                ),Text.rich(TextSpan(
+                  )),
+                  Text.rich(TextSpan(
                     text: ' $modeOfIntake',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.normal,
                       color: Colors.black,
                     ),
-                  )
-                  ),
+                  )),
                 ]),
                 const SizedBox(height: 6),
-                  Row(children: [
-                    Text(
-                        formattedTime,
-                        style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.normal,
-                            color: Colors.black
-                        )
-                    ),
+                Row(children: [
+                  Text(formattedTime,
+                      style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.normal,
+                          color: Colors.black)),
                   SizedBox(width: 10),
                   Container(
                     padding:
@@ -166,7 +163,8 @@ class CustomMedicationCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                  )]),
+                  )
+                ]),
               ],
             ),
           ),
