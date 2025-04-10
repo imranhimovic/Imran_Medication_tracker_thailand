@@ -340,3 +340,409 @@ class MedicationInfoCard extends StatelessWidget {
     );
   }
 }
+
+class MissedMedicationCard extends StatelessWidget {
+  final String name;
+  final String dosage;
+  final String time;
+  final String tagText;
+  final String mode;
+  final int historyId;
+
+  const MissedMedicationCard({
+    super.key,
+    required this.name,
+    required this.dosage,
+    required this.time,
+    required this.tagText,
+    required this.mode,
+    required this.historyId,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    String formattedTime;
+    try {
+      final parsed = DateFormat('HH:mm:ss').parse(time);
+      formattedTime = DateFormat('hh:mm a').format(parsed);
+    } catch (_) {
+      formattedTime = time;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.red[50],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.red),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.error_outline, color: Colors.red),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: '$name:',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: ' $dosage ($mode)',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.normal,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  formattedTime,
+                  style: const TextStyle(fontSize: 13, color: Colors.black87),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.red[100],
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.red, width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.info_outline,
+                          size: 14, color: Colors.red),
+                      const SizedBox(width: 4),
+                      Text(
+                        tagText,
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class MissedMedicationForTodayCard extends StatelessWidget {
+  final String name;
+  final String dosage;
+  final String time;
+  final String tagText;
+  final String mode;
+  final int historyId;
+  final VoidCallback? onTaken;
+
+  const MissedMedicationForTodayCard({
+    super.key,
+    required this.name,
+    required this.dosage,
+    required this.time,
+    required this.tagText,
+    required this.mode,
+    required this.historyId,
+    required this.onTaken,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    String formattedTime;
+    try {
+      final parsed = DateFormat('HH:mm:ss').parse(time);
+      formattedTime = DateFormat('hh:mm a').format(parsed);
+    } catch (_) {
+      formattedTime = time;
+    }
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: Colors.black, width: 2.4),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.medication, size: 50, color: Colors.blueAccent),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: '$name:',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: ' $dosage',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.normal,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  formattedTime,
+                  style: const TextStyle(fontSize: 14),
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF3CD),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Color(0xFFFF8C00), width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.info_outline,
+                          size: 14, color: Color(0xFFFF8C00)),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          '$mode • $tagText',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFFF8C00),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          if (onTaken != null)
+            Align(
+              alignment: Alignment.center,
+              child: ElevatedButton(
+                onPressed: onTaken,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                ),
+                child: const Text(
+                  'Taken',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class CustomActivityCard extends StatelessWidget {
+  final String activityType; // "Blood Pressure" or "Blood Sugar"
+  final DateTime scheduledDateTime;
+
+  const CustomActivityCard({
+    super.key,
+    required this.activityType,
+    required this.scheduledDateTime,
+  });
+
+  String getFormattedTime() {
+    return DateFormat('hh:mm a').format(scheduledDateTime);
+  }
+
+  String getImageAssetPath() {
+    return activityType.toLowerCase().contains('pressure')
+        ? 'assets/images/default_blood_pressure.png'
+        : 'assets/images/default_blood_sugar.png';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Image.asset(
+            getImageAssetPath(),
+            width: 65,
+            height: 65,
+            fit: BoxFit.cover,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  activityType == 'Blood Sugar Level'
+                      ? 'Blood Sugar'
+                      : activityType,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  getFormattedTime(), // shows e.g., "07:38 PM"
+                  style: const TextStyle(fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class MissedActivityCard extends StatelessWidget {
+  final String activityType;
+  final String time; // format: "HH:mm:ss"
+  final String date; // format: "yyyy-MM-dd"
+  final int historyId;
+  final VoidCallback? onPerformed;
+
+  const MissedActivityCard({
+    super.key,
+    required this.activityType,
+    required this.time,
+    required this.date,
+    required this.historyId,
+    this.onPerformed,
+  });
+
+  DateTime get scheduledDateTime {
+    try {
+      return DateTime.parse('$date $time');
+    } catch (_) {
+      return DateTime.now();
+    }
+  }
+
+  String getFormattedTime() {
+    return DateFormat('hh:mm a').format(scheduledDateTime);
+  }
+
+  String getImageAssetPath() {
+    return activityType.toLowerCase().contains('pressure')
+        ? 'assets/images/default_blood_pressure.png'
+        : 'assets/images/default_blood_sugar.png';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // 🟦 Image
+          Image.asset(
+            getImageAssetPath(),
+            width: 55,
+            height: 55,
+            fit: BoxFit.cover,
+          ),
+          const SizedBox(width: 16),
+
+          // 🟨 Info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  activityType == 'Blood Sugar Level'
+                      ? 'Blood Sugar'
+                      : activityType,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  getFormattedTime(),
+                  style: const TextStyle(fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+
+          // 🟩 "Done" Button (Always shown)
+          Align(
+            alignment: Alignment.centerRight,
+            child: ElevatedButton(
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(16)),
+                  ),
+                  builder: (context) {
+                    if (activityType.toLowerCase().contains('pressure')) {
+                      return BloodPressureModalContent(historyId: historyId);
+                    } else {
+                      return BloodSugarModalContent(historyId: historyId);
+                    }
+                  },
+                );
+              },
+// do nothing if null
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue,
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                textStyle: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              child: const Text('Done'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
