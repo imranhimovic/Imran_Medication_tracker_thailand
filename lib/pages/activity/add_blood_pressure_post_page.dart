@@ -139,7 +139,7 @@ class _AddBloodPressurePostPageState extends State<AddBloodPressurePostPage> {
           final entry = {
             "activity_id": activityId,
             "caretaker_id": null,
-            "day": fullDay,
+            " ": fullDay,
             "elderly_id": widget.elderlyId,
             "end_date": formattedEndDate,
             "medication_id": null,

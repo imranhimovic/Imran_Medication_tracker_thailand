@@ -243,7 +243,8 @@ class _AddBloodPressurePutPageState extends State<AddBloodPressurePutPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Schedule updated successfully!')),
       );
-      Navigator.of(context).pop();
+      Navigator.of(context)
+          .pop(true); // return `true` to indicate update was successful
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: \${response.body}')),
