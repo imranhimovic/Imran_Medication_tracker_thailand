@@ -3,7 +3,6 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
-import 'package:medicine_tracker/notifications/schedule_manager.dart';
 import 'package:medicine_tracker/widgets/custom_buttons.dart';
 
 class AddMedicationPage4 extends StatefulWidget {
@@ -11,8 +10,6 @@ class AddMedicationPage4 extends StatefulWidget {
   final int medicationId;
   final List<Map<String, dynamic>> medicationSchedule;
   final String mealTiming;
-  final String medicationName;
-  final String dosage;
 
   const AddMedicationPage4({
     super.key,
@@ -20,8 +17,6 @@ class AddMedicationPage4 extends StatefulWidget {
     required this.medicationId,
     required this.medicationSchedule,
     required this.mealTiming,
-    required this.medicationName,
-    required this.dosage
   });
 
   @override
@@ -71,8 +66,8 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
 
   Future<void> _submitData() async {
     String startDate = formatDateToISO(startDateController.text);
-    String? endDate =
-        isEndDateNever ? null : formatDateToISO(endDateController.text);
+    String endDate =
+        isEndDateNever ? 'null' : formatDateToISO(endDateController.text);
 
     List<Map<String, dynamic>> medicationSchedules = [];
     for (var schedule in widget.medicationSchedule) {
@@ -87,6 +82,7 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
         'meal_timing': widget.mealTiming, // ✅ added
       });
     }
+    print("✅ Submitting with medicationId: ${widget.medicationId}");
 
     print("📦 Medication Schedule to send:");
     print(const JsonEncoder.withIndent('  ').convert(medicationSchedules));
@@ -98,21 +94,16 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(medicationSchedules),
       );
+      print("📦 Final payload:");
+      print(const JsonEncoder.withIndent('  ').convert(medicationSchedules));
 
       if (response.statusCode == 201) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
               content: Text('Medication schedules created successfully')),
         );
-
-        for (var schedule in jsonDecode(response.body)['schedules']) {
-          final timeStr = schedule['time'] ?? '00:00:00';
-          final dayStr = schedule['day'] ?? 'Monday';
-          ScheduleManager.scheduleMedication(schedule["schedule_id"], widget.medicationName, timeStr, dayStr, endDate: endDate, dosage:  widget.dosage);
-        }
-
         // Return true to the previous screen
-        Navigator.pop(context, true);
+        Navigator.of(context).popUntil((route) => route.isFirst);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to create medication schedule')),
