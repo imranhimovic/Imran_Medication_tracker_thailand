@@ -149,7 +149,7 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
                                   dosage: med['dosage'] ?? 'N/A',
                                   time: med['scheduled_time'] ?? 'N/A',
                                   tagText: med['mealTiming'] ?? 'Before eat',
-                                  imageUrl: med['image_url'] ?? '',
+                                  imageUrl: med['image_url'] ?? '', modeOfIntake: med['mode_of_intake'] ?? 'None',
                                 );
                               },
                             ),

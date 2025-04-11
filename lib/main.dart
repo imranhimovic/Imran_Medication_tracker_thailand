@@ -5,6 +5,7 @@ import 'pages/home/home_page.dart';
 import 'notifications/notification_service.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
+GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 // ✅ RouteObserver to notify when pages become active again
 final RouteObserver<ModalRoute<void>> routeObserver =
     RouteObserver<ModalRoute<void>>();
