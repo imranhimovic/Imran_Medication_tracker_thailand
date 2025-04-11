@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
-import '../../widgets/custom_cards.dart';
-import '../../widgets/custom_buttons.dart';
+import '../../widgets/cards/custom_cards.dart';
+import '../../widgets/buttons/custom_buttons.dart';
 
 class MissedActivityPage extends StatefulWidget {
   final int elderlyId;

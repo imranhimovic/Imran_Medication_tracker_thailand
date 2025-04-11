@@ -3,8 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 import 'package:medicine_tracker/notifications/schedule_manager.dart';
 import 'dart:convert';
-import '../../widgets/custom_questions.dart';
-import '../../widgets/custom_buttons.dart';
+import '../../widgets/options/custom_questions.dart';
+import '../../widgets/buttons/custom_buttons.dart';
 import 'package:flutter/services.dart';
 
 class AddBloodPressurePostPage extends StatefulWidget {

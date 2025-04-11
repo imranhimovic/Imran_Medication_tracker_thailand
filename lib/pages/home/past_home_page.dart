@@ -3,9 +3,9 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
-import '../../widgets/custom_cards.dart';
+import '../../widgets/cards/custom_cards.dart';
 import '../medication/missed_medication_page.dart';
-import '../../widgets/custom_buttons.dart';
+import '../../widgets/buttons/custom_buttons.dart';
 
 class PastHomePage extends StatefulWidget {
   final int elderlyId;

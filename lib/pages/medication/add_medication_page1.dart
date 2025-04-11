@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:medicine_tracker/pages/medication/add_medication_page2+3.dart';
-import 'package:medicine_tracker/widgets/custom_questions.dart'; // ✅ Correct
-import 'package:medicine_tracker/widgets/custom_buttons.dart';
+import 'package:medicine_tracker/widgets/options/custom_questions.dart'; // ✅ Correct
+import 'package:medicine_tracker/widgets/buttons/custom_buttons.dart';
 
 class AddMedicationPage1 extends StatefulWidget {
   final int elderlyId;

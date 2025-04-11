@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:medicine_tracker/pages/medication/add_medication_page4.dart';
 import 'package:intl/intl.dart';
-import 'package:medicine_tracker/widgets/custom_questions.dart';
-import 'package:medicine_tracker/widgets/custom_buttons.dart';
+import 'package:medicine_tracker/widgets/options/custom_questions.dart';
+import 'package:medicine_tracker/widgets/buttons/custom_buttons.dart';
 
 class AddMedicationPage23 extends StatefulWidget {
   final int elderlyId;

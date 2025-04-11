@@ -5,8 +5,8 @@ import 'dart:convert';
 import 'package:intl/intl.dart';
 
 import '../../widgets/live_time_text.dart';
-import '../../widgets/custom_buttons.dart';
-import '../../widgets/custom_cards.dart';
+import '../../widgets/buttons/custom_buttons.dart';
+import '../../widgets/cards/custom_cards.dart';
 
 import 'current_activity.dart';
 import 'past_activity.dart';

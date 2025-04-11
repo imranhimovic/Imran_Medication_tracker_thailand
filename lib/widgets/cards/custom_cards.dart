@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../widgets/custom_modals.dart';
+import '../modals/custom_modals.dart';
 
-import 'custom_modals.dart';
+import '../modals/custom_modals.dart';
 
 class CustomCard extends StatelessWidget {
   final Widget child;
@@ -78,7 +78,7 @@ class CustomMedicationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(10),
             child: imageUrl != null && imageUrl!.isNotEmpty
                 ? Image.network(
                     imageUrl!,

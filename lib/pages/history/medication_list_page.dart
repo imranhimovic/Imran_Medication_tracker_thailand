@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:intl/intl.dart'; // For formatting the timestamp
-import 'package:medicine_tracker/widgets/custom_cards.dart';
+import 'package:medicine_tracker/widgets/cards/custom_cards.dart';
 import 'package:shared_preferences/shared_preferences.dart'; // For token storage
 
 class MedicationListPage extends StatefulWidget {

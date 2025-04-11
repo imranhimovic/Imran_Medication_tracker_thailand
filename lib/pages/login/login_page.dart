@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import '../../widgets/send_otp_button.dart';
+import '../../widgets/buttons/send_otp_button.dart';
 import '../register/phone_input_page.dart';
-import '/widgets/telephone_input_form.dart'; // Import the custom widget
+import '../../widgets/text input/telephone_input_form.dart'; // Import the custom widget
 import 'otp_page.dart'; // Import the OTP page
 
 class LoginPage extends StatefulWidget {

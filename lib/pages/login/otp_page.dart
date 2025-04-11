@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:medicine_tracker/globals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
-import '../../widgets/send_otp_button.dart';
+import '../../widgets/buttons/send_otp_button.dart';
 import '../home/home_page.dart';
 
 class OtpPage extends StatefulWidget {

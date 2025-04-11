@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../widgets/telephone_input_form.dart';
+import '../../widgets/text input/telephone_input_form.dart';
 import 'otp_verification_page.dart';
-import '../../widgets/send_otp_button.dart'; // Import the StyledButton widget
+import '../../widgets/buttons/send_otp_button.dart'; // Import the StyledButton widget
 
 class PhoneInputPage extends StatelessWidget {
   final TextEditingController phoneController = TextEditingController();
