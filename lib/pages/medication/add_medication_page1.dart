@@ -39,6 +39,7 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
         }),
       );
 
+      print(nameController.text);
       if (response.statusCode == 201) {
         final medicationData = jsonDecode(response.body);
         final medicationId = medicationData['medication_id'];
