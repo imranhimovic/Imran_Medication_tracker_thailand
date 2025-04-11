@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:medicine_tracker/notifications/schedule_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'pages/login/login_page.dart';
 import 'pages/home/home_page.dart';
-import 'notifications/notification_service.dart';
 import 'package:timezone/data/latest.dart' as tz;
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -16,7 +16,7 @@ Future<void> main() async {
   await clearSharedPreferences();
 
   tz.initializeTimeZones();
-  await NotificationService.init();
+  await ScheduleManager.init();
 
   runApp(MyApp());
 }

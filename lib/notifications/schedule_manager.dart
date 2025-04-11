@@ -13,6 +13,11 @@ import 'notification_service.dart';
 final Lock _lock = Lock();
 
 class ScheduleManager {
+  static Future<void> init() async {
+    await NotificationService.init();
+    await cleanupExpiredSchedules();
+  }
+
   static Future<void> _scheduleMedication({
     required String scheduleId,
     required DateTime time,
@@ -205,5 +210,44 @@ class ScheduleManager {
       default:
         throw Exception('Invalid weekday: $weekday');
     }
+  }
+
+  static Future<void> cleanupExpiredSchedules() async {
+    final prefs = await SharedPreferences.getInstance();
+    final keys = prefs.getKeys();
+    final now = DateTime.now();
+
+    final Set<String> expiredMedNames = {};
+
+    // ✅ First pass: collect expired medication names only
+    for (final key in keys) {
+      if (!key.startsWith('schedule_meta_')) continue;
+
+      final metaRaw = prefs.getString(key);
+      if (metaRaw == null) continue;
+
+      try {
+        final meta = jsonDecode(metaRaw);
+        final endDateStr = meta['end_date'];
+        final medName = meta['med_name'];
+
+        if (endDateStr == null || endDateStr.isEmpty) continue;
+
+        final endDate = DateTime.tryParse(endDateStr);
+        if (endDate != null && now.isAfter(endDate)) {
+          expiredMedNames.add(medName); // ✅ collect for 2nd pass
+        }
+      } catch (e) {
+        print('⚠️ Failed to decode or parse metadata for $key: $e');
+      }
+    }
+
+    // ✅ Second pass: delete each medication completely
+    for (final medName in expiredMedNames) {
+      print('🧹 Cleaning expired medication: $medName');
+      await deleteSchedulesByMedicationName(medName);
+    }
+
+    print('✅ Expired schedule cleanup complete!');
   }
 }
