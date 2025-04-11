@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../widgets/send_otp_button.dart';
+import '../../widgets/buttons/send_otp_button.dart';
 import 'user_details_page2.dart';
 
 class UserDetailsPage1 extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../pages/activity/add_activity_page.dart';
+import '../../pages/activity/add_activity_page.dart';
 
 class CustomMeasurementCard extends StatelessWidget {
   final String

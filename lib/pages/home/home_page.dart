@@ -8,8 +8,8 @@ import '../history/medication_history_calendar.dart';
 import '../medication/add_medication_page.dart';
 import '../settings/settings_page.dart';
 import '../medication/current_medication_page.dart';
-import '../../widgets/custom_buttons.dart';
-import '../../widgets/custom_cards.dart';
+import '../../widgets/buttons/custom_buttons.dart';
+import '../../widgets/cards/custom_cards.dart';
 import '../../widgets/live_time_text.dart';
 import '../activity/measurement_page.dart';
 import '../medication/view_all_medication_page.dart';
@@ -110,6 +110,7 @@ class _HomePageState extends State<HomePage> {
         builder: (context) => AddActivityPage(elderlyId: widget.elderlyId),
       ),
     );
+    print('elderly id sent is: ${widget.elderlyId}');
   }
 
   Future<void> navigateToViewAllMedication() async {
@@ -191,6 +192,7 @@ class _HomePageState extends State<HomePage> {
                                         name:
                                             med['medication_name'] ?? 'Unknown',
                                         dosage: med['dosage'] ?? 'N/A',
+                                        modeOfIntake: med['mode_of_intake'] ?? 'N/A',
                                         time: med['scheduled_time'] ?? 'N/A',
                                         tagText:
                                             med['mealTiming'] ?? 'Before eat',

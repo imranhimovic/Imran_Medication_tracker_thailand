@@ -4,8 +4,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:intl/intl.dart';
 import 'package:medicine_tracker/notifications/schedule_manager.dart';
-import '../../widgets/custom_questions.dart';
-import '../../widgets/custom_buttons.dart';
+import '../../widgets/options/custom_questions.dart';
+import '../../widgets/buttons/custom_buttons.dart';
 
 class AddBloodPressurePutPage extends StatefulWidget {
   final int elderlyId;
@@ -243,7 +243,8 @@ class _AddBloodPressurePutPageState extends State<AddBloodPressurePutPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Schedule updated successfully!')),
       );
-      Navigator.of(context).pop();
+      Navigator.of(context)
+          .pop(true); // return `true` to indicate update was successful
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: \${response.body}')),

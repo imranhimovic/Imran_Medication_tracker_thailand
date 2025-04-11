@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import '../../widgets/send_otp_button.dart';
+import '../../widgets/buttons/send_otp_button.dart';
 import '../login/login_page.dart';
 
 class UserDetailsPage2 extends StatefulWidget {

@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:medicine_tracker/notifications/schedule_manager.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../widgets/custom_measurement_card.dart';
+import '../../widgets/cards/custom_measurement_card.dart';
 
 
 class MeasurementPage extends StatefulWidget {

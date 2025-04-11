@@ -3,8 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:medicine_tracker/notifications/notification_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
-import '../../widgets/custom_cards.dart';
-import '../../widgets/custom_buttons.dart';
+import '../../widgets/cards/custom_cards.dart';
+import '../../widgets/buttons/custom_buttons.dart';
 import '../../notifications/schedule_manager.dart';
 
 class CurrentMedicationPage extends StatefulWidget {
@@ -56,12 +56,13 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         print('Fetched medications status: ${response.statusCode}');
         for (final med in data) {
           ScheduleManager.scheduleMedication(
-              med['schedule_id'].toString(),
-              med['medication_name'],
-              med['scheduled_time'],
-              med['scheduled_day'],
-              endDate: med['end_date'],
-              dosage: med['dosage']);
+            med['schedule_id'].toString(),
+            med['medication_name'],
+            med['scheduled_time'],
+            med['scheduled_day'],
+            endDate: med['end_date'],
+            dosage: med['dosage'],
+          );
         }
 
         NotificationStore.printSchedules();
@@ -81,6 +82,21 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
 
   @override
   Widget build(BuildContext context) {
+    final today = DateTime.now();
+    final todayWeekday = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday'
+    ][today.weekday - 1];
+
+    final todayMedications = medications
+        .where((med) => med['scheduled_day'] == todayWeekday)
+        .toList();
+
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 48, 16, 12),
@@ -120,18 +136,20 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: isLoading
                       ? const Center(child: CircularProgressIndicator())
-                      : medications.isEmpty
-                          ? const Center(child: Text('No medications found'))
+                      : todayMedications.isEmpty
+                          ? const Center(
+                              child: Text('No medications scheduled for today'),
+                            )
                           : ListView.builder(
-                              itemCount: medications.length,
+                              itemCount: todayMedications.length,
                               itemBuilder: (context, index) {
-                                final med = medications[index];
+                                final med = todayMedications[index];
                                 return CustomMedicationCard(
                                   name: med['medication_name'] ?? 'Unknown',
                                   dosage: med['dosage'] ?? 'N/A',
+                                  modeOfIntake: med['mode_of_intake'] ?? 'N/A',
                                   time: med['scheduled_time'] ?? 'N/A',
-                                  tagText:
-                                      med['mealTiming'] ?? 'Before flutteat',
+                                  tagText: med['mealTiming'] ?? 'Before eat',
                                   imageUrl: med['image_url'] ?? '',
                                 );
                               },
@@ -146,5 +164,49 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
         ),
       ),
     );
+  }
+
+  void scheduleSyncedMedications(List<dynamic> meds) {
+    print("Scheduling medications $meds");
+    for (final med in meds) {
+      final scheduleId = med['schedule_id'].toString();
+      final name = med['medication_name'];
+      final timeStr = med['scheduled_time'] ?? '00:00:00';
+      final dayStr = med['scheduled_day'] ?? 'Monday';
+      final endDate = med['end_date']; // Optional, can be null
+
+      final parts = timeStr.split(':'); // HH:mm:ss
+      final now = DateTime.now();
+      DateTime scheduledTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        int.parse(parts[0]),
+        int.parse(parts[1]),
+      );
+
+      final targetWeekday = ScheduleManager.getWeekdayNumber(dayStr); // 1-7
+
+      if (scheduledTime.weekday != targetWeekday ||
+          scheduledTime.isBefore(now)) {
+        // Move to the next occurrence of targetWeekday
+        int daysUntilTarget = (targetWeekday - scheduledTime.weekday) % 7;
+        if (daysUntilTarget == 0) {
+          daysUntilTarget = 7; // today has already passed, so jump to next week
+        }
+        scheduledTime = scheduledTime.add(Duration(days: daysUntilTarget));
+      }
+
+      ScheduleManager.scheduleMedication(
+        scheduleId,
+        name,
+        timeStr,
+        dayStr,
+        endDate: endDate,
+        dosage: med['dosage'],
+      );
+    }
+
+    NotificationStore.printSchedules();
   }
 }

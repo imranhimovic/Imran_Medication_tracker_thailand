@@ -2,15 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:medicine_tracker/pages/medication/add_medication_page4.dart';
 import 'package:intl/intl.dart';
-import 'package:medicine_tracker/widgets/custom_questions.dart';
-import 'package:medicine_tracker/widgets/custom_buttons.dart';
+import 'package:medicine_tracker/widgets/options/custom_questions.dart';
+import 'package:medicine_tracker/widgets/buttons/custom_buttons.dart';
 
 class AddMedicationPage23 extends StatefulWidget {
   final int elderlyId;
   final int medicationId;
   final String dosage;
   final String mealTiming; // ✅ added
-  final String medicationName ; // Placeholder
 
   const AddMedicationPage23({
     super.key,
@@ -18,7 +17,6 @@ class AddMedicationPage23 extends StatefulWidget {
     required this.medicationId,
     required this.dosage,
     required this.mealTiming, // ✅ added
-    required this.medicationName, // Placeholder
   });
 
   @override
@@ -120,7 +118,7 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
     );
   }
 
-  void _navigateToNextPage() {
+  void _navigateToNextPage() async {
     List<Map<String, dynamic>> medicationSchedule = [];
 
     for (int i = 0; i < times.length; i++) {
@@ -132,12 +130,13 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
           'quantity': quantityController.text,
           'day': day,
           'medication_id': widget.medicationId,
-          'meal_timing': widget.mealTiming, // ✅ added here
+          'meal_timing': widget.mealTiming,
         });
       }
+      print("📋 Schedule entry: ${medicationSchedule[i]}");
     }
-
-    Navigator.push(
+    print("🧭 Navigating to Page 4 with medicationId: ${widget.medicationId}");
+    final result = await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => AddMedicationPage4(
@@ -145,11 +144,13 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
           medicationId: widget.medicationId,
           medicationSchedule: medicationSchedule,
           mealTiming: widget.mealTiming,
-          medicationName: widget.medicationName, // ✅ passed forward
-          dosage: widget.dosage,
         ),
       ),
     );
+
+    if (result == true) {
+      Navigator.pop(context, true); // ✅ go back to HomePage
+    }
   }
 
   @override
@@ -178,7 +179,6 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
                     value == null || value.isEmpty ? 'Enter quantity' : null,
               ),
               const SizedBox(height: 24),
-              const SizedBox(width: 12),
               const Text(
                 'Time',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
@@ -215,6 +215,7 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
                           ),
                         ),
                       ),
+                      const SizedBox(width: 12),
                       Expanded(
                         flex: 1,
                         child: Container(

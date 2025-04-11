@@ -4,8 +4,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:medicine_tracker/notifications/schedule_manager.dart';
-import '../../widgets/custom_questions.dart';
-import '../../widgets/custom_buttons.dart';
+import '../../widgets/options/custom_questions.dart';
+import '../../widgets/buttons/custom_buttons.dart';
 
 class AddBloodSugarPutPage extends StatefulWidget {
   final int elderlyId;

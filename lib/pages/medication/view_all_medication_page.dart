@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:medicine_tracker/notifications/schedule_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
-import '../../widgets/custom_cards.dart';
+import '../../widgets/cards/custom_cards.dart';
 import '../medication/edit_medication_page.dart';
 
 class ViewAllMedicationPage extends StatefulWidget {
@@ -229,9 +229,8 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
           const SnackBar(content: Text('Medication deleted successfully')),
         );
         await fetchMedications(); // Refresh the medication list
-        // delete schedule 
+        // delete schedule
         ScheduleManager.deleteSchedulesByMedicationName(medName);
-
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -284,8 +283,8 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
                                   intakeInstructions: '',
                                   imageUrl: '',
                                   onEdit: () => handleEdit(med),
-                                  onDelete: () =>
-                                      handleDelete(med['medication_id'], med['name']),
+                                  onDelete: () => handleDelete(
+                                      med['medication_id'], med['name']),
                                 );
                               }),
                               const SizedBox(height: 60),
