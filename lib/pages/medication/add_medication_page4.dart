@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
 import 'package:medicine_tracker/widgets/custom_buttons.dart';
 
+import '../home/home_page.dart';
+
 class AddMedicationPage4 extends StatefulWidget {
   final int elderlyId;
   final int medicationId;
@@ -98,12 +100,38 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
       print(const JsonEncoder.withIndent('  ').convert(medicationSchedules));
 
       if (response.statusCode == 201) {
+        // Show a SnackBar for debugging
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text('Medication schedules created successfully')),
+            content: Text('Medication schedules created successfully'),
+          ),
         );
-        // Return true to the previous screen
-        Navigator.of(context).popUntil((route) => route.isFirst);
+
+        // Show success modal
+        showDialog(
+          context: context,
+          barrierDismissible: false, // Prevent dismissing by tapping outside
+          builder: (BuildContext context) {
+            Future.delayed(const Duration(seconds: 2), () {
+              Navigator.of(context).pop(); // Close the dialog
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (context) => HomePage(elderlyId: widget.elderlyId),
+                ),
+                    (route) => false, // Remove all previous routes
+              );
+            });
+            return AlertDialog(
+              title: const Text('Success'),
+              content: const Text('Medication schedules created successfully!'),
+              actions: [
+                Center(
+                  child: CircularProgressIndicator(), // Optional loading indicator
+                ),
+              ],
+            );
+          },
+        );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Failed to create medication schedule')),
