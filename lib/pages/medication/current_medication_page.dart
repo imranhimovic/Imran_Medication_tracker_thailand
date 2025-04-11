@@ -147,6 +147,7 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
                                 return CustomMedicationCard(
                                   name: med['medication_name'] ?? 'Unknown',
                                   dosage: med['dosage'] ?? 'N/A',
+                                  modeOfIntake: med['mode_of_intake'] ?? 'N/A',
                                   time: med['scheduled_time'] ?? 'N/A',
                                   tagText: med['mealTiming'] ?? 'Before eat',
                                   imageUrl: med['image_url'] ?? '', modeOfIntake: med['mode_of_intake'] ?? 'None',
