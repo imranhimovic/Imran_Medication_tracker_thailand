@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:intl/intl.dart'; // For formatting the timestamp
-import 'package:medicine_tracker/widgets/custom_cards.dart';
-import 'package:shared_preferences/shared_preferences.dart'; // For token storage
+import 'package:medicine_tracker/widgets/cards/custom_cards.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../widgets/cards/home_page_medication_card.dart'; // For token storage
 
 class MedicationListPage extends StatefulWidget {
   final int elderlyId;
@@ -124,16 +126,16 @@ class _MedicationListPageState extends State<MedicationListPage> {
           final status = medication['status'] ?? 'Unknown Status';
           final timestamp = medication['timestamp'] ?? 'Unknown Time';
           final dosage = medication['dosage'] ?? 'Unknown dosage';
+          final modeOfIntake = medication['mode_of_intake'] ?? 'Unknown Intake';
 
           // Format the timestamp to a readable time
           String formattedTime = 'Unknown Time';
           try {
-            final dateTime =
-            DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'")
+            final dateTime = DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'")
                 .parseUTC(timestamp)
                 .toLocal();
-            formattedTime = DateFormat('hh:mm a')
-                .format(dateTime); // Format as HH:MM AM/PM
+            formattedTime = DateFormat('HH:mm:ss').format(dateTime); // Format as HH:mm:ss
+            print(formattedTime);
           } catch (e) {
             print("Error parsing timestamp: $e");
           }
@@ -147,11 +149,12 @@ class _MedicationListPageState extends State<MedicationListPage> {
                 child: CustomMedicationCard(
                   name: medicationName,
                   dosage: dosage,
+                  modeOfIntake: modeOfIntake,
                   time: formattedTime,
                   tagText: status == 'Taken' ? 'Taken in time' : (status == 'Missed' ? 'Missed' : 'N/A'),
-                  tagStyle: TextStyle(
-                    color: Colors.black,
-                  ),
+                  // tagStyle: TextStyle(
+                  //   color: Colors.black,
+                  // ),
                   backgroundColor: status == 'Taken' ? Colors.green[400] : (status == 'Missed' ? Colors.red[400] : Colors.black),
 
                 ),

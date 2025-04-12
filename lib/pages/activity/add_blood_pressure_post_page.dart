@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
+import 'package:medicine_tracker/notifications/schedule_manager.dart';
 import 'dart:convert';
-import '../../widgets/custom_questions.dart';
-import '../../widgets/custom_buttons.dart';
+import '../../widgets/options/custom_questions.dart';
+import '../../widgets/buttons/custom_buttons.dart';
 import 'package:flutter/services.dart';
 
 class AddBloodPressurePostPage extends StatefulWidget {
@@ -123,7 +124,7 @@ class _AddBloodPressurePostPageState extends State<AddBloodPressurePostPage> {
           DateFormat('dd-MM-yyyy').parse(startDateController.text);
       final formattedStartDate = DateFormat('yyyy-MM-dd').format(startDateIso);
 
-      String formattedEndDate = "0000-00-00";
+      String? formattedEndDate;
       if (!isEndDateNever && endDateController.text.isNotEmpty) {
         final endDateIso =
             DateFormat('dd-MM-yyyy').parse(endDateController.text);
@@ -138,7 +139,7 @@ class _AddBloodPressurePostPageState extends State<AddBloodPressurePostPage> {
           final entry = {
             "activity_id": activityId,
             "caretaker_id": null,
-            "day": fullDay,
+            " ": fullDay,
             "elderly_id": widget.elderlyId,
             "end_date": formattedEndDate,
             "medication_id": null,
@@ -162,6 +163,12 @@ class _AddBloodPressurePostPageState extends State<AddBloodPressurePostPage> {
 
       if (scheduleResponse.statusCode == 200 ||
           scheduleResponse.statusCode == 201) {
+        for (var schedule in jsonDecode(scheduleResponse.body)['schedules']) {
+          final timeStr = schedule['time'] ?? '00:00:00';
+          final dayStr = schedule['day'] ?? 'Monday';
+          ScheduleManager.scheduleMedication(schedule["schedule_id"].toString(),
+              "Blood Pressure", timeStr, dayStr, endDate: formattedEndDate);
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Schedule created successfully!')),
         );

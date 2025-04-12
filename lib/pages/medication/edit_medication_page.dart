@@ -4,8 +4,8 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart'; // for setEquals()
-import 'package:medicine_tracker/widgets/custom_questions.dart';
-import 'package:medicine_tracker/widgets/custom_buttons.dart';
+import 'package:medicine_tracker/widgets/options/custom_questions.dart';
+import 'package:medicine_tracker/widgets/buttons/custom_buttons.dart';
 
 class EditMedicationPage extends StatefulWidget {
   final int elderlyId;

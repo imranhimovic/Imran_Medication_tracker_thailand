@@ -1,163 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../modals/custom_modals.dart';
+import 'custom_cards.dart';
 
-class CustomCard extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry padding;
-  final EdgeInsetsGeometry margin;
-  final Color borderColor;
-  final Color? backgroundColor;
-
-  const CustomCard({
-    super.key,
-    required this.child,
-    this.padding = const EdgeInsets.all(16),
-    this.margin = const EdgeInsets.only(bottom: 12),
-    this.borderColor = const Color(0xFF0E1B42),
-    this.backgroundColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: margin,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: backgroundColor ?? Colors.white,
-        border: Border.all(color: borderColor, width: 2.4),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: child,
-    );
-  }
-}
-
-class CustomMedicationCard extends StatelessWidget {
-  final String name;
-  final String dosage;
-  final String time;
-  final String tagText;
-  final String? assetImage;
-  final String? imageUrl;
-  final Color? backgroundColor;
-  final TextStyle? nameStyle;
-  final TextStyle? tagStyle;
-
-  const CustomMedicationCard(
-      {super.key,
-      required this.name,
-      required this.dosage,
-      required this.time,
-      this.tagText = "Before eat",
-      this.imageUrl,
-      this.backgroundColor,
-      this.nameStyle,
-      this.tagStyle,
-      this.assetImage});
-
-  @override
-  Widget build(BuildContext context) {
-    final bool hasNetworkImage = imageUrl != null && imageUrl!.isNotEmpty;
-
-    String formattedTime;
-    try {
-      final parsed = DateFormat('HH:mm:ss').parse(time);
-      formattedTime = DateFormat('hh:mm a').format(parsed);
-    } catch (_) {
-      formattedTime = time;
-    }
-
-    return CustomCard(
-      backgroundColor: backgroundColor,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: imageUrl != null && imageUrl!.isNotEmpty
-                ? Image.network(
-                    imageUrl!,
-                    width: 75,
-                    height: 75,
-                    fit: BoxFit.cover,
-                  )
-                : assetImage != null && assetImage!.isNotEmpty
-                    ? Image.asset(
-                        assetImage!,
-                        width: 75,
-                        height: 75,
-                        fit: BoxFit.cover,
-                      )
-                    : Image.asset(
-                        'assets/images/default_pill.png',
-                        width: 75,
-                        height: 75,
-                        fit: BoxFit.cover,
-                      ),
-          ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    text: '$name:',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: ' $dosage',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.normal,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  formattedTime,
-                  style: const TextStyle(fontSize: 14),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3CD),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Color(0xFFFF8C00), width: 1),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.info_outline,
-                          size: 14, color: Color(0xFFFF8C00)),
-                      const SizedBox(width: 4),
-                      Text(
-                        tagText,
-                        style: const TextStyle(
-                          color: Color(0xFFFF8C00),
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class MedicationInfoCard extends StatelessWidget {
   final String name;
@@ -195,17 +40,17 @@ class MedicationInfoCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
                 child: hasNetworkImage
                     ? Image.network(
-                        imageUrl!,
-                        width: 75,
-                        height: 75,
-                        fit: BoxFit.cover,
-                      )
+                  imageUrl!,
+                  width: 75,
+                  height: 75,
+                  fit: BoxFit.cover,
+                )
                     : Image.asset(
-                        'assets/images/default_pill.png',
-                        width: 75,
-                        height: 75,
-                        fit: BoxFit.cover,
-                      ),
+                  'assets/images/default_pill.png',
+                  width: 75,
+                  height: 75,
+                  fit: BoxFit.cover,
+                ),
               ),
               const SizedBox(width: 18),
               Expanded(

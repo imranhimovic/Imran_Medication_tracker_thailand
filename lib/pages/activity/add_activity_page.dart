@@ -22,12 +22,17 @@ class AddActivityPage extends StatelessWidget {
 
       final response = await http.get(url);
 
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 || (response.statusCode == 404 && jsonDecode(response.body)['error'] == "Elderly not found")) {        
         final data = jsonDecode(response.body);
+    
         print('[GET] Raw Response: $data');
 
-        final activities = data as List;
-
+        final List<dynamic> activities;
+        if (response.statusCode == 404) {
+          activities = [data];
+        } else {
+          activities = data as List;
+        }
         final matchedActivity = activities.firstWhere(
           (a) => a['activity_type'] == type,
           orElse: () => null,
@@ -42,7 +47,7 @@ class AddActivityPage extends StatelessWidget {
 
         if (type == 'Blood Pressure') {
           if (exists && activityId != null) {
-            Navigator.push(
+            final result = await Navigator.push(
               context,
               MaterialPageRoute(
                 builder: (_) => AddBloodPressurePutPage(
@@ -51,6 +56,10 @@ class AddActivityPage extends StatelessWidget {
                 ),
               ),
             );
+
+            if (result == true) {
+              Navigator.of(context).pop(true); // Notify parent to refresh
+            }
           } else {
             Navigator.push(
               context,

@@ -3,8 +3,9 @@ import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter/services.dart';
-import '../../widgets/custom_questions.dart';
-import '../../widgets/custom_buttons.dart';
+import 'package:medicine_tracker/notifications/schedule_manager.dart';
+import '../../widgets/options/custom_questions.dart';
+import '../../widgets/buttons/custom_buttons.dart';
 
 class AddBloodSugarPutPage extends StatefulWidget {
   final int elderlyId;
@@ -229,7 +230,7 @@ class _AddBloodSugarPutPageState extends State<AddBloodSugarPutPage> {
         DateFormat('dd-MM-yyyy').parse(startDateController.text);
     final formattedStartDate = DateFormat('yyyy-MM-dd').format(startDateIso);
 
-    String formattedEndDate = "0000-00-00";
+    String? formattedEndDate;
     if (!isEndDateNever && endDateController.text.isNotEmpty) {
       final endDateIso = DateFormat('dd-MM-yyyy').parse(endDateController.text);
       formattedEndDate = DateFormat('yyyy-MM-dd').format(endDateIso);
@@ -237,6 +238,8 @@ class _AddBloodSugarPutPageState extends State<AddBloodSugarPutPage> {
 
     final newSchedules = <Map<String, dynamic>>[];
     for (int i = 0; i < selectedTimes.length; i++) {
+      print('[DEBUG] Selected time: ${selectedTimes[i]}');
+      print('[DEBUG] AM/PM selection: ${amPmSelections[i]}');
       String timeStr = _formatTime(selectedTimes[i], amPmSelections[i]);
       for (String day in selectedDays) {
         final entry = {
@@ -271,6 +274,13 @@ class _AddBloodSugarPutPageState extends State<AddBloodSugarPutPage> {
     print('[PUT] Response Body: ${response.body}');
 
     if (response.statusCode == 200 || response.statusCode == 201) {
+      ScheduleManager.deleteSchedulesByMedicationName("Blood Sugar Level");
+      for (var schedule in jsonDecode(response.body)['schedules']) {
+        final timeStr = schedule['time'] ?? '00:00:00';
+        final dayStr = schedule['day'] ?? 'Monday';
+        ScheduleManager.scheduleMedication(schedule["schedule_id"].toString(),
+            "Blood Sugar Level", timeStr, dayStr, endDate: formattedEndDate);
+      }
       Navigator.pop(context);
     } else {
       ScaffoldMessenger.of(context)
