@@ -4,16 +4,17 @@ import 'package:medicine_tracker/globals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
+import '../../widgets/buttons/send_otp_button.dart';
+import '../../widgets/buttons/view_more.dart';
 import '../history/medication_history_calendar.dart';
 import '../medication/add_medication_page.dart';
 import '../settings/settings_page.dart';
 import '../medication/current_medication_page.dart';
-import '../../widgets/buttons/custom_buttons.dart';
-import '../../widgets/cards/custom_cards.dart';
 import '../../widgets/live_time_text.dart';
 import '../activity/measurement_page.dart';
 import '../medication/view_all_medication_page.dart';
 import '../activity/add_activity_page.dart';
+import '../../widgets/widgets.dart';
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
@@ -48,7 +49,8 @@ class _HomePageState extends State<HomePage> {
         return;
       }
 
-      final url = 'http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}';
+      final url =
+          'http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}';
       print('Fetching medications from URL: $url');
       print('Authorization token: $token');
 
@@ -72,14 +74,18 @@ class _HomePageState extends State<HomePage> {
           setState(() => medications = data);
         }
       } else if (response.statusCode == 404) {
-        print('No medication schedules found for elderlyId: ${widget.elderlyId}');
+        print(
+            'No medication schedules found for elderlyId: ${widget.elderlyId}');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('No medications found for ${widget.elderlyId}')),
+          SnackBar(
+              content: Text('No medications found for ${widget.elderlyId}')),
         );
       } else {
         print('Failed to fetch medications: ${response.body}');
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to fetch medications for ${widget.elderlyId}')),
+          SnackBar(
+              content:
+              Text('Failed to fetch medications for ${widget.elderlyId}')),
         );
       }
     } catch (e) {
@@ -122,86 +128,109 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     final dateToday = DateFormat('EEE, dd MMM').format(DateTime.now());
+    final todayWeekday = DateFormat('EEEE').format(DateTime.now());
+
+    // Filter medications for today and upcoming
+    final todayMeds = medications
+        .where((med) => med['scheduled_day'] == todayWeekday)
+        .toList();
+    final upcomingMeds = medications
+        .where((med) => _isUpcomingMed(med['scheduled_day'], todayWeekday))
+        .toList();
+
+    // Combine "Today" and "Upcoming" medications, prioritizing "Today"
+    final combinedMeds = [
+      ...todayMeds.take(3), // Take up to 3 "Today" medications
+      ...upcomingMeds.take(3 - todayMeds.length) // Fill remaining slots with "Upcoming"
+    ];
 
     return Scaffold(
+      backgroundColor: Colors.grey.shade100,
       body: PageView(
-        scrollDirection: Axis.vertical, // allow vertical page swiping
+        scrollDirection: Axis.vertical,
         children: [
           // Medication Page
           Scaffold(
+            backgroundColor: Colors.grey.shade100,
             body: SafeArea(
               child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Your Medicine Today',
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.w400),
+                    // Header Section
+                    Row(
+                      children: [
+                        Heading2(text: dateToday),
+                        const SizedBox(width: 8),
+                        const LiveTimeText(),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      dateToday,
-                      style: const TextStyle(
-                          fontSize: 28, fontWeight: FontWeight.bold),
+                    const SizedBox(height: 2),
+                    Heading1(text: 'Hello, Khun ${globalElderlyFirstName}'),
+                    Row(
+                      children: [
+                        Heading2(text: 'Your Medicine Today'),
+                        const SizedBox(width: 30),
+                        // View More Button
+                        ViewMoreButton(elderlyId: widget.elderlyId),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    const LiveTimeText(),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () {
-                          showModalBottomSheet(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (_) => CurrentMedicationPage(
-                                elderlyId: widget.elderlyId),
-                          );
-                        },
-                        child: const Text(
-                          'View More',
-                          style: TextStyle(
-                            fontSize: 12,
-                            decoration: TextDecoration.underline,
-                            color: Colors.black,
-                          ),
+                    const SizedBox(height: 16),
+
+                    // Cards Section
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const NeverScrollableScrollPhysics(), // Disable scrolling
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Today's Medication Cards
+                            if (todayMeds.isNotEmpty) ...[
+                              const Text(
+                                "Today",
+                                style: TextStyle(
+                                    fontSize: 20, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 10),
+                              ...todayMeds.take(3).map((med) => CustomMedicationCard(
+                                name: med['medication_name'] ?? 'Unknown',
+                                dosage: med['dosage'] ?? 'N/A',
+                                modeOfIntake: med['mode_of_intake'] ?? 'N/A',
+                                time: med['scheduled_time'] ?? 'N/A',
+                                tagText: med['mealTiming'] ?? 'Before eat',
+                                imageUrl: med['image_url'] ?? '',
+                              )),
+                            ],
+
+                            // Upcoming Medication Cards
+                            if (upcomingMeds.isNotEmpty &&
+                                combinedMeds.length > todayMeds.length) ...[
+                              const SizedBox(height: 20),
+                              const Text(
+                                "Upcoming",
+                                style: TextStyle(
+                                    fontSize: 20, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 10),
+                              ...upcomingMeds
+                                  .take(3 - todayMeds.length)
+                                  .map((med) => CustomMedicationCard(
+                                name: med['medication_name'] ?? 'Unknown',
+                                dosage: med['dosage'] ?? 'N/A',
+                                modeOfIntake:
+                                med['mode_of_intake'] ?? 'N/A',
+                                time: med['scheduled_time'] ?? 'N/A',
+                                tagText: med['mealTiming'] ?? 'Before eat',
+                                imageUrl: med['image_url'] ?? '',
+                              )),
+                            ],
+                          ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Expanded(
-                      child: isLoading
-                          ? const Center(child: CircularProgressIndicator())
-                          : medications.isEmpty
-                              ? const Center(
-                                  child: Text('No medications found for '))
-                              : ListView(
-                                  physics:
-                                      const NeverScrollableScrollPhysics(), // 🚫 No scroll inside this list
-                                  children: [
-                                    ...medications.take(3).map((med) {
-                                      return CustomMedicationCard(
-                                        name:
-                                            med['medication_name'] ?? 'Unknown',
-                                        dosage: med['dosage'] ?? 'N/A',
-                                        modeOfIntake: med['mode_of_intake'] ?? 'N/A',
-                                        time: med['scheduled_time'] ?? 'N/A',
-                                        tagText:
-                                            med['mealTiming'] ?? 'Before eat',
-                                        imageUrl: med['image_url'] ?? '',
-                                      );
-                                    }),
-                                    const SizedBox(height: 60),
-                                  ],
-                                ),
                     ),
                   ],
                 ),
@@ -209,13 +238,9 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
 
-          // Measurement Page (not scrollable inside anyway)
+          // Other Pages...
           MeasurementPage(elderlyId: widget.elderlyId),
-
-          // History Page
           MedicationHistoryPage(elderlyId: widget.elderlyId),
-
-          // Settings Page
           SettingsPage(
             elderlyFirstName: globalElderlyFirstName.toString(),
             elderlyLastName: globalElderlyLastName.toString(),
@@ -230,5 +255,20 @@ class _HomePageState extends State<HomePage> {
         navigateToViewAllMedication: navigateToViewAllMedication,
       ),
     );
+  }
+  // Function to determine if the medication is upcoming based on day of the week
+  bool _isUpcomingMed(String scheduledDay, String todayWeekday) {
+    List<String> weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday'
+    ];
+    int todayIndex = weekdays.indexOf(todayWeekday);
+    int medIndex = weekdays.indexOf(scheduledDay);
+    return medIndex > todayIndex;
   }
 }

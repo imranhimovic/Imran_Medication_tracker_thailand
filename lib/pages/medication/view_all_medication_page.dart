@@ -4,6 +4,7 @@ import 'package:medicine_tracker/notifications/schedule_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../widgets/cards/custom_cards.dart';
+import '../../widgets/cards/view_all_medication_card.dart';
 import '../medication/edit_medication_page.dart';
 
 class ViewAllMedicationPage extends StatefulWidget {

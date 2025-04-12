@@ -1,0 +1,170 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import '../modals/custom_modals.dart';
+import 'custom_cards.dart';
+
+
+class MedicationInfoCard extends StatelessWidget {
+  final String name;
+  final String dosage;
+  final String modeOfIntake;
+  final String mealTiming;
+  final String? intakeInstructions;
+  final String? imageUrl;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+
+  const MedicationInfoCard({
+    super.key,
+    required this.name,
+    required this.dosage,
+    required this.modeOfIntake,
+    required this.mealTiming,
+    this.intakeInstructions,
+    this.imageUrl,
+    this.onEdit,
+    this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final bool hasNetworkImage = imageUrl != null && imageUrl!.isNotEmpty;
+
+    return CustomCard(
+      child: Stack(
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: hasNetworkImage
+                    ? Image.network(
+                  imageUrl!,
+                  width: 75,
+                  height: 75,
+                  fit: BoxFit.cover,
+                )
+                    : Image.asset(
+                  'assets/images/default_pill.png',
+                  width: 75,
+                  height: 75,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 18),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: '$name:',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black,
+                        ),
+                        children: [
+                          TextSpan(
+                            text: ' $dosage',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.normal,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Mode: $modeOfIntake',
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                    if (intakeInstructions != null &&
+                        intakeInstructions!.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(
+                          'Instructions: $intakeInstructions',
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF3CD),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Color(0xFFFF8C00), width: 1),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.info_outline,
+                              size: 14, color: Color(0xFFFF8C00)),
+                          const SizedBox(width: 4),
+                          Text(
+                            mealTiming,
+                            style: const TextStyle(
+                              color: Color(0xFFFF8C00),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (onEdit != null)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: SizedBox(
+                height: 32,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6)),
+                  ),
+                  onPressed: onEdit,
+                  child: const Text(
+                    "Edit",
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+          if (onDelete != null)
+            Positioned(
+              bottom: 0,
+              right: 0,
+              child: SizedBox(
+                height: 32,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6)),
+                  ),
+                  onPressed: onDelete,
+                  child: const Text(
+                    "Delete",
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

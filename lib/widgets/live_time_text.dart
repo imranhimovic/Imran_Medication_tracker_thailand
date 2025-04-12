@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'dart:async';
 
+import 'package:medicine_tracker/widgets/headings/heading2.dart';
+
 class LiveTimeText extends StatefulWidget {
   const LiveTimeText({super.key});
 
@@ -34,9 +36,8 @@ class _LiveTimeTextState extends State<LiveTimeText> {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      timeString,
-      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
-    );
+    return Heading2(
+      text: timeString,
+     );
   }
 }

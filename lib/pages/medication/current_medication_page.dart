@@ -6,6 +6,7 @@ import 'dart:convert';
 import '../../widgets/cards/custom_cards.dart';
 import '../../widgets/buttons/custom_buttons.dart';
 import '../../notifications/schedule_manager.dart';
+import '../../widgets/cards/home_page_medication_card.dart';
 
 class CurrentMedicationPage extends StatefulWidget {
   final int elderlyId;

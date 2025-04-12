@@ -56,65 +56,65 @@ class ModalCloseButton extends StatelessWidget {
     );
   }
 }
-
-class CustomSpeedDial extends StatelessWidget {
-  final int elderlyId;
-  final Future<void> Function() navigateToAddMedication;
-  final Future<void> Function() navigateToAddActivity;
-  final Future<void> Function() navigateToViewAllMedication;
-
-  const CustomSpeedDial({
-    super.key,
-    required this.elderlyId,
-    required this.navigateToAddMedication,
-    required this.navigateToAddActivity,
-    required this.navigateToViewAllMedication,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SpeedDial(
-      backgroundColor: Colors.blue,
-      overlayColor: Colors.black,
-      overlayOpacity: 0.5,
-      elevation: 1,
-      spacing: 12,
-      spaceBetweenChildren: 10,
-      children: [
-        // Add Medication Button
-        SpeedDialChild(
-          child: const Icon(Icons.medication, color: Colors.white),
-          label: 'Add Medication',
-          backgroundColor: Colors.green,
-          onTap: navigateToAddMedication,
-        ),
-        // Add Activity Button
-        SpeedDialChild(
-          child: const Icon(Icons.directions_run, color: Colors.white),
-          label: 'Add Activity',
-          backgroundColor: Colors.orange,
-          onTap: navigateToAddActivity,
-        ),
-        // View All Medication Button
-        SpeedDialChild(
-          child: const Icon(Icons.list, color: Colors.white),
-          label: 'View All Medication',
-          backgroundColor: Colors.blueGrey,
-          onTap: navigateToViewAllMedication,
-        ),
-      ],
-      child: Text(
-        '+',
-        style: TextStyle(
-          fontFamily: 'Poppins',
-          fontWeight: FontWeight.bold,
-          fontSize: 20,
-          color: Colors.white,
-        ),
-      ),
-    );
-  }
-}
+//
+// class CustomSpeedDial extends StatelessWidget {
+//   final int elderlyId;
+//   final Future<void> Function() navigateToAddMedication;
+//   final Future<void> Function() navigateToAddActivity;
+//   final Future<void> Function() navigateToViewAllMedication;
+//
+//   const CustomSpeedDial({
+//     super.key,
+//     required this.elderlyId,
+//     required this.navigateToAddMedication,
+//     required this.navigateToAddActivity,
+//     required this.navigateToViewAllMedication,
+//   });
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return SpeedDial(
+//       backgroundColor: Colors.blue,
+//       overlayColor: Colors.black,
+//       overlayOpacity: 0.5,
+//       elevation: 1,
+//       spacing: 12,
+//       spaceBetweenChildren: 10,
+//       children: [
+//         // Add Medication Button
+//         SpeedDialChild(
+//           child: const Icon(Icons.medication, color: Colors.white),
+//           label: 'Add Medication',
+//           backgroundColor: Colors.green,
+//           onTap: navigateToAddMedication,
+//         ),
+//         // Add Activity Button
+//         SpeedDialChild(
+//           child: const Icon(Icons.directions_run, color: Colors.white),
+//           label: 'Add Activity',
+//           backgroundColor: Colors.orange,
+//           onTap: navigateToAddActivity,
+//         ),
+//         // View All Medication Button
+//         SpeedDialChild(
+//           child: const Icon(Icons.list, color: Colors.white),
+//           label: 'View All Medication',
+//           backgroundColor: Colors.blueGrey,
+//           onTap: navigateToViewAllMedication,
+//         ),
+//       ],
+//       child: Text(
+//         '+',
+//         style: TextStyle(
+//           fontFamily: 'Poppins',
+//           fontWeight: FontWeight.bold,
+//           fontSize: 20,
+//           color: Colors.white,
+//         ),
+//       ),
+//     );
+//   }
+// }
 
 class CustomPrimaryButton extends StatelessWidget {
   final VoidCallback onPressed;
