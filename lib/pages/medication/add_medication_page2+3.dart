@@ -16,7 +16,7 @@ class AddMedicationPage23 extends StatefulWidget {
     required this.elderlyId,
     required this.medicationId,
     required this.dosage,
-    required this.mealTiming // ✅ added
+    required this.mealTiming, // ✅ added
   });
 
   @override
