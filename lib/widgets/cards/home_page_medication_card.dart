@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:lottie/lottie.dart';
 
 class CustomMedicationCard extends StatelessWidget {
   final String name;
@@ -27,150 +26,112 @@ class CustomMedicationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final DateTime parsedTime = DateFormat('HH:mm:ss').parse(time);
-    final bool isMorning = parsedTime.hour >= 6 && parsedTime.hour < 18;
     final String formattedTime = DateFormat('hh:mm a').format(parsedTime);
 
-    final Color borderColor = isMorning ? Colors.orange.shade700 : Colors.indigo.shade700;
-    final Color cardBgColor = isMorning ? Colors.yellow.shade100 : Colors.indigo.shade50;
-    final IconData timeIcon = isMorning ? Icons.wb_sunny : Icons.nights_stay;
-
     final Map<String, dynamic> mealTimingStyles = {
-      "Before Meal": {"color": Colors.orange, "icon": Icons.fastfood},
-      "After Meal": {"color": Colors.green, "icon": Icons.check_circle},
-      "During Meal": {"color": Colors.purple, "icon": Icons.restaurant},
+      "Before_Meal": {
+        "color": const Color(0xFFFE814B),
+        "bg": const Color(0xFFFFF0EB),
+      },
+      "After_Meal": {
+        "color": const Color(0xFF6F5A07),
+        "bg": const Color(0xFFFDCB26),
+      },
+      "During_Meal": {
+        "color": const Color(0xFFA18FFF),
+        "bg": const Color(0xFFEDEBFF),
+      },
+      "No_Requirement": {
+        "color": const Color(0xFF9BB068),
+        "bg": const Color(0xFFE5EAD7),
+      },
     };
-    final Color mealTimingColor = mealTimingStyles[tagText]?["color"] ?? Colors.grey;
-    final IconData mealTimingIcon = mealTimingStyles[tagText]?["icon"] ?? Icons.info;
 
-    final Map<String, IconData> modeOfIntakeIcons = {
-      "Capsule": Icons.medication,
-      "Syrup": Icons.local_drink,
-      "Tablet": Icons.tablet,
-      "Injection": Icons.medical_services,
-      "Drops": Icons.water_drop,
-      "Cream/Ointment": Icons.healing,
-      "Inhaler": Icons.air,
-      "Suppository": Icons.bubble_chart,
-      "Patch": Icons.sticky_note_2,
+    final mealStyle = mealTimingStyles[tagText] ?? {
+      "color": const Color(0xFFB8B8B8),
+      "bg": const Color(0xFFEDEDED),
     };
-    final IconData modeIcon = modeOfIntakeIcons[modeOfIntake] ?? Icons.medication;
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          margin: const EdgeInsets.only(top: 30, left: 16, right: 16, bottom: 16),
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-          color: backgroundColor ?? cardBgColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFF4B3425), width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF6F3F1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.image, size: 32, color: Color(0xFF4B3425)),
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Icon box
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: borderColor.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(modeIcon, size: 36, color: borderColor),
-              ),
-              const SizedBox(width: 16),
-
-              // Details
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Medication name
                     Text(
-                      name,
+                      dosage,
                       style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
+                        fontSize: 14,
+                        color: Color(0xFF4B3425),
                       ),
                     ),
-                    const SizedBox(height: 8),
-
-                    // Dosage and Mode
-                    Text(
-                      '$dosage (${modeOfIntake.toUpperCase()})',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        color: Colors.black87,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    // Meal Timing
                     Row(
                       children: [
-                        Icon(mealTimingIcon, color: mealTimingColor, size: 20),
-                        const SizedBox(width: 6),
+                        const Icon(Icons.access_time, size: 16, color: Color(0xFF4B3425)),
+                        const SizedBox(width: 4),
                         Text(
-                          tagText,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: mealTimingColor,
-                            fontWeight: FontWeight.w500,
+                          formattedTime,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF4B3425),
                           ),
                         ),
                       ],
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-        ),
-
-        // Time Floating Above
-        Positioned(
-          top: 0,
-          left: 32,
-          right: 32,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: borderColor,
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(timeIcon, color: Colors.white, size: 20),
-                const SizedBox(width: 8),
+                const SizedBox(height: 6),
                 Text(
-                  formattedTime,
+                  name,
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF4B3425),
                   ),
                 ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: mealStyle["bg"],
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    tagText,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: mealStyle["color"],
+                    ),
+                  ),
+                )
               ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
