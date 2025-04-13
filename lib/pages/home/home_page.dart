@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:medicine_tracker/globals.dart';
@@ -85,7 +87,7 @@ class _HomePageState extends State<HomePage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-              Text('Failed to fetch medications for ${widget.elderlyId}')),
+                  Text('Failed to fetch medications for ${widget.elderlyId}')),
         );
       }
     } catch (e) {
@@ -128,6 +130,7 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     final dateToday = DateFormat('EEE, dd MMM').format(DateTime.now());
@@ -143,8 +146,8 @@ class _HomePageState extends State<HomePage> {
 
     // Combine "Today" and "Upcoming" medications, prioritizing "Today"
     final combinedMeds = [
-      ...todayMeds.take(3), // Take up to 3 "Today" medications
-      ...upcomingMeds.take(3 - todayMeds.length) // Fill remaining slots with "Upcoming"
+      ...todayMeds.take(3),
+      ...upcomingMeds.take(max(0, 3 - todayMeds.length))
     ];
 
     return Scaffold(
@@ -157,7 +160,8 @@ class _HomePageState extends State<HomePage> {
             backgroundColor: Colors.grey.shade100,
             body: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -182,34 +186,53 @@ class _HomePageState extends State<HomePage> {
                     const SizedBox(height: 16),
 
                     // Cards Section
-                    Expanded(
+// Cards Section
+                    Flexible(
                       child: SingleChildScrollView(
-                        physics: const NeverScrollableScrollPhysics(), // Disable scrolling
+                        physics: const NeverScrollableScrollPhysics(),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Today's Medication Cards
+                            // === Today Section ===
+                            const Text(
+                              "Today",
+                              style: TextStyle(
+                                  fontSize: 20, fontWeight: FontWeight.bold),
+                            ),
+                            const SizedBox(height: 10),
                             if (todayMeds.isNotEmpty) ...[
-                              const Text(
-                                "Today",
-                                style: TextStyle(
-                                    fontSize: 20, fontWeight: FontWeight.bold),
+                              ...todayMeds.take(3).map((med) =>
+                                  CustomMedicationCard(
+                                    name: med['medication_name'] ?? 'Unknown',
+                                    dosage: med['dosage'] ?? 'N/A',
+                                    modeOfIntake:
+                                        med['mode_of_intake'] ?? 'N/A',
+                                    time: med['scheduled_time'] ?? 'N/A',
+                                    tagText: med['mealTiming'] ?? 'Before eat',
+                                    imageUrl: med['image_url'] ?? '',
+                                  )),
+                            ] else ...[
+                              Center(
+                                child: Column(
+                                  children: const [
+                                    Icon(Icons.sentiment_satisfied_alt,
+                                        size: 48, color: Colors.grey),
+                                    SizedBox(height: 10),
+                                    Text(
+                                      'No medicines for today',
+                                      style: TextStyle(
+                                          fontSize: 16, color: Colors.grey),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              const SizedBox(height: 10),
-                              ...todayMeds.take(3).map((med) => CustomMedicationCard(
-                                name: med['medication_name'] ?? 'Unknown',
-                                dosage: med['dosage'] ?? 'N/A',
-                                modeOfIntake: med['mode_of_intake'] ?? 'N/A',
-                                time: med['scheduled_time'] ?? 'N/A',
-                                tagText: med['mealTiming'] ?? 'Before eat',
-                                imageUrl: med['image_url'] ?? '',
-                              )),
                             ],
 
-                            // Upcoming Medication Cards
-                            if (upcomingMeds.isNotEmpty &&
-                                combinedMeds.length > todayMeds.length) ...[
-                              const SizedBox(height: 20),
+                            const SizedBox(height: 24),
+
+                            // === Upcoming Section ===
+                            if (todayMeds.length < 3 &&
+                                upcomingMeds.isNotEmpty) ...[
                               const Text(
                                 "Upcoming",
                                 style: TextStyle(
@@ -219,14 +242,38 @@ class _HomePageState extends State<HomePage> {
                               ...upcomingMeds
                                   .take(3 - todayMeds.length)
                                   .map((med) => CustomMedicationCard(
-                                name: med['medication_name'] ?? 'Unknown',
-                                dosage: med['dosage'] ?? 'N/A',
-                                modeOfIntake:
-                                med['mode_of_intake'] ?? 'N/A',
-                                time: med['scheduled_time'] ?? 'N/A',
-                                tagText: med['mealTiming'] ?? 'Before eat',
-                                imageUrl: med['image_url'] ?? '',
-                              )),
+                                        name:
+                                            med['medication_name'] ?? 'Unknown',
+                                        dosage: med['dosage'] ?? 'N/A',
+                                        modeOfIntake:
+                                            med['mode_of_intake'] ?? 'N/A',
+                                        time: med['scheduled_time'] ?? 'N/A',
+                                        tagText:
+                                            med['mealTiming'] ?? 'Before eat',
+                                        imageUrl: med['image_url'] ?? '',
+                                      )),
+                            ] else if (todayMeds.length < 3 &&
+                                upcomingMeds.isEmpty) ...[
+                              const Text(
+                                "Upcoming",
+                                style: TextStyle(
+                                    fontSize: 20, fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(height: 10),
+                              Center(
+                                child: Column(
+                                  children: const [
+                                    Icon(Icons.schedule_outlined,
+                                        size: 48, color: Colors.grey),
+                                    SizedBox(height: 10),
+                                    Text(
+                                      'No upcoming medicines',
+                                      style: TextStyle(
+                                          fontSize: 16, color: Colors.grey),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ],
                           ],
                         ),
@@ -256,6 +303,7 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+
   // Function to determine if the medication is upcoming based on day of the week
   bool _isUpcomingMed(String scheduledDay, String todayWeekday) {
     List<String> weekdays = [
