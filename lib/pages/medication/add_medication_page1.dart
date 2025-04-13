@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'dart:convert';
 import 'package:medicine_tracker/pages/medication/add_medication_page2+3.dart';
 
+import '../../services/database_helper.dart';
 import '../../widgets/buttons/custom_buttons.dart';
 import '../../widgets/custom_medication_form.dart';
 import '../../widgets/options/custom_questions.dart';
@@ -21,10 +25,51 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController dosageController = TextEditingController();
   final TextEditingController intakeInstructionsController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController modeOfIntakeController = TextEditingController();
 
   String mealTiming = 'No_Requirement';
+  String? _imagePath; // To store the selected image path
+  final ImagePicker _picker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    // Load the saved image path for the medication name (if it exists)
+    _loadImagePath();
+  }
+
+  Future<void> _pickImage() async {
+    final pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+
+    if (pickedFile != null) {
+      final imagePath = pickedFile.path;
+
+      // Save the image path to SQLite for the entered medication name
+      if (nameController.text.isNotEmpty) {
+        await MedicationDatabaseHelper().insertMedication(
+          nameController.text,
+          imagePath,
+        );
+      }
+
+      setState(() {
+        _imagePath = imagePath;
+      });
+    }
+  }
+
+  Future<void> _loadImagePath() async {
+    // Load the image path for the entered medication name
+    if (nameController.text.isNotEmpty) {
+      final savedImagePath =
+      await MedicationDatabaseHelper().getImagePath(nameController.text);
+
+      setState(() {
+        _imagePath = savedImagePath;
+      });
+    }
+  }
 
   void _goToNextPage() async {
     if (_formKey.currentState!.validate()) {
@@ -44,6 +89,14 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
       if (response.statusCode == 201) {
         final medicationData = jsonDecode(response.body);
         final medicationId = medicationData['medication_id'];
+
+        // Save the image path in SQLite for the medication
+        if (_imagePath != null) {
+          await MedicationDatabaseHelper().insertMedication(
+            nameController.text,
+            _imagePath!,
+          );
+        }
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Medication created, proceed to step 2')),
@@ -102,18 +155,19 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
                   label: 'Medicine Name',
                   hint: 'Paracetamol',
                   validator: (value) =>
-                      value!.isEmpty ? 'Please enter medication name' : null,
+                  value!.isEmpty ? 'Please enter medication name' : null,
+
                 ),
-                SizedBox(height: 16),
-                Text(
+                const SizedBox(height: 16),
+                const Text(
                   'Form of Medicine',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.normal,
                     color: Colors.black,
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 CustomMedicationFormCard(
                   formOptions: [
                     {
@@ -152,24 +206,56 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
                       "label": "Patch",
                       "imagePath": "assets/images/patch.jpg",
                     }
-                    // Add more forms here if needed
                   ],
                   formController: modeOfIntakeController,
                   dosageController: dosageController,
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 MealTimingSelector(
                   selectedOption: mealTiming,
                   onChanged: (val) => setState(() => mealTiming = val),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 TextFormField(
                   controller: intakeInstructionsController,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     labelText: 'Intake Instructions (Optional)',
                   ),
                 ),
-                SizedBox(height: 32),
+                const SizedBox(height: 16),
+
+                // 🔹 Image Picker Section
+                const Text(
+                  'Medication Image (Optional)',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (_imagePath != null)
+                  Image.file(
+                    File(_imagePath!),
+                    width: double.infinity,
+                    height: 200,
+                    fit: BoxFit.cover,
+                  )
+                else
+                  Container(
+                    width: double.infinity,
+                    height: 200,
+                    color: Colors.grey[300],
+                    child: const Center(
+                      child: Text('No image selected'),
+                    ),
+                  ),
+                const SizedBox(height: 8),
+                ElevatedButton(
+                  onPressed: _pickImage,
+                  child: const Text('Pick Image'),
+                ),
+
+                const SizedBox(height: 32),
                 Align(
                   alignment: Alignment.bottomRight,
                   child: CustomPrimaryButton(

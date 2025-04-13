@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -6,6 +7,7 @@ import 'package:medicine_tracker/globals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
+import '../../services/database_helper.dart';
 import '../../widgets/buttons/send_otp_button.dart';
 import '../../widgets/buttons/view_more.dart';
 import '../history/medication_history_calendar.dart';
@@ -35,6 +37,14 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     fetchMedications();
+  }
+
+  Future<List> _loadMedicationsWithImages() async {
+    for (var med in medications) {
+      final imagePath = await MedicationDatabaseHelper().getImagePath(med['medication_name']);
+      med['image_path'] = imagePath; // Add the image path to the medication object
+    }
+    return medications;
   }
 
   Future<void> fetchMedications() async {
@@ -74,6 +84,7 @@ class _HomePageState extends State<HomePage> {
           setState(() => medications = []);
         } else {
           setState(() => medications = data);
+          await _loadMedicationsWithImages(); // Load images for medications
         }
       } else if (response.statusCode == 404) {
         print(
@@ -87,7 +98,7 @@ class _HomePageState extends State<HomePage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
               content:
-                  Text('Failed to fetch medications for ${widget.elderlyId}')),
+              Text('Failed to fetch medications for ${widget.elderlyId}')),
         );
       }
     } catch (e) {
@@ -161,7 +172,7 @@ class _HomePageState extends State<HomePage> {
             body: SafeArea(
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -186,7 +197,6 @@ class _HomePageState extends State<HomePage> {
                     const SizedBox(height: 16),
 
                     // Cards Section
-// Cards Section
                     Flexible(
                       child: SingleChildScrollView(
                         physics: const NeverScrollableScrollPhysics(),
@@ -206,10 +216,10 @@ class _HomePageState extends State<HomePage> {
                                     name: med['medication_name'] ?? 'Unknown',
                                     dosage: med['dosage'] ?? 'N/A',
                                     modeOfIntake:
-                                        med['mode_of_intake'] ?? 'N/A',
+                                    med['mode_of_intake'] ?? 'N/A',
                                     time: med['scheduled_time'] ?? 'N/A',
                                     tagText: med['mealTiming'] ?? 'Before eat',
-                                    imageUrl: med['image_url'] ?? '',
+                                    imageUrl: med['image_path'], // Use local image path
                                   )),
                             ] else ...[
                               Center(
@@ -242,16 +252,16 @@ class _HomePageState extends State<HomePage> {
                               ...upcomingMeds
                                   .take(3 - todayMeds.length)
                                   .map((med) => CustomMedicationCard(
-                                        name:
-                                            med['medication_name'] ?? 'Unknown',
-                                        dosage: med['dosage'] ?? 'N/A',
-                                        modeOfIntake:
-                                            med['mode_of_intake'] ?? 'N/A',
-                                        time: med['scheduled_time'] ?? 'N/A',
-                                        tagText:
-                                            med['mealTiming'] ?? 'Before eat',
-                                        imageUrl: med['image_url'] ?? '',
-                                      )),
+                                name:
+                                med['medication_name'] ?? 'Unknown',
+                                dosage: med['dosage'] ?? 'N/A',
+                                modeOfIntake:
+                                med['mode_of_intake'] ?? 'N/A',
+                                time: med['scheduled_time'] ?? 'N/A',
+                                tagText:
+                                med['mealTiming'] ?? 'Before eat',
+                                imageUrl: med['image_path'], // Use local image path
+                              )),
                             ] else if (todayMeds.length < 3 &&
                                 upcomingMeds.isEmpty) ...[
                               const Text(

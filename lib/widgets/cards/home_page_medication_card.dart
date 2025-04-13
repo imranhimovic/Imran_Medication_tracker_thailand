@@ -1,14 +1,13 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:lottie/lottie.dart';
 
 class CustomMedicationCard extends StatelessWidget {
   final String name;
   final String dosage;
   final String time;
   final String tagText;
-  final String? assetImage;
-  final String? imageUrl;
+  final String? imageUrl; // Local image path
   final String modeOfIntake;
   final Color? backgroundColor;
 
@@ -20,49 +19,30 @@ class CustomMedicationCard extends StatelessWidget {
     this.tagText = "Before Meal",
     this.imageUrl,
     this.backgroundColor,
-    this.assetImage,
     required this.modeOfIntake,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Parse and format the time
     final DateTime parsedTime = DateFormat('HH:mm:ss').parse(time);
     final bool isMorning = parsedTime.hour >= 6 && parsedTime.hour < 18;
     final String formattedTime = DateFormat('hh:mm a').format(parsedTime);
 
+    // Colors based on time of day
     final Color borderColor = isMorning ? Colors.orange.shade700 : Colors.indigo.shade700;
     final Color cardBgColor = isMorning ? Colors.yellow.shade100 : Colors.indigo.shade50;
     final IconData timeIcon = isMorning ? Icons.wb_sunny : Icons.nights_stay;
 
-    final Map<String, dynamic> mealTimingStyles = {
-      "Before Meal": {"color": Colors.orange, "icon": Icons.fastfood},
-      "After Meal": {"color": Colors.green, "icon": Icons.check_circle},
-      "During Meal": {"color": Colors.purple, "icon": Icons.restaurant},
-    };
-    final Color mealTimingColor = mealTimingStyles[tagText]?["color"] ?? Colors.grey;
-    final IconData mealTimingIcon = mealTimingStyles[tagText]?["icon"] ?? Icons.info;
-
-    final Map<String, IconData> modeOfIntakeIcons = {
-      "Capsule": Icons.medication,
-      "Syrup": Icons.local_drink,
-      "Tablet": Icons.tablet,
-      "Injection": Icons.medical_services,
-      "Drops": Icons.water_drop,
-      "Cream/Ointment": Icons.healing,
-      "Inhaler": Icons.air,
-      "Suppository": Icons.bubble_chart,
-      "Patch": Icons.sticky_note_2,
-    };
-    final IconData modeIcon = modeOfIntakeIcons[modeOfIntake] ?? Icons.medication;
-
     return Stack(
       clipBehavior: Clip.none,
       children: [
+        // Main Card
         Container(
           margin: const EdgeInsets.only(top: 30, left: 16, right: 16, bottom: 16),
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-          color: backgroundColor ?? cardBgColor,
+            color: backgroundColor ?? cardBgColor,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: borderColor, width: 2),
             boxShadow: [
@@ -76,34 +56,42 @@ class CustomMedicationCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Icon box
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: borderColor.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(12),
+              // Image Section
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: imageUrl != null && imageUrl!.isNotEmpty
+                    ? Image.file(
+                  File(imageUrl!), // Display the local image
+                  width: 75,
+                  height: 75,
+                  fit: BoxFit.cover,
+                )
+                    : Container(
+                  width: 75,
+                  height: 75,
+                  color: Colors.grey[300],
+                  child: const Icon(Icons.image, size: 40, color: Colors.grey),
                 ),
-                child: Icon(modeIcon, size: 36, color: borderColor),
               ),
               const SizedBox(width: 16),
 
-              // Details
+              // Details Section
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Medication name
+                    // Medication Name
                     Text(
                       name,
                       style: const TextStyle(
                         fontSize: 20,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.bold,
                         color: Colors.black,
                       ),
                     ),
                     const SizedBox(height: 8),
 
-                    // Dosage and Mode
+                    // Dosage and Mode of Intake
                     Text(
                       '$dosage (${modeOfIntake.toUpperCase()})',
                       style: const TextStyle(
@@ -114,19 +102,12 @@ class CustomMedicationCard extends StatelessWidget {
                     const SizedBox(height: 8),
 
                     // Meal Timing
-                    Row(
-                      children: [
-                        Icon(mealTimingIcon, color: mealTimingColor, size: 20),
-                        const SizedBox(width: 6),
-                        Text(
-                          tagText,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: mealTimingColor,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      tagText,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.black54,
+                      ),
                     ),
                   ],
                 ),
