@@ -3,7 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../widgets/cards/custom_cards.dart';
-import '../../widgets/buttons/custom_buttons.dart';
+import '../../widgets/buttons/missed_switcher_header.dart';
+import '../medication/missed_medication_page.dart';
 
 class MissedActivityPage extends StatefulWidget {
   final int elderlyId;
@@ -122,113 +123,77 @@ class _MissedActivityPageState extends State<MissedActivityPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 48, 16, 12),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(12),
-              topRight: Radius.circular(12),
-              bottomLeft: Radius.circular(24),
-              bottomRight: Radius.circular(24),
-            ),
-          ),
+    return Scaffold(
+      backgroundColor: Colors.grey.shade100,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const BackButton(color: Colors.black),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 8),
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+              const Text(
+                'Missed Activities',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
                 ),
               ),
-              const SizedBox(height: 12),
-              const Center(
-                child: Text(
-                  'Missed Activities',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : missedActivities.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'No missed activities.',
-                                style: TextStyle(color: Colors.black),
-                              ),
-                            )
-                          : ListView.separated(
-                              itemCount: missedActivities.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 1),
-                              itemBuilder: (context, index) {
-                                final act = missedActivities[index];
-
-                                // Extract correct history ID
-                                final historyId = act['bp_history_id'] ??
-                                    act['bs_history_id'];
-
-                                if (historyId == null || historyId is! int) {
-                                  print(
-                                      '⚠️ Missing valid history ID for entry at index $index: $act');
-                                  return const SizedBox();
-                                }
-
-                                // Parse combined date and time
-                                DateTime? dt;
-                                try {
-                                  final start =
-                                      act['start_date']; // e.g., "2025-04-08"
-                                  final time =
-                                      act['scheduled_time']; // e.g., "17:36:00"
-                                  dt = DateTime.parse('$start $time');
-                                } catch (e) {
-                                  print(
-                                      '⚠️ Error parsing datetime for $act → $e');
-                                }
-
-                                return Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom: index == missedActivities.length - 1
-                                        ? 0
-                                        : 0.1,
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      MissedActivityCard(
-                                        activityType:
-                                            act['activity_type'] ?? 'Unknown',
-                                        time: act['scheduled_time'] ?? 'N/A',
-                                        date: act['start_date'] ?? '',
-                                        historyId: historyId,
-                                        onPerformed:
-                                            null, // Read-only in past_activity
-                                      ),
-                                      const SizedBox(height: 6),
-                                    ],
-                                  ),
-                                );
-                              }),
-                ),
-              ),
-              const SizedBox(height: 8),
-              ModalCloseButton(onPressed: () => Navigator.pop(context)),
               const SizedBox(height: 16),
+              MissedSwitcherHeader(
+                isMedication: false,
+                onTapMedication: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          MissedMedicationPage(elderlyId: widget.elderlyId),
+                    ),
+                  );
+                },
+                onTapActivity: () {}, // already here
+              ),
+              const SizedBox(height: 20),
+              Expanded(
+                child: isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : missedActivities.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'No missed activities.',
+                              style: TextStyle(color: Colors.black),
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: missedActivities.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 8),
+                            itemBuilder: (context, index) {
+                              final act = missedActivities[index];
+                              final historyId =
+                                  act['bp_history_id'] ?? act['bs_history_id'];
+
+                              if (historyId == null || historyId is! int) {
+                                print(
+                                    '⚠️ Missing valid history ID for entry at index $index: $act');
+                                return const SizedBox();
+                              }
+
+                              return MissedActivityCard(
+                                activityType: act['activity_type'] ?? 'Unknown',
+                                time: act['scheduled_time'] ?? 'N/A',
+                                date: act['start_date'] ?? '',
+                                historyId: historyId,
+                                onPerformed: null, // Read-only here
+                              );
+                            },
+                          ),
+              ),
             ],
           ),
         ),
