@@ -36,7 +36,9 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
         final Map<String, dynamic> summary = data['summary'];
 
         setState(() {
-          dailyDisciplinePercent = summary.map((key, value) => MapEntry(DateTime.parse(key), value));
+          dailyDisciplinePercent = summary.map(
+                (key, value) => MapEntry(DateTime.parse(key).toUtc(), value),
+          );
         });
       } else {
         print('Failed to fetch summary: ${response.statusCode}');
@@ -46,33 +48,32 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
     }
   }
 
-  Widget buildDateCell(DateTime date, int? percent, {bool isToday = false, bool isSelected = false}) {
-    Color bgColor;
-    if (percent == null) {
-      bgColor = const Color(0xFFF7F4F2);
-    } else if (percent == 100) {
-      bgColor = const Color(0xFF9FCB7C); // Taken on time
-    } else if (percent >= 50) {
-      bgColor = const Color(0xFFFFD966); // Some missed
-    } else {
-      bgColor = const Color(0xFFFF8040); // Missed all
+  Widget buildDateCell(DateTime date, int? percent, {bool isToday = false}) {
+    Color? bgColor;
+    if (percent == 100) {
+      bgColor = const Color(0xFF9BB068); // Taken
+    } else if (percent != null && percent >= 50) {
+      bgColor = const Color(0xFFFFCE5C); // Some missed
+    } else if (percent != null && percent < 50) {
+      bgColor = const Color(0xFFFE814B); // Missed
     }
 
     return Container(
-      margin: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(6),
-        border: isToday || isSelected
-            ? Border.all(color: const Color(0xFF4B3425), width: isToday ? 2 : 1.2)
-            : null,
-      ),
+      margin: const EdgeInsets.all(2),
+      width: 45,
+      height: 45,
       alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: bgColor ?? const Color(0xFFF7F4F2),
+        borderRadius: BorderRadius.circular(8),
+        border: isToday ? Border.all(color: Color(0xFF4B3425), width: 2) : null,
+      ),
       child: Text(
         '${date.day}',
-        style: const TextStyle(
-          color: Color(0xFF4B3425),
-          fontWeight: FontWeight.w500,
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: isToday ? FontWeight.w900 : FontWeight.w500,
+          color: const Color(0xFF4B3425),
         ),
       ),
     );
@@ -80,59 +81,49 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
 
   @override
   Widget build(BuildContext context) {
-    String monthAndYear = DateFormat('MMMM yyyy').format(_focusedDate);
+    String monthAndYear = DateFormat('MMM, yyyy').format(_focusedDate);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F4F2),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.fromLTRB(30, 20, 30, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // Header
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Calendar',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: Color(0xFF4B3425),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        monthAndYear,
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF4B3425),
-                        ),
-                      ),
-                    ],
+                  const Text(
+                    'Calendar',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF4B3425),
+                    ),
                   ),
-                  TextButton(
-                    onPressed: () {
-                      setState(() {
-                        _focusedDate = DateTime.now();
-                        _selectedDate = DateTime.now();
-                      });
-                    },
-                    child: const Text('Today', style: TextStyle(color: Color(0xFF4B3425))),
-                  )
+                  const SizedBox(height: 6),
+                  Text(
+                    monthAndYear,
+                    style: const TextStyle(
+                      fontSize: 48,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF4B3425),
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
+
+              // Calendar
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
                   border: Border.all(color: Color(0xFF4B3425), width: 1),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                 ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 child: TableCalendar(
                   firstDay: DateTime.utc(2020, 1, 1),
                   lastDay: DateTime.utc(2030, 12, 31),
@@ -143,7 +134,6 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
                       _selectedDate = selectedDay;
                       _focusedDate = focusedDay;
                     });
-
                     Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -161,56 +151,43 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
                   },
                   headerVisible: false,
                   daysOfWeekStyle: const DaysOfWeekStyle(
-                    weekdayStyle: TextStyle(color: Color(0xFF4B3425), fontWeight: FontWeight.bold),
-                    weekendStyle: TextStyle(color: Color(0xFF4B3425), fontWeight: FontWeight.bold),
+                    weekdayStyle: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF4B3425),
+                    ),
+                    weekendStyle: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF4B3425),
+                    ),
                   ),
-                  calendarStyle: CalendarStyle(
-                    todayDecoration: BoxDecoration(
-                      color: const Color(0xFFF7F4F2),
-                      border: Border.all(color: Color(0xFF4B3425), width: 2),
-                      shape: BoxShape.rectangle,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    selectedDecoration: BoxDecoration(
-                      border: Border.all(color: Color(0xFF4B3425), width: 1.2),
-                      shape: BoxShape.rectangle,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    defaultDecoration: BoxDecoration(
-                      color: Color(0xFFF7F4F2),
-                      shape: BoxShape.rectangle,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    weekendDecoration: BoxDecoration(
-                      color: Color(0xFFF7F4F2),
-                      shape: BoxShape.rectangle,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    outsideDecoration: BoxDecoration(
-                      color: Colors.transparent,
-                      shape: BoxShape.rectangle,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
+                  calendarStyle: const CalendarStyle(
+                    todayDecoration: BoxDecoration(color: Colors.transparent),
+                    selectedDecoration: BoxDecoration(color: Colors.transparent),
+                    defaultDecoration: BoxDecoration(color: Colors.transparent),
+                    weekendDecoration: BoxDecoration(color: Colors.transparent),
+                    outsideDecoration: BoxDecoration(color: Colors.transparent),
                   ),
                   calendarBuilders: CalendarBuilders(
-                    defaultBuilder: (context, date, _) => buildDateCell(date, dailyDisciplinePercent[DateTime.utc(date.year, date.month, date.day)]),
-                    todayBuilder: (context, date, _) => buildDateCell(date, dailyDisciplinePercent[DateTime.utc(date.year, date.month, date.day)], isToday: true),
-                    selectedBuilder: (context, date, _) => buildDateCell(date, dailyDisciplinePercent[DateTime.utc(date.year, date.month, date.day)], isSelected: true),
+                    defaultBuilder: (context, date, _) =>
+                        buildDateCell(date.toUtc(), dailyDisciplinePercent[DateTime.utc(date.year, date.month, date.day)]),
+                    todayBuilder: (context, date, _) =>
+                        buildDateCell(date.toUtc(), dailyDisciplinePercent[DateTime.utc(date.year, date.month, date.day)], isToday: true),
+                    selectedBuilder: (context, date, _) =>
+                        buildDateCell(date.toUtc(), dailyDisciplinePercent[DateTime.utc(date.year, date.month, date.day)], isToday: true),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              const Text(
-                'Select a date to view medication history',
-                style: TextStyle(fontSize: 16, color: Color(0xFF4B3425)),
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
+
+              // Legend
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: const [
-                  _LegendItem(color: Color(0xFF9FCB7C), label: 'Taken'),
-                  _LegendItem(color: Color(0xFFFFD966), label: 'Some Missed'),
-                  _LegendItem(color: Color(0xFFFF8040), label: 'Missed'),
+                  _LegendItem(color: Color(0xFF9BB068), label: 'Taken'),
+                  _LegendItem(color: Color(0xFFFFCE5C), label: 'Some Missed'),
+                  _LegendItem(color: Color(0xFFFE814B), label: 'Missed'),
                 ],
               ),
             ],
@@ -240,7 +217,14 @@ class _LegendItem extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(label, style: const TextStyle(color: Color(0xFF4B3425))),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF4B3425),
+          ),
+        ),
       ],
     );
   }
