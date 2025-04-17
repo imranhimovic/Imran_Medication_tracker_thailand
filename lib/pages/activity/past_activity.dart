@@ -155,8 +155,8 @@ class _PastActivityPageState extends State<PastActivityPage> {
                                 padding: EdgeInsets.only(
                                   top: MediaQuery.of(context).padding.top + 20,
                                 ),
-                                child: MissedActivityPage(
-                                    elderlyId: widget.elderlyId),
+                                // child: MissedActivityPage(
+                                //   elderlyId: widget.elderlyId),
                               ),
                             );
                           },
