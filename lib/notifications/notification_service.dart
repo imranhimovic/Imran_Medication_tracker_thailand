@@ -66,8 +66,13 @@ class NotificationService {
     // make payload
     final popupPayload = await buildPayloadFromScheduleIds(ids);
     print("Popup payload: $popupPayload");
+    int i = 0;
+    while (navigatorKey.currentState == null && i < 10) {
+      await Future.delayed(Duration(milliseconds: 50));
+      print("Waiting for navigatorKey.currentState to be initialized... $i");
+      i++;
+    }
     final result = await navigatorKey.currentState!.push(
-    
       MaterialPageRoute(
         builder: (_) => MedicationReminderPopup(payload: popupPayload),
       ),
@@ -82,12 +87,15 @@ class NotificationService {
         switch (remindingType) {
           // temporary
           case 'Blood Pressure':
-            bodyPayload =
-                formatPayload(id, result['note'], systolic: result['systolic'] , diastolic: result['diastolic'], pulse: result['pulse']);
+            bodyPayload = formatPayload(id, result['note'],
+                systolic: result['systolic'],
+                diastolic: result['diastolic'],
+                pulse: result['pulse']);
             url = 'http://54.254.89.173:80/api/activity_history/blood_pressure';
             break;
           case 'Blood Sugar Level':
-            bodyPayload = formatPayload(id, result['note'], sugarLevel: result['sugar']);
+            bodyPayload =
+                formatPayload(id, result['note'], sugarLevel: result['sugar']);
             url = 'http://54.254.89.173:80/api/activity_history/blood_sugar';
             break;
           default:
@@ -231,7 +239,7 @@ class NotificationService {
       'snoozeCount': snoozeCount,
     });
 
-    // final String iconName = getIconFromBody(body);   
+    // final String iconName = getIconFromBody(body);
 
     final List<String> lines = body
         .split('\n'); // depends it could have one line or two line split by \n
