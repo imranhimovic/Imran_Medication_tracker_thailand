@@ -140,9 +140,9 @@ class MealTimingSelector extends StatelessWidget {
             height: 45,
             decoration: BoxDecoration(
               color:
-                  selectedOption == "None" ? Colors.blue : Colors.transparent,
+                  selectedOption == "None" ? Colors.brown : Colors.transparent,
               border: Border.all(
-                color: selectedOption == "None" ? Colors.blue : Colors.grey,
+                color: selectedOption == "None" ? Colors.brown : Colors.grey,
                 width: 1.5,
               ),
               borderRadius: BorderRadius.circular(8),
