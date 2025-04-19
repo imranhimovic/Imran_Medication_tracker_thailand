@@ -86,76 +86,71 @@ class _LoginPageState extends State<LoginPage> {
         ),
         backgroundColor: Colors.brown,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Expanded(
-          child: Column(
-            children: [
-              SizedBox(height: 50),
-              Text(
-                'Login to your account',
-                style: TextStyle(
-                  fontSize: 24, // Bigger font size
-                  fontWeight: FontWeight.bold, // Bold text
-                  color: Colors.brown, // Brown color for text
-                ),
-                textAlign: TextAlign.center, // Center align the text
-              ),
-              const SizedBox(height: 30),
-              Text(
-                'Enter phone number',
-                style: TextStyle(
-                  fontSize: 16, // Adjust font size as needed
-                  color: Colors.black, // Adjust color as needed
-                ),
-                textAlign: TextAlign.left, // Align text to the left
-              ),
-              const SizedBox(height: 16),
-              TelephoneInput(
-                controller: phoneController,
-                placeholder: '08X-XXX-XXXX',
-                isInvalid: isPhoneInvalid, // Pass the isPhoneInvalid state
-              ),
-              const SizedBox(height: 32),
-              StyledButton(
-                text: 'Request OTP',
-                onPressed: requestOtp,
-                isLoading: isLoading,
-              ),
-              const SizedBox(height: 16),
-              Center(
-                child: TextButton(
-                  onPressed: () {
-                    // Navigate to the RegisterPage
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => PhoneInputPage()),
-                    );
-                  },
-                  child: Text.rich(
-                    TextSpan(
-                      text: "Don't have an account? ", // Regular text
-                      style: const TextStyle(
-                        color: Colors.brown, // Brown color for the entire text
-                        fontSize: 16, // Font size for the text
-                      ),
-                      children: [
+      body: Column(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                  SizedBox(height: 50),
+                  Text(
+                    'Login to your account',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.brown,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 30),
+                  Text(
+                    'Enter phone number',
+                    style: TextStyle(fontSize: 16, color: Colors.black),
+                    textAlign: TextAlign.left,
+                  ),
+                  SizedBox(height: 16),
+                  TelephoneInput(
+                    controller: phoneController,
+                    placeholder: '08X-XXX-XXXX',
+                    isInvalid: isPhoneInvalid, // ← if you’re using validation
+                  ),
+                  SizedBox(height: 32),
+                  StyledButton(
+                    text: 'Request OTP',
+                    onPressed: requestOtp,
+                    isLoading: isLoading,
+                  ),
+                  SizedBox(height: 16),
+                  Center(
+                    child: TextButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => PhoneInputPage()),
+                        );
+                      },
+                      child: Text.rich(
                         TextSpan(
-                          text: 'Sign up', // Bold "Sign up" part
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold, // Bold font weight
-                          ),
+                          text: "Don't have an account? ",
+                          style: TextStyle(color: Colors.brown, fontSize: 16),
+                          children: [
+                            TextSpan(
+                              text: 'Sign up',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
 }
-
