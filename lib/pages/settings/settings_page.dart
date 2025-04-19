@@ -111,9 +111,10 @@ class _SettingsPageState extends State<SettingsPage> {
     return Scaffold(
       backgroundColor: const Color(0xFF795548),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
-          child: ListView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
                 'Settings Page',
@@ -124,7 +125,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               const SizedBox(height: 16),
-
 
               // Image Card Styled
               Card(
@@ -138,24 +138,22 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       const SizedBox(height: 12),
                       Center(
                         child: ClipOval(
-                          child: ClipOval(
-                            child: _imagePath != null
-                                ? Image.file(
-                              File(_imagePath!),
-                              width: 160,
-                              height: 160,
-                              fit: BoxFit.cover,
-                            )
-                                : Container(
-                              width: 160,
-                              height: 160,
-                              color: Colors.grey[300],
-                              child: const Icon(Icons.person, size: 80, color: Colors.white70),
-                            ),
+                          child: _imagePath != null
+                              ? Image.file(
+                            File(_imagePath!),
+                            width: 160,
+                            height: 160,
+                            fit: BoxFit.cover,
+                          )
+                              : Container(
+                            width: 160,
+                            height: 160,
+                            color: Colors.grey[300],
+                            child: const Icon(
+                                Icons.person, size: 80, color: Colors.white70),
                           ),
                         ),
                       ),
@@ -164,11 +162,14 @@ class _SettingsPageState extends State<SettingsPage> {
                         child: Padding(
                           padding: const EdgeInsets.all(8.0),
                           child: Card(
-                              color: Colors.white,
-                              child: Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Heading1(text: 'Khun ${widget.elderlyFirstName} ${widget.elderlyLastName}'),
-                              )),
+                            color: Colors.white,
+                            child: Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Heading1(text: 'Khun ${widget
+                                  .elderlyFirstName} ${widget
+                                  .elderlyLastName}'),
+                            ),
+                          ),
                         ),
                       ),
                       SizedBox(
@@ -182,7 +183,8 @@ class _SettingsPageState extends State<SettingsPage> {
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           onPressed: () => _showImageSourceSelector(context),
-                          icon: const Icon(Icons.camera_alt, color: Colors.white),
+                          icon: const Icon(Icons.camera_alt,
+                              color: Colors.white),
                           label: const Text(
                             'Add Image',
                             style: TextStyle(color: Colors.white),
@@ -205,7 +207,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 elevation: 4,
                 child: ListTile(
                   leading: const Icon(Icons.logout, color: Colors.black87),
-                  title: const Text('Logout', style: TextStyle(color: Colors.black87)),
+                  title: const Text(
+                      'Logout', style: TextStyle(color: Colors.black87)),
                   onTap: () => _logout(context),
                 ),
               ),
@@ -214,5 +217,4 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
       ),
     );
-  }
-}
+  }}
