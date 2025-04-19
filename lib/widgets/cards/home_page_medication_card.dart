@@ -1,13 +1,14 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:marquee/marquee.dart';
 
 class CustomMedicationCard extends StatelessWidget {
   final String name;
   final String dosage;
   final String time;
   final String tagText;
-  final String? assetImage;
-  final String? imageUrl;
+  final String? imageUrl; // Local image path
   final String modeOfIntake;
   final Color? backgroundColor;
 
@@ -16,10 +17,9 @@ class CustomMedicationCard extends StatelessWidget {
     required this.name,
     required this.dosage,
     required this.time,
-    this.tagText = "Before Meal",
+    this.tagText = "Before_Meal",
     this.imageUrl,
     this.backgroundColor,
-    this.assetImage,
     required this.modeOfIntake,
   });
 
@@ -64,26 +64,35 @@ class CustomMedicationCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 104,
+            height: 104,
             decoration: BoxDecoration(
               color: const Color(0xFFF6F3F1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.image, size: 32, color: Color(0xFF4B3425)),
+            child: imageUrl != null && imageUrl!.isNotEmpty
+                ? ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.file(
+                File(imageUrl!),
+                fit: BoxFit.cover,
+              ),
+            )
+                : const Icon(Icons.image, size: 74, color: Color(0xFF4B3425)),
           ),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Row for dosage and time
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       dosage,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 18,
                         color: Color(0xFF4B3425),
                       ),
                     ),
@@ -94,7 +103,7 @@ class CustomMedicationCard extends StatelessWidget {
                         Text(
                           formattedTime,
                           style: const TextStyle(
-                            fontSize: 14,
+                            fontSize: 18,
                             color: Color(0xFF4B3425),
                           ),
                         ),
@@ -103,13 +112,48 @@ class CustomMedicationCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF4B3425),
-                  ),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final textStyle = const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF4B3425),
+                    );
+
+                    final textSpan = TextSpan(text: name, style: textStyle);
+
+                    final textPainter = TextPainter(
+                      text: textSpan,
+                      maxLines: 1,
+                      textDirection: Directionality.of(context),
+                    )..layout(maxWidth: constraints.maxWidth);
+
+                    final isOverflowing = textPainter.didExceedMaxLines;
+
+                    return isOverflowing
+                        ? SizedBox(
+                      height: 26,
+                      width: constraints.maxWidth,
+                      child: Marquee(
+                        text: name,
+                        style: textStyle,
+                        scrollAxis: Axis.horizontal,
+                        blankSpace: 40.0,
+                        velocity: 25.0,
+                        pauseAfterRound: Duration(seconds: 1),
+                        startPadding: 10.0,
+                        accelerationDuration: Duration(milliseconds: 600),
+                        accelerationCurve: Curves.easeIn,
+                        decelerationDuration: Duration(milliseconds: 600),
+                        decelerationCurve: Curves.easeOut,
+                      ),
+                    )
+                        : Text(
+                      name,
+                      style: textStyle,
+                      overflow: TextOverflow.ellipsis,
+                    );
+                  },
                 ),
                 const SizedBox(height: 10),
                 Container(
@@ -119,7 +163,7 @@ class CustomMedicationCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    tagText,
+                    tagText.replaceAll("_", " "),
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,

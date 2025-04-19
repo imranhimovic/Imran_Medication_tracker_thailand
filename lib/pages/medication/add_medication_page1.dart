@@ -10,6 +10,8 @@ import '../../services/database_helper.dart';
 import '../../widgets/buttons/custom_buttons.dart';
 import '../../widgets/custom_medication_form.dart';
 import '../../widgets/options/custom_questions.dart';
+import 'package:permission_handler/permission_handler.dart';
+
 
 class AddMedicationPage1 extends StatefulWidget {
   final int elderlyId;
@@ -38,14 +40,44 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
     // Load the saved image path for the medication name (if it exists)
     _loadImagePath();
   }
+  void _showImageSourceSelector(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: Text("Select Image Source"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: Icon(Icons.camera_alt),
+              title: Text("Camera"),
+              onTap: () async {
+                Navigator.pop(context); // Close modal
+                await _pickImage(ImageSource.camera); // Use camera
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.photo_library),
+              title: Text("Gallery"),
+              onTap: () async {
+                Navigator.pop(context); // Close modal
+                await _pickImage(ImageSource.gallery); // Use gallery
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
-  Future<void> _pickImage() async {
-    final pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+  Future<void> _pickImage(ImageSource source) async {
+    await requestPermissions(); // ✅ Ensure permissions granted
 
+    final pickedFile = await _picker.pickImage(source: source);
     if (pickedFile != null) {
       final imagePath = pickedFile.path;
 
-      // Save the image path to SQLite for the entered medication name
+      // Save to DB if name is filled
       if (nameController.text.isNotEmpty) {
         await MedicationDatabaseHelper().insertMedication(
           nameController.text,
@@ -58,6 +90,23 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
       });
     }
   }
+
+  Future<void> requestPermissions() async {
+    final cameraStatus = await Permission.camera.status;
+    final storageStatus = await Permission.storage.status;
+
+    if (!cameraStatus.isGranted || !storageStatus.isGranted) {
+      await [
+        Permission.camera,
+        Permission.storage,
+        Permission.photos, // iOS
+      ].request();
+    }
+  }
+
+
+
+
 
   Future<void> _loadImagePath() async {
     // Load the image path for the entered medication name
@@ -251,8 +300,8 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
                   ),
                 const SizedBox(height: 8),
                 ElevatedButton(
-                  onPressed: _pickImage,
-                  child: const Text('Pick Image'),
+                  onPressed: () => _showImageSourceSelector(context),
+                  child: Text('Add Medication Image'),
                 ),
 
                 const SizedBox(height: 32),
