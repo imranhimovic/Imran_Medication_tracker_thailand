@@ -1,25 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:intl/intl.dart'; // For formatting the timestamp
-import 'package:medicine_tracker/widgets/cards/custom_cards.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../widgets/cards/home_page_medication_card.dart'; // For token storage
+import '../../widgets/cards/daily_log_medicine_card.dart';
 
 class MedicationListPage extends StatefulWidget {
   final int elderlyId;
   final DateTime selectedDate;
 
-  const MedicationListPage(
-      {super.key, required this.elderlyId, required this.selectedDate});
+  const MedicationListPage({super.key, required this.elderlyId, required this.selectedDate});
 
   @override
   _MedicationListPageState createState() => _MedicationListPageState();
 }
 
 class _MedicationListPageState extends State<MedicationListPage> {
-  List<dynamic> medicationHistory = []; // Store the medication history
+  List<dynamic> medicationHistory = [];
   bool isLoading = true;
 
   @override
@@ -29,66 +27,47 @@ class _MedicationListPageState extends State<MedicationListPage> {
   }
 
   Future<void> fetchMedications() async {
-    setState(() {
-      isLoading = true;
-    });
+    setState(() => isLoading = true);
 
     try {
-      // Retrieve the token from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
-      final token =
-      prefs.getString('auth_token'); // Replace 'auth_token' with your key
+      final token = prefs.getString('auth_token');
 
       if (token == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Authorization token not found')),
+          const SnackBar(content: Text('Authorization token not found')),
         );
         return;
       }
 
-      // Format the selected date as YYYY-MM-DD
-      final selectedDateString =
-      widget.selectedDate.toIso8601String().split("T")[0];
-
-      // Calculate the end date (one day after the selected date)
-      final endDate = widget.selectedDate.add(Duration(days: 1));
+      final selectedDateString = widget.selectedDate.toIso8601String().split("T")[0];
+      final endDate = widget.selectedDate.add(const Duration(days: 1));
       final endDateString = endDate.toIso8601String().split("T")[0];
 
-      // Fetch medication history for the selected date
       final response = await http.get(
-        Uri.parse(
-          'http://54.254.89.173:80/api/medication_history/${widget.elderlyId}?start_date=$selectedDateString&end_date=$endDateString',
-        ),
+        Uri.parse('http://54.254.89.173:80/api/medication_history/${widget.elderlyId}?start_date=$selectedDateString&end_date=$endDateString'),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token', // Add the Authorization header
+          'Authorization': 'Bearer $token',
         },
       );
-
-      print('Response Status Code: ${response.statusCode}');
-      print('Response Body: ${response.body}');
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
 
         if (data['success'] == true && data['history'] != null) {
           setState(() {
-            medicationHistory = data['history']
-            [selectedDateString]; // Assign the history directly
+            medicationHistory = data['history'][selectedDateString];
           });
         } else {
-          setState(() {
-            medicationHistory = [];
-          });
+          setState(() => medicationHistory = []);
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('No medication history found')),
+            const SnackBar(content: Text('No medication history found')),
           );
         }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content:
-              Text('Failed to fetch medication history: ${response.body}')),
+          SnackBar(content: Text('Failed to fetch medication history: ${response.body}')),
         );
       }
     } catch (e) {
@@ -96,72 +75,90 @@ class _MedicationListPageState extends State<MedicationListPage> {
         SnackBar(content: Text('An error occurred: $e')),
       );
     } finally {
-      setState(() {
-        isLoading = false;
-      });
+      setState(() => isLoading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final String formattedDate = DateFormat('EEE, dd MMM yyyy').format(widget.selectedDate);
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-            'Medications on ${widget.selectedDate.toLocal().toString().split(" ")[0]}'),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: isLoading
-          ? Center(child: CircularProgressIndicator())
-          : medicationHistory.isEmpty
-          ? Center(child: Text('No medications found for this date'))
-          : ListView.builder(
-        itemCount: medicationHistory.length,
-        itemBuilder: (context, index) {
-          final medication = medicationHistory[index];
-          final medicationName =
-              medication['medication_name'] ?? 'Unknown Medication';
-          final status = medication['status'] ?? 'Unknown Status';
-          final timestamp = medication['timestamp'] ?? 'Unknown Time';
-          final dosage = medication['dosage'] ?? 'Unknown dosage';
-          final modeOfIntake = medication['mode_of_intake'] ?? 'Unknown Intake';
+      backgroundColor: const Color(0xFFFF8040),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    formattedDate,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(24),
+                    topRight: Radius.circular(24),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 24),
+                  child: isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : medicationHistory.isEmpty
+                      ? const Center(child: Text('No medications found for this date'))
+                      : ListView.builder(
+                    itemCount: medicationHistory.length,
+                    itemBuilder: (context, index) {
+                      final medication = medicationHistory[index];
+                      final medicationName = medication['medication_name'] ?? 'Unknown Medication';
+                      final status = medication['status'] ?? 'Unknown Status';
+                      final timestamp = medication['timestamp'] ?? 'Unknown Time';
+                      final dosage = medication['dosage'] ?? 'Unknown dosage';
+                      final modeOfIntake = medication['mode_of_intake'] ?? 'Unknown Intake';
 
-          // Format the timestamp to a readable time
-          String formattedTime = 'Unknown Time';
-          try {
-            final dateTime = DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'")
-                .parseUTC(timestamp)
-                .toLocal();
-            formattedTime = DateFormat('HH:mm:ss').format(dateTime); // Format as HH:mm:ss
-            print(formattedTime);
-          } catch (e) {
-            print("Error parsing timestamp: $e");
-          }
+                      String formattedTime = 'Unknown Time';
+                      try {
+                        final dateTime = DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'").parseUTC(timestamp).toLocal();
+                        formattedTime = DateFormat('HH:mm').format(dateTime);
+                      } catch (e) {
+                        print("Error parsing timestamp: $e");
+                      }
 
-          return  Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8.0),
-            child: SizedBox(
-              width: double.infinity, // Ensure it takes full width
-              child: Padding(
-                padding: const EdgeInsets.all(16.0), // Match padding
-                child: CustomMedicationCard(
-                  name: medicationName,
-                  dosage: dosage,
-                  modeOfIntake: modeOfIntake,
-                  time: formattedTime,
-                  tagText: status == 'Taken' ? 'Taken in time' : (status == 'Missed' ? 'Missed' : 'N/A'),
-                  // tagStyle: TextStyle(
-                  //   color: Colors.black,
-                  // ),
-                  backgroundColor: status == 'Taken' ? Colors.green[400] : (status == 'Missed' ? Colors.red[400] : Colors.black),
-
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+                        child: StyledMedicationCard(
+                          name: medicationName,
+                          dosage: dosage,
+                          time: formattedTime,
+                          modeOfIntake: modeOfIntake,
+                          status: status,
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
-          );
-        },
+          ],
+        ),
       ),
     );
   }

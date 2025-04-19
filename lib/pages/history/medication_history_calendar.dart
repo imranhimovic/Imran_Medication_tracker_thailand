@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 import 'medication_list_page.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class MedicationHistoryPage extends StatefulWidget {
   final int elderlyId;
@@ -15,76 +17,215 @@ class MedicationHistoryPage extends StatefulWidget {
 class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
   DateTime _selectedDate = DateTime.now();
   DateTime _focusedDate = DateTime.now();
+  Map<DateTime, int> dailyDisciplinePercent = {};
+
+  @override
+  void initState() {
+    super.initState();
+    fetchDisciplinePercent();
+  }
+
+  Future<void> fetchDisciplinePercent() async {
+    try {
+      final response = await http.get(
+        Uri.parse('http://54.254.89.173:80/api/medication_summary/${widget.elderlyId}'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final Map<String, dynamic> summary = data['summary'];
+
+        setState(() {
+          dailyDisciplinePercent = summary.map(
+                (key, value) => MapEntry(DateTime.parse(key).toUtc(), value),
+          );
+        });
+      } else {
+        print('Failed to fetch summary: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Error fetching summary: $e');
+    }
+  }
+
+  Widget buildDateCell(DateTime date, int? percent, {bool isToday = false}) {
+    Color? bgColor;
+    if (percent == 100) {
+      bgColor = const Color(0xFF9BB068); // Taken
+    } else if (percent != null && percent >= 50) {
+      bgColor = const Color(0xFFFFCE5C); // Some missed
+    } else if (percent != null && percent < 50) {
+      bgColor = const Color(0xFFFE814B); // Missed
+    }
+
+    return Container(
+      margin: const EdgeInsets.all(2),
+      width: 45,
+      height: 45,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: bgColor ?? const Color(0xFFF7F4F2),
+        borderRadius: BorderRadius.circular(8),
+        border: isToday ? Border.all(color: Color(0xFF4B3425), width: 2) : null,
+      ),
+      child: Text(
+        '${date.day}',
+        style: TextStyle(
+          fontSize: 20,
+          fontWeight: isToday ? FontWeight.w900 : FontWeight.w500,
+          color: const Color(0xFF4B3425),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    String monthAndYear = DateFormat('MMMM yyyy').format(_focusedDate);
+    String monthAndYear = DateFormat('MMM, yyyy').format(_focusedDate);
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF7F4F2),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          padding: const EdgeInsets.fromLTRB(30, 20, 30, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Calendar',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.normal),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                monthAndYear,
-                style:
-                    const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              TableCalendar(
-                firstDay: DateTime.utc(2020, 1, 1),
-                lastDay: DateTime.utc(2030, 12, 31),
-                focusedDay: _focusedDate,
-                selectedDayPredicate: (day) => isSameDay(_selectedDate, day),
-                onDaySelected: (selectedDay, focusedDay) {
-                  setState(() {
-                    _selectedDate = selectedDay;
-                    _focusedDate = focusedDay;
-                  });
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => MedicationListPage(
-                        elderlyId: widget.elderlyId,
-                        selectedDate: _selectedDate,
-                      ),
+              // Header
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Calendar',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF4B3425),
                     ),
-                  );
-                },
-                onPageChanged: (focusedDay) {
-                  setState(() {
-                    _focusedDate = focusedDay;
-                  });
-                },
-                headerVisible: false,
-                calendarStyle: CalendarStyle(
-                  todayDecoration: BoxDecoration(
-                    color: Colors.orange,
-                    shape: BoxShape.circle,
                   ),
-                  selectedDecoration: BoxDecoration(
-                    color: Colors.blue,
-                    shape: BoxShape.circle,
+                  const SizedBox(height: 6),
+                  Text(
+                    monthAndYear,
+                    style: const TextStyle(
+                      fontSize: 48,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF4B3425),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Calendar
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: Color(0xFF4B3425), width: 1),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: TableCalendar(
+                  firstDay: DateTime.utc(2020, 1, 1),
+                  lastDay: DateTime.utc(2030, 12, 31),
+                  focusedDay: _focusedDate,
+                  selectedDayPredicate: (day) => isSameDay(_selectedDate, day),
+                  onDaySelected: (selectedDay, focusedDay) {
+                    setState(() {
+                      _selectedDate = selectedDay;
+                      _focusedDate = focusedDay;
+                    });
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MedicationListPage(
+                          elderlyId: widget.elderlyId,
+                          selectedDate: _selectedDate,
+                        ),
+                      ),
+                    );
+                  },
+                  onPageChanged: (focusedDay) {
+                    setState(() {
+                      _focusedDate = focusedDay;
+                    });
+                  },
+                  headerVisible: false,
+                  daysOfWeekStyle: const DaysOfWeekStyle(
+                    weekdayStyle: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF4B3425),
+                    ),
+                    weekendStyle: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF4B3425),
+                    ),
+                  ),
+                  calendarStyle: const CalendarStyle(
+                    todayDecoration: BoxDecoration(color: Colors.transparent),
+                    selectedDecoration: BoxDecoration(color: Colors.transparent),
+                    defaultDecoration: BoxDecoration(color: Colors.transparent),
+                    weekendDecoration: BoxDecoration(color: Colors.transparent),
+                    outsideDecoration: BoxDecoration(color: Colors.transparent),
+                  ),
+                  calendarBuilders: CalendarBuilders(
+                    defaultBuilder: (context, date, _) =>
+                        buildDateCell(date.toUtc(), dailyDisciplinePercent[DateTime.utc(date.year, date.month, date.day)]),
+                    todayBuilder: (context, date, _) =>
+                        buildDateCell(date.toUtc(), dailyDisciplinePercent[DateTime.utc(date.year, date.month, date.day)], isToday: true),
+                    selectedBuilder: (context, date, _) =>
+                        buildDateCell(date.toUtc(), dailyDisciplinePercent[DateTime.utc(date.year, date.month, date.day)], isToday: true),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              const Text(
-                'Select a date to view medication history',
-                style: TextStyle(fontSize: 16),
+              const SizedBox(height: 20),
+
+              // Legend
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: const [
+                  _LegendItem(color: Color(0xFF9BB068), label: 'Taken'),
+                  _LegendItem(color: Color(0xFFFFCE5C), label: 'Some Missed'),
+                  _LegendItem(color: Color(0xFFFE814B), label: 'Missed'),
+                ],
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  final Color color;
+  final String label;
+
+  const _LegendItem({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 16,
+          height: 16,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF4B3425),
+          ),
+        ),
+      ],
     );
   }
 }
