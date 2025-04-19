@@ -170,8 +170,8 @@ class CustomCheckboxButton extends StatelessWidget {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: isSelected ? Colors.blue : Colors.transparent,
-              border: Border.all(color: Colors.blue, width: 2),
+              color: isSelected ? Colors.brown : Colors.transparent,
+              border: Border.all(color: Colors.brown, width: 2),
               borderRadius: BorderRadius.circular(4),
             ),
             child: isSelected

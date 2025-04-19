@@ -30,12 +30,12 @@ class _CustomTextInputCardState extends State<CustomTextInputCard> {
         Text(
           widget.label,
           style: const TextStyle(
-            fontSize: 16,
+            fontSize: 12,
             fontWeight: FontWeight.normal,
             color: Colors.black,
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         FocusScope(
           child: Focus(
             onFocusChange: (hasFocus) {
@@ -45,7 +45,7 @@ class _CustomTextInputCardState extends State<CustomTextInputCard> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: _isFocused ? Colors.blue : Colors.grey,
+                  color: _isFocused ? Colors.brown : Colors.grey,
                   width: 1.5,
                 ),
                 borderRadius: BorderRadius.circular(12),
@@ -53,7 +53,7 @@ class _CustomTextInputCardState extends State<CustomTextInputCard> {
               child: TextFormField(
                 controller: widget.controller,
                 style: const TextStyle(
-                  color: Colors.blue,
+                  color: Colors.brown,
                   fontWeight: FontWeight.normal,
                 ),
                 decoration: InputDecoration.collapsed(
@@ -96,7 +96,7 @@ class MealTimingSelector extends StatelessWidget {
           'Meal Timing',
           style: TextStyle(fontWeight: FontWeight.normal, fontSize: 16),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 4),
         Row(
           children: options.map((label) {
             final value = originalValues[label]!;
@@ -109,9 +109,9 @@ class MealTimingSelector extends StatelessWidget {
                   child: Container(
                     height: 45,
                     decoration: BoxDecoration(
-                      color: isSelected ? Colors.blue : Colors.transparent,
+                      color: isSelected ? Colors.brown : Colors.transparent,
                       border: Border.all(
-                        color: isSelected ? Colors.blue : Colors.grey,
+                        color: isSelected ? Colors.brown : Colors.grey,
                         width: 1.5,
                       ),
                       borderRadius: BorderRadius.circular(8),
@@ -132,7 +132,7 @@ class MealTimingSelector extends StatelessWidget {
             );
           }).toList(),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 4),
         GestureDetector(
           onTap: () => onChanged("None"),
           child: Container(
@@ -140,9 +140,9 @@ class MealTimingSelector extends StatelessWidget {
             height: 45,
             decoration: BoxDecoration(
               color:
-                  selectedOption == "None" ? Colors.blue : Colors.transparent,
+                  selectedOption == "None" ? Colors.brown : Colors.transparent,
               border: Border.all(
-                color: selectedOption == "None" ? Colors.blue : Colors.grey,
+                color: selectedOption == "None" ? Colors.brown : Colors.grey,
                 width: 1.5,
               ),
               borderRadius: BorderRadius.circular(8),
@@ -188,9 +188,9 @@ class CustomDaySelector extends StatelessWidget {
               child: Container(
                 height: 45,
                 decoration: BoxDecoration(
-                  color: isSelected ? Colors.blue : Colors.transparent,
+                  color: isSelected ? Colors.brown : Colors.transparent,
                   border: Border.all(
-                    color: isSelected ? Colors.blue : Colors.grey,
+                    color: isSelected ? Colors.brown : Colors.grey,
                     width: 1.5,
                   ),
                   borderRadius: BorderRadius.circular(8),

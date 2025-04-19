@@ -93,7 +93,8 @@ class _CustomMedicationFormCardState extends State<CustomMedicationFormCard> {
                   });
                 },
                 child: Container(
-                  width: 120, // Fixed width per card (you can adjust)
+                  width: 100, // Fixed width per card (you can adjust)
+                  height: 80,
                   margin: const EdgeInsets.only(right: 12),
                   decoration: BoxDecoration(
                     color: isSelected ? Colors.blue.shade100 : Colors.white,
@@ -127,19 +128,12 @@ class _CustomMedicationFormCardState extends State<CustomMedicationFormCard> {
             },
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
         if (selectedForm.isNotEmpty)
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Text(
-                'Dosage',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.normal,
-                  color: Colors.black,
-                ),
-              ),
+
             ],
           ),
           SizedBox(height: 8),
