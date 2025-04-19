@@ -79,78 +79,103 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text(
-          'Medication Tracker',
+          'WELCOME TO YAAYAA',
           style: TextStyle(
             color: Colors.white, // White color for AppBar text
           ),
         ),
         backgroundColor: Colors.brown,
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  SizedBox(height: 50),
-                  Text(
-                    'Login to your account',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.brown,
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              const SizedBox(height: 32),
+              Center(
+                child: Container(
+                  width: 140,
+                  height: 140,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.grey[200],
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/icon/app_icon.png',
+                      fit: BoxFit.cover,
                     ),
-                    textAlign: TextAlign.center,
                   ),
-                  SizedBox(height: 30),
-                  Text(
-                    'Enter phone number',
-                    style: TextStyle(fontSize: 16, color: Colors.black),
-                    textAlign: TextAlign.left,
-                  ),
-                  SizedBox(height: 16),
-                  TelephoneInput(
-                    controller: phoneController,
-                    placeholder: '08X-XXX-XXXX',
-                    isInvalid: isPhoneInvalid, // ← if you’re using validation
-                  ),
-                  SizedBox(height: 32),
-                  StyledButton(
-                    text: 'Request OTP',
-                    onPressed: requestOtp,
-                    isLoading: isLoading,
-                  ),
-                  SizedBox(height: 16),
-                  Center(
-                    child: TextButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => PhoneInputPage()),
-                        );
-                      },
-                      child: Text.rich(
-                        TextSpan(
-                          text: "Don't have an account? ",
-                          style: TextStyle(color: Colors.brown, fontSize: 16),
-                          children: [
-                            TextSpan(
-                              text: 'Sign up',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                          ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              Text(
+                'Login to your account',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.brown[700],
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 16),
+                    const Text(
+                      'Enter phone number',
+                      style: TextStyle(fontSize: 16),
+                    ),
+                    const SizedBox(height: 12),
+                    TelephoneInput(
+                      controller: phoneController,
+                      placeholder: '08X-XXX-XXXX',
+                      isInvalid: isPhoneInvalid,
+                    ),
+                    const SizedBox(height: 32),
+                    StyledButton(
+                      text: 'Request OTP',
+                      onPressed: requestOtp,
+                      isLoading: isLoading,
+                    ),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: TextButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => PhoneInputPage()),
+                          );
+                        },
+                        child: Text.rich(
+                          TextSpan(
+                            text: "Don't have an account? ",
+                            style: TextStyle(color: Colors.brown, fontSize: 16),
+                            children: [
+                              TextSpan(
+                                text: 'Sign up',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        ),
+
     );
   }
 }
