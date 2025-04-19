@@ -3,7 +3,9 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
+import 'package:medicine_tracker/widgets/buttons/buttons.dart';
 import 'package:medicine_tracker/widgets/buttons/custom_buttons.dart';
+import 'package:medicine_tracker/widgets/headings/heading1.dart';
 
 import '../home/home_page.dart';
 
@@ -150,18 +152,22 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('')),
+      appBar: AppBar(title: const Heading1(text: 'Start and End Date')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Start and End Date',
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
+              Center(
+                child: const Text(
+                  'When does your medication start and end?',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
@@ -228,13 +234,8 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
                 ],
               ),
               const SizedBox(height: 24),
-              Align(
-                alignment: Alignment.bottomRight,
-                child: CustomPrimaryButton(
-                  onPressed: _submitData,
-                  text: 'Submit',
-                ),
-              ),
+              StyledButton(text: 'Submit', onPressed: _submitData),
+
             ],
           ),
         ),

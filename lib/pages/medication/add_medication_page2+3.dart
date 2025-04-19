@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:medicine_tracker/pages/medication/add_medication_page4.dart';
 import 'package:intl/intl.dart';
+import 'package:medicine_tracker/widgets/buttons/buttons.dart';
+import 'package:medicine_tracker/widgets/headings/heading1.dart';
 import 'package:medicine_tracker/widgets/options/custom_questions.dart';
 import 'package:medicine_tracker/widgets/buttons/custom_buttons.dart';
 
@@ -170,7 +172,7 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('')),
+      appBar: AppBar(title: const Heading1(text: 'Medication Time & Days')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
@@ -178,9 +180,9 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Medication Time & Days',
+                'Add your schedule of medicine',
                 style: TextStyle(
-                  fontSize: 30,
+                  fontSize: 15,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -262,28 +264,25 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
                     ],
                   ),
                 ),
-              CustomPrimaryButton(
+              SizedBox(height: 8,),
+              StyledButton(
                 onPressed: _addTimeField,
-                text: 'Add Time',
+                text: 'Add Another Time',
               ),
               const SizedBox(height: 24),
               const Text(
                 'Select Days',
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.normal),
               ),
+              SizedBox(height: 4,),
               CustomDaySelector(
                 options: daysOfWeek,
                 selectedValues: selectedDays,
                 onSelectionChanged: _onDaySelected,
               ),
               const SizedBox(height: 24),
-              Align(
-                alignment: Alignment.bottomRight,
-                child: CustomPrimaryButton(
-                  onPressed: _navigateToNextPage,
-                  text: 'Next',
-                ),
-              ),
+              StyledButton(text: 'Next', onPressed: _navigateToNextPage),
+
             ],
           ),
         ),

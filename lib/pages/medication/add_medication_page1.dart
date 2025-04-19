@@ -5,13 +5,15 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'dart:convert';
 import 'package:medicine_tracker/pages/medication/add_medication_page2+3.dart';
+import 'package:medicine_tracker/widgets/buttons/buttons.dart';
+import 'package:medicine_tracker/widgets/headings/heading2.dart';
 
 import '../../services/database_helper.dart';
+import '../../widgets/add_image/medication_image_picker.dart';
 import '../../widgets/buttons/custom_buttons.dart';
-import '../../widgets/custom_medication_form.dart';
+import '../../widgets/options/custom_medication_form.dart';
 import '../../widgets/options/custom_questions.dart';
 import 'package:permission_handler/permission_handler.dart';
-
 
 class AddMedicationPage1 extends StatefulWidget {
   final int elderlyId;
@@ -26,20 +28,29 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController nameController = TextEditingController();
   final TextEditingController dosageController = TextEditingController();
-  final TextEditingController intakeInstructionsController =
-  TextEditingController();
+  final TextEditingController intakeInstructionsController = TextEditingController();
   final TextEditingController modeOfIntakeController = TextEditingController();
 
   String mealTiming = 'No_Requirement';
-  String? _imagePath; // To store the selected image path
+  String? _imagePath;
   final ImagePicker _picker = ImagePicker();
+
 
   @override
   void initState() {
     super.initState();
-    // Load the saved image path for the medication name (if it exists)
-    _loadImagePath();
+    // _loadImagePath(); // Commented: nameController is empty initially
   }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    dosageController.dispose();
+    intakeInstructionsController.dispose();
+    modeOfIntakeController.dispose();
+    super.dispose();
+  }
+
   void _showImageSourceSelector(BuildContext context) {
     showDialog(
       context: context,
@@ -52,16 +63,16 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
               leading: Icon(Icons.camera_alt),
               title: Text("Camera"),
               onTap: () async {
-                Navigator.pop(context); // Close modal
-                await _pickImage(ImageSource.camera); // Use camera
+                Navigator.pop(context);
+                await _pickImage(ImageSource.camera);
               },
             ),
             ListTile(
               leading: Icon(Icons.photo_library),
               title: Text("Gallery"),
               onTap: () async {
-                Navigator.pop(context); // Close modal
-                await _pickImage(ImageSource.gallery); // Use gallery
+                Navigator.pop(context);
+                await _pickImage(ImageSource.gallery);
               },
             ),
           ],
@@ -71,22 +82,12 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
   }
 
   Future<void> _pickImage(ImageSource source) async {
-    await requestPermissions(); // ✅ Ensure permissions granted
+    await requestPermissions();
 
     final pickedFile = await _picker.pickImage(source: source);
     if (pickedFile != null) {
-      final imagePath = pickedFile.path;
-
-      // Save to DB if name is filled
-      if (nameController.text.isNotEmpty) {
-        await MedicationDatabaseHelper().insertMedication(
-          nameController.text,
-          imagePath,
-        );
-      }
-
       setState(() {
-        _imagePath = imagePath;
+        _imagePath = pickedFile.path;
       });
     }
   }
@@ -99,21 +100,14 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
       await [
         Permission.camera,
         Permission.storage,
-        Permission.photos, // iOS
+        Permission.photos,
       ].request();
     }
   }
 
-
-
-
-
   Future<void> _loadImagePath() async {
-    // Load the image path for the entered medication name
     if (nameController.text.isNotEmpty) {
-      final savedImagePath =
-      await MedicationDatabaseHelper().getImagePath(nameController.text);
-
+      final savedImagePath = await MedicationDatabaseHelper().getImagePath(nameController.text);
       setState(() {
         _imagePath = savedImagePath;
       });
@@ -123,8 +117,7 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
   void _goToNextPage() async {
     if (_formKey.currentState!.validate()) {
       final response = await http.post(
-        Uri.parse(
-            'http://54.254.89.173:80/api/medication/elderly/${widget.elderlyId}'),
+        Uri.parse('http://54.254.89.173:80/api/medication/elderly/${widget.elderlyId}'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'name': nameController.text,
@@ -139,7 +132,7 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
         final medicationData = jsonDecode(response.body);
         final medicationId = medicationData['medication_id'];
 
-        // Save the image path in SQLite for the medication
+        // Save the image path to SQLite
         if (_imagePath != null) {
           await MedicationDatabaseHelper().insertMedication(
             nameController.text,
@@ -174,7 +167,7 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(''), // Empty title
+        title: const Heading2( text: 'Add Medicine',),
         actions: [
           IconButton(
             icon: Icon(Icons.close),
@@ -184,30 +177,53 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
+          padding: const EdgeInsets.all(8.0),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 🔹 Add Medication Title
-                const Text(
-                  'Add Medicine',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.bold,
+                Center(
+                  child: SizedBox(
+                    width: 100,
+                    height: 100,
+                    child: ElevatedButton(
+                      onPressed: () => _showImageSourceSelector(context),
+                      style: ElevatedButton.styleFrom(
+                        shape: const CircleBorder(),
+                        padding: EdgeInsets.zero,
+                        elevation: 4,
+                        backgroundColor: Colors.grey[200],
+                      ),
+                      child: _imagePath == null
+                          ? const Icon(Icons.camera_alt, size: 40, color: Colors.grey)
+                          : ClipOval(
+                        child: Image.file(
+                          File(_imagePath!),
+                          width: 100,
+                          height: 100,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 8),
+
+
                 CustomTextInputCard(
                   controller: nameController,
                   label: 'Medicine Name',
                   hint: 'Paracetamol',
                   validator: (value) =>
                   value!.isEmpty ? 'Please enter medication name' : null,
-
                 ),
-                const SizedBox(height: 16),
+
+
+
+
+                const SizedBox(height: 8),
+
                 const Text(
                   'Form of Medicine',
                   style: TextStyle(
@@ -217,101 +233,44 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
                   ),
                 ),
                 const SizedBox(height: 8),
+
                 CustomMedicationFormCard(
                   formOptions: [
-                    {
-                      "label": "Tablet",
-                      "imagePath": "assets/images/tablet.jpg",
-                    },
-                    {
-                      "label": "Capsule",
-                      "imagePath": "assets/images/capsule.jpg"
-                    },
-                    {
-                      "label": "Syrup",
-                      "imagePath": "assets/images/syrup.jpg",
-                    },
-                    {
-                      "label": "Injection",
-                      "imagePath": "assets/images/injection.jpg",
-                    },
-                    {
-                      "label": "Drops",
-                      "imagePath": "assets/images/drops.jpg",
-                    },
-                    {
-                      "label": "Cream/Ointment",
-                      "imagePath": "assets/images/ointment.jpg",
-                    },
-                    {
-                      "label": "Inhaler",
-                      "imagePath": "assets/images/inhaler.jpg",
-                    },
-                    {
-                      "label": "Suppository",
-                      "imagePath": "assets/images/suppository.jpg",
-                    },
-                    {
-                      "label": "Patch",
-                      "imagePath": "assets/images/patch.jpg",
-                    }
+                    {"label": "Tablet", "imagePath": "assets/images/tablet.png"},
+                    {"label": "Capsule", "imagePath": "assets/images/capsule.png"},
+                    {"label": "Syrup", "imagePath": "assets/images/syrup.png"},
+                    {"label": "Injection", "imagePath": "assets/images/injection.png"},
+                    {"label": "Drops", "imagePath": "assets/images/drops.png"},
+                    {"label": "Cream/Ointment", "imagePath": "assets/images/ointment.png"},
+                    {"label": "Inhaler", "imagePath": "assets/images/inhaler.png"},
+                    {"label": "Suppository", "imagePath": "assets/images/suppository.png"},
+                    {"label": "Patch", "imagePath": "assets/images/patch.png"},
                   ],
                   formController: modeOfIntakeController,
                   dosageController: dosageController,
                 ),
-                const SizedBox(height: 16),
+
+                const SizedBox(height: 8),
+
                 MealTimingSelector(
                   selectedOption: mealTiming,
                   onChanged: (val) => setState(() => mealTiming = val),
                 ),
-                const SizedBox(height: 16),
+
+                const SizedBox(height: 4),
+
                 TextFormField(
                   controller: intakeInstructionsController,
                   decoration: const InputDecoration(
                     labelText: 'Intake Instructions (Optional)',
                   ),
                 ),
-                const SizedBox(height: 16),
 
-                // 🔹 Image Picker Section
-                const Text(
-                  'Medication Image (Optional)',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                if (_imagePath != null)
-                  Image.file(
-                    File(_imagePath!),
-                    width: double.infinity,
-                    height: 200,
-                    fit: BoxFit.cover,
-                  )
-                else
-                  Container(
-                    width: double.infinity,
-                    height: 200,
-                    color: Colors.grey[300],
-                    child: const Center(
-                      child: Text('No image selected'),
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                ElevatedButton(
-                  onPressed: () => _showImageSourceSelector(context),
-                  child: Text('Add Medication Image'),
-                ),
+                const SizedBox(height: 4),
 
-                const SizedBox(height: 32),
-                Align(
-                  alignment: Alignment.bottomRight,
-                  child: CustomPrimaryButton(
-                    onPressed: _goToNextPage,
-                    text: 'Next',
-                  ),
-                ),
+                Center(child: StyledButton(text: 'Next', onPressed: _goToNextPage ))
+
+
               ],
             ),
           ),
