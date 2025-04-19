@@ -24,7 +24,7 @@ class AddMedicationPage23 extends StatefulWidget {
 }
 
 class _AddMedicationPage23State extends State<AddMedicationPage23> {
-  List<TimeOfDay> times = [TimeOfDay.now()];
+  List<TimeOfDay> times = [_getRoundedCurrentTime()];
   List<String> amPmSelections = ['AM'];
   final TextEditingController quantityController = TextEditingController();
 
@@ -40,9 +40,23 @@ class _AddMedicationPage23State extends State<AddMedicationPage23> {
     return DateFormat('HH:mm:ss').format(dt);
   }
 
+  static TimeOfDay _getRoundedCurrentTime() {
+    final now = DateTime.now();
+    int minute = now.minute;
+    int roundedMinutes = ((minute + 4) ~/ 5) * 5;
+
+    int hour = now.hour;
+    if (roundedMinutes == 60) {
+      roundedMinutes = 0;
+      hour = (hour + 1) % 24; // wrap around after 23
+    }
+
+    return TimeOfDay(hour: hour, minute: roundedMinutes);
+  }
+
   void _addTimeField() {
     setState(() {
-      times.add(TimeOfDay.now());
+      times.add(_getRoundedCurrentTime());
       amPmSelections.add('AM');
     });
   }
