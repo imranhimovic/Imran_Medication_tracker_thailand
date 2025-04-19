@@ -136,31 +136,48 @@ class _CustomMedicationFormCardState extends State<CustomMedicationFormCard> {
 
             ],
           ),
-          SizedBox(height: 8),
-          DropdownButtonFormField<String>(
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          decoration: const InputDecoration(
+            labelText: 'Dosage',
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+            ),
+          ),
+          value: selectedDosage,
+          items: getDosageOptions(selectedForm)
+              .map((value) => DropdownMenuItem(
+            value: value,
+            child: Text(value),
+          ))
+              .toList(),
+          onChanged: (value) {
+            setState(() {
+              selectedDosage = value;
+              if (value == 'Custom dosage') {
+                widget.dosageController.clear(); // Clear old value if any
+              } else {
+                widget.dosageController.text = value!;
+              }
+            });
+          },
+          validator: (value) =>
+          value == null || value.isEmpty ? 'Please enter dosage' : null,
+        ),
+
+        // Show custom dosage input when needed
+        if (selectedDosage == null || selectedDosage == 'Custom dosage') ...[
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: widget.dosageController,
             decoration: const InputDecoration(
-              labelText: 'Dosage',
+              labelText: 'Enter custom dosage',
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(12)), // Set your desired border radius here
+                borderRadius: BorderRadius.all(Radius.circular(12)),
               ),
             ),
-            value: selectedDosage,
-            items: getDosageOptions(selectedForm)
-                .map((value) =>
-                DropdownMenuItem(
-                  value: value,
-                  child: Text(value),
-                ))
-                .toList(),
-            onChanged: (value) {
-              setState(() {
-                selectedDosage = value;
-                widget.dosageController.text = value!;
-              });
-            },
-            validator: (value) =>
-            value == null || value.isEmpty ? 'Please enter dosage' : null,
           ),
+        ],
       ],
     );
   }
