@@ -5,17 +5,17 @@ import 'package:marquee/marquee.dart';
 
 class CustomMedicationCard extends StatelessWidget {
   final String name;
-  final String dosage;
+  final int quantity;
   final String time;
   final String tagText;
-  final String? imageUrl; // Local image path
+  final String? imageUrl;
   final String modeOfIntake;
   final Color? backgroundColor;
 
   const CustomMedicationCard({
     super.key,
     required this.name,
-    required this.dosage,
+    required this.quantity,
     required this.time,
     this.tagText = "Before_Meal",
     this.imageUrl,
@@ -28,22 +28,27 @@ class CustomMedicationCard extends StatelessWidget {
     final DateTime parsedTime = DateFormat('HH:mm:ss').parse(time);
     final String formattedTime = DateFormat('hh:mm a').format(parsedTime);
 
+    final bool isDayTime = parsedTime.hour >= 6 && parsedTime.hour < 18;
+
+    final Color timeBgColor = isDayTime ? const Color(0xFFFDCB26) : const Color(0xFF9EC8F6);
+    final IconData timeIcon = isDayTime ? Icons.wb_sunny : Icons.nights_stay;
+
     final Map<String, dynamic> mealTimingStyles = {
       "Before_Meal": {
-        "color": const Color(0xFFFE814B),
-        "bg": const Color(0xFFFFF0EB),
+        "color": const Color(0xFFFFF0EB),
+        "bg": const Color(0xFFFE814B),
       },
       "After_Meal": {
-        "color": const Color(0xFF6F5A07),
-        "bg": const Color(0xFFFDCB26),
+        "color": const Color(0xFFFDCB26),
+        "bg": const Color(0xFF6F5A07),
       },
       "During_Meal": {
-        "color": const Color(0xFFA18FFF),
-        "bg": const Color(0xFFEDEBFF),
+        "color": const Color(0xFFEDEBFF),
+        "bg": const Color(0xFFA18FFF),
       },
       "No_Requirement": {
-        "color": const Color(0xFF9BB068),
-        "bg": const Color(0xFFE5EAD7),
+        "color": const Color(0xFFE5EAD7),
+        "bg": const Color(0xFF9BB068),
       },
     };
 
@@ -52,130 +57,156 @@ class CustomMedicationCard extends StatelessWidget {
       "bg": const Color(0xFFEDEDED),
     };
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFF4B3425), width: 1.5),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 104,
-            height: 104,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF6F3F1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: imageUrl != null && imageUrl!.isNotEmpty
-                ? ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.file(
-                File(imageUrl!),
-                fit: BoxFit.cover,
-              ),
-            )
-                : const Icon(Icons.image, size: 74, color: Color(0xFF4B3425)),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Container(
+          padding: const EdgeInsets.all(16),
+          margin: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: const Color(0xFF4B3425), width: 1.5),
+            borderRadius: BorderRadius.circular(16),
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Row for dosage and time
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Image Section
+              Container(
+                width: 100,
+                height: constraints.maxWidth * 0.38,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF6F3F1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: imageUrl != null && imageUrl!.isNotEmpty
+                    ? ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.file(
+                    File(imageUrl!),
+                    fit: BoxFit.cover,
+                  ),
+                )
+                    : const Icon(Icons.image, size: 76, color: Color(0xFF4B3425)),
+              ),
+              const SizedBox(width: 16),
+
+              // Text Info Section
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      dosage,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        color: Color(0xFF4B3425),
+                    // Time full width
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: timeBgColor,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(timeIcon, size: 28, color: Color(0xFF4B3425)),
+                          const SizedBox(width: 6),
+                          Text(
+                            formattedTime,
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF4B3425),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                    const SizedBox(height: 2),
+
+                    // Name with auto-scroll if needed
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        const textStyle = TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w500,
+                          color: Color(0xFF4B3425),
+                        );
+                        final textSpan = TextSpan(text: name, style: textStyle);
+                        final textPainter = TextPainter(
+                          text: textSpan,
+                          maxLines: 1,
+                          textDirection: Directionality.of(context),
+                        )..layout(maxWidth: constraints.maxWidth);
+
+                        final isOverflowing = textPainter.didExceedMaxLines;
+
+                        return isOverflowing
+                            ? SizedBox(
+                          height: 36,
+                          width: constraints.maxWidth,
+                          child: Marquee(
+                            text: name,
+                            style: textStyle,
+                            scrollAxis: Axis.horizontal,
+                            blankSpace: 40.0,
+                            velocity: 30.0,
+                            pauseAfterRound: const Duration(seconds: 1),
+                            startPadding: 10.0,
+                            accelerationDuration: const Duration(milliseconds: 600),
+                            accelerationCurve: Curves.easeIn,
+                            decelerationDuration: const Duration(milliseconds: 600),
+                            decelerationCurve: Curves.easeOut,
+                          ),
+                        )
+                            : Text(name, style: textStyle);
+                      },
+                    ),
+                    const SizedBox(height: 2),
+
+                    // Dosage and Tag
                     Row(
                       children: [
-                        const Icon(Icons.access_time, size: 16, color: Color(0xFF4B3425)),
-                        const SizedBox(width: 4),
+                        const Icon(Icons.medication, size: 24, color: Color(0xFF4B3425)),
+                        const SizedBox(width: 6),
                         Text(
-                          formattedTime,
+                          quantity.toString(),
                           style: const TextStyle(
-                            fontSize: 18,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w400,
                             color: Color(0xFF4B3425),
+                          ),
+                        ),
+
+                        Text(
+                          modeOfIntake,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w400,
+                            color: Color(0xFF4B3425),
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: mealStyle["bg"],
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            tagText.replaceAll("_Meal", ""),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: mealStyle["color"],
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final textStyle = const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF4B3425),
-                    );
-
-                    final textSpan = TextSpan(text: name, style: textStyle);
-
-                    final textPainter = TextPainter(
-                      text: textSpan,
-                      maxLines: 1,
-                      textDirection: Directionality.of(context),
-                    )..layout(maxWidth: constraints.maxWidth);
-
-                    final isOverflowing = textPainter.didExceedMaxLines;
-
-                    return isOverflowing
-                        ? SizedBox(
-                      height: 26,
-                      width: constraints.maxWidth,
-                      child: Marquee(
-                        text: name,
-                        style: textStyle,
-                        scrollAxis: Axis.horizontal,
-                        blankSpace: 40.0,
-                        velocity: 25.0,
-                        pauseAfterRound: Duration(seconds: 1),
-                        startPadding: 10.0,
-                        accelerationDuration: Duration(milliseconds: 600),
-                        accelerationCurve: Curves.easeIn,
-                        decelerationDuration: Duration(milliseconds: 600),
-                        decelerationCurve: Curves.easeOut,
-                      ),
-                    )
-                        : Text(
-                      name,
-                      style: textStyle,
-                      overflow: TextOverflow.ellipsis,
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: mealStyle["bg"],
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    tagText.replaceAll("_", " "),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: mealStyle["color"],
-                    ),
-                  ),
-                )
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
