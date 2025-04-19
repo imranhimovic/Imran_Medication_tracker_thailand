@@ -4,11 +4,14 @@ import 'package:flutter/services.dart';
 class TelephoneInput extends StatelessWidget {
   final TextEditingController controller;
   final String placeholder;
+  final bool isInvalid;
+
 
   const TelephoneInput({
     Key? key,
     required this.controller,
     this.placeholder = 'Enter phone number',
+    this.isInvalid = false,
   }) : super(key: key);
 
   @override
@@ -28,6 +31,12 @@ class TelephoneInput extends StatelessWidget {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8.0),
         ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.0),
+          borderSide: BorderSide(color: isInvalid ? Colors.red : Colors.grey, // Change color based on isInvalid
+          ),
+        ),
+        errorText: isInvalid ? 'Phone number is not registered' : null,
       ),
     );
   }

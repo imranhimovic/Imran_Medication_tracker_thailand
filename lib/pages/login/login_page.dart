@@ -16,6 +16,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController phoneController = TextEditingController();
   bool isLoading = false;
+  bool isPhoneInvalid = false;
 
   // Function to request OTP
   Future<void> requestOtp() async {
@@ -29,15 +30,16 @@ class _LoginPageState extends State<LoginPage> {
       final response = await http.post(
         Uri.parse('http://54.254.89.173:80/api/send_otp'),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'phone': sanitizedPhone}),
+        body: jsonEncode({'phone': sanitizedPhone, 'type': 'login'}),
       );
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final otp = data['otp']; // Simulated OTP
-
         print(otp);
-
+        setState(() {
+          isPhoneInvalid = false;
+        });
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('OTP sent successfully!')),
@@ -52,6 +54,11 @@ class _LoginPageState extends State<LoginPage> {
         );
       } else {
         final error = jsonDecode(response.body)['error'];
+
+        setState(() {
+          isPhoneInvalid = error == 'User not registered';
+        });
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Failed to send OTP: $error')),
         );
@@ -71,10 +78,12 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Medication Tracker',
+        title: const Text(
+          'Medication Tracker',
           style: TextStyle(
             color: Colors.white, // White color for AppBar text
-          ),),
+          ),
+        ),
         backgroundColor: Colors.brown,
       ),
       body: Padding(
@@ -105,6 +114,7 @@ class _LoginPageState extends State<LoginPage> {
               TelephoneInput(
                 controller: phoneController,
                 placeholder: '08X-XXX-XXXX',
+                isInvalid: isPhoneInvalid, // Pass the isPhoneInvalid state
               ),
               const SizedBox(height: 32),
               StyledButton(
@@ -112,7 +122,6 @@ class _LoginPageState extends State<LoginPage> {
                 onPressed: requestOtp,
                 isLoading: isLoading,
               ),
-          
               const SizedBox(height: 16),
               Center(
                 child: TextButton(
@@ -120,7 +129,7 @@ class _LoginPageState extends State<LoginPage> {
                     // Navigate to the RegisterPage
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) =>  PhoneInputPage()),
+                      MaterialPageRoute(builder: (context) => PhoneInputPage()),
                     );
                   },
                   child: Text.rich(
@@ -149,3 +158,4 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
+
