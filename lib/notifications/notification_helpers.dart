@@ -56,8 +56,25 @@ int getWeekdayNumber(String weekday) {
   }
 }
 
-Map<String, dynamic> formatPayload(int scheduleId, String note,
-    {int? systolic, int? diastolic, int? pulse, int? sugarLevel, String status="Performed"}) {
+Map<String, dynamic> formatPayload(int scheduleId,
+    {String note = '',
+    int? systolic,
+    int? diastolic,
+    int? pulse,
+    int? sugarLevel,
+    String status = "Performed"}) {
+  if (status == "Missed") {
+    return {
+      'schedule_id': scheduleId,
+      'status': "Missed",
+      "note": note,
+      "systolic": null,
+      "diastolic": null,
+      "pulse": null,
+      "sugar_level": null
+    };
+  }
+
   if (systolic != null && diastolic != null && pulse != null) {
     return {
       'schedule_id': scheduleId,
@@ -68,8 +85,12 @@ Map<String, dynamic> formatPayload(int scheduleId, String note,
       "pulse": pulse
     };
   } else if (sugarLevel != null) {
-    return {'schedule_id': scheduleId, 'status': status, "note": note, 
-      "sugar_level": sugarLevel};
+    return {
+      'schedule_id': scheduleId,
+      'status': status,
+      "note": note,
+      "sugar_level": sugarLevel
+    };
   } else {
     if (status == "Performed") status = "Taken";
     return {'schedule_id': scheduleId, 'status': status, "note": note};
@@ -108,7 +129,6 @@ Future<Map<String, dynamic>> buildPayloadFromScheduleIds(List<int> ids) async {
     'measurements': measurements,
   };
 }
-
 
 String getIconFromBody(String body) {
   if (body.contains('Blood Pressure')) {

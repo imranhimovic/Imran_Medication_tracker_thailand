@@ -6,6 +6,7 @@ class CustomSpeedDial extends StatelessWidget {
   final Future<void> Function() navigateToAddMedication;
   final Future<void> Function() navigateToAddActivity;
   final Future<void> Function() navigateToViewAllMedication;
+  final Future<void> Function() navigateToPastHomePage;
 
   const CustomSpeedDial({
     super.key,
@@ -13,6 +14,7 @@ class CustomSpeedDial extends StatelessWidget {
     required this.navigateToAddMedication,
     required this.navigateToAddActivity,
     required this.navigateToViewAllMedication,
+    required this.navigateToPastHomePage, // NEW
   });
 
   @override
@@ -44,11 +46,13 @@ class CustomSpeedDial extends StatelessWidget {
           ),
           labelBackgroundColor: Colors.white,
           backgroundColor: Colors.green.shade600,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           onTap: navigateToAddMedication,
         ),
         SpeedDialChild(
-          child: const Icon(Icons.directions_run, color: Colors.white, size: 30),
+          child:
+              const Icon(Icons.directions_run, color: Colors.white, size: 30),
           label: 'Add Activity',
           labelStyle: const TextStyle(
             fontSize: 20,
@@ -57,11 +61,13 @@ class CustomSpeedDial extends StatelessWidget {
           ),
           labelBackgroundColor: Colors.white,
           backgroundColor: Colors.orange.shade700,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           onTap: navigateToAddActivity,
         ),
         SpeedDialChild(
-          child: const Icon(Icons.list_alt_rounded, color: Colors.white, size: 30),
+          child:
+              const Icon(Icons.list_alt_rounded, color: Colors.white, size: 30),
           label: 'View Medications',
           labelStyle: const TextStyle(
             fontSize: 20,
@@ -70,8 +76,24 @@ class CustomSpeedDial extends StatelessWidget {
           ),
           labelBackgroundColor: Colors.white,
           backgroundColor: Colors.indigo.shade600,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           onTap: navigateToViewAllMedication,
+        ),
+        SpeedDialChild(
+          child: const Icon(Icons.warning_amber_rounded,
+              color: Colors.white, size: 30),
+          label: 'Missed',
+          labelStyle: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: Colors.black87,
+          ),
+          labelBackgroundColor: Colors.white,
+          backgroundColor: Colors.red.shade600,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          onTap: navigateToPastHomePage, // 👈 Callback you passed in
         ),
       ],
     );

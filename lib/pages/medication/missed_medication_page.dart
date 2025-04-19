@@ -3,8 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../widgets/cards/custom_cards.dart';
-import '../../widgets/buttons/custom_buttons.dart';
-import '../../widgets/cards/custom_cards.dart';
+import '../../widgets/buttons/missed_switcher_header.dart';
+import '../activity/missed_activity.dart'; // Add this import
 
 class MissedMedicationPage extends StatefulWidget {
   final int elderlyId;
@@ -89,82 +89,78 @@ class _MissedMedicationPageState extends State<MissedMedicationPage> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 48, 16, 12),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(12),
-              topRight: Radius.circular(12),
-              bottomLeft: Radius.circular(24),
-              bottomRight: Radius.circular(24),
-            ),
-          ),
+    return Scaffold(
+      backgroundColor: Colors.grey.shade100,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: const BackButton(color: Colors.black),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 8),
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+              const Text(
+                'Missed Medications',
+                style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
                 ),
               ),
-              const SizedBox(height: 12),
-              const Center(
-                child: Text(
-                  'Missed Medications',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black, // Ensures no red text
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: isLoading
-                      ? const Center(child: CircularProgressIndicator())
-                      : missedMedications.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'No missed medications.',
-                                style: TextStyle(color: Colors.black),
-                              ),
-                            )
-                          : ListView.separated(
-                              itemCount: missedMedications.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, index) {
-                                final med = missedMedications[index];
-                                final historyId = med['history_id'];
-                                return MissedMedicationForTodayCard(
-                                  name: med['medication_name'] ?? 'Unknown',
-                                  dosage: med['dosage'] ?? 'N/A',
-                                  time: med['scheduled_time'] ?? 'N/A',
-                                  tagText:
-                                      med['mealTiming'] ?? 'No instruction',
-                                  mode: med['mode_of_intake'] ?? '',
-                                  historyId: historyId,
-                                  onTaken: takenHistoryIds.contains(historyId)
-                                      ? null
-                                      : () => markAsTaken(historyId),
-                                );
-                              },
-                            ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              ModalCloseButton(onPressed: () => Navigator.pop(context)),
               const SizedBox(height: 16),
+
+              // 💡 Swappable header between Medications & Activities
+              MissedSwitcherHeader(
+                isMedication: true,
+                onTapMedication: () {}, // Already on this page
+                onTapActivity: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => MissedActivityPage(
+                        elderlyId: widget.elderlyId,
+                      ),
+                    ),
+                  );
+                },
+              ),
+
+              const SizedBox(height: 20),
+
+              Expanded(
+                child: isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : missedMedications.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'No missed medications.',
+                              style: TextStyle(color: Colors.black),
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: missedMedications.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final med = missedMedications[index];
+                              final historyId = med['history_id'];
+                              return MissedMedicationForTodayCard(
+                                name: med['medication_name'] ?? 'Unknown',
+                                dosage: med['dosage'] ?? 'N/A',
+                                time: med['scheduled_time'] ?? 'N/A',
+                                tagText: med['mealTiming'] ?? 'No instruction',
+                                mode: med['mode_of_intake'] ?? '',
+                                historyId: historyId,
+                                onTaken: takenHistoryIds.contains(historyId)
+                                    ? null
+                                    : () => markAsTaken(historyId),
+                              );
+                            },
+                          ),
+              ),
             ],
           ),
         ),

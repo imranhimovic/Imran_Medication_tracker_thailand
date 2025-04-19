@@ -49,6 +49,10 @@ dependencies:
   synchronized: ^3.3.0+3
   flutter_otp_text_field: ^1.0.1
   lottie: ^2.7.0
+  sqflite: ^2.0.0+4
+  path_provider: ^2.1.2
+  image_picker: ^1.0.7
+  permission_handler: ^11.0.1
 
 dev_dependencies:
   flutter_test:

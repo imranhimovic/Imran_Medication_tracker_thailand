@@ -36,6 +36,7 @@ class MyApp extends StatelessWidget {
       title: 'Medication App',
       theme: ThemeData(primarySwatch: Colors.blue, fontFamily: 'Poppins'),
       home: SplashScreen(),
+      navigatorKey: navigatorKey,
       navigatorObservers: [routeObserver], // ✅ RouteObserver added here
     );
   }
