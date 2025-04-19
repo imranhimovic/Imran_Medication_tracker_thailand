@@ -324,8 +324,7 @@ class _HomePageState extends State<HomePage> {
         elderlyId: widget.elderlyId,
         navigateToAddMedication: navigateToAddMedication,
         navigateToAddActivity: navigateToAddActivity,
-        navigateToViewAllMedication: navigateToViewAllMedication,
-        navigateToPastHomePage: navigateToMissedMedicationPage,
+
       ),
     );
   }

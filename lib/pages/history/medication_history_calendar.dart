@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:medicine_tracker/widgets/buttons/buttons.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
+import '../medication/missed_medication_page.dart';
+import '../medication/view_all_medication_page.dart';
 import 'medication_list_page.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
@@ -75,6 +78,25 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
           fontWeight: isToday ? FontWeight.w900 : FontWeight.w500,
           color: const Color(0xFF4B3425),
         ),
+      ),
+    );
+  }
+
+  Future<void> navigateToViewAllMedication() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) =>
+            ViewAllMedicationPage(elderlyId: widget.elderlyId),
+      ),
+    );
+  }
+
+  Future<void> navigateToMissedMedicationPage() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MissedMedicationPage(elderlyId: widget.elderlyId),
       ),
     );
   }
@@ -190,6 +212,18 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
                   _LegendItem(color: Color(0xFFFE814B), label: 'Missed'),
                 ],
               ),
+              SizedBox(height: 30,),
+              Center(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+
+                  children: [
+                    StyledButton(onPressed: navigateToViewAllMedication, text: 'View All Medication'),
+                    SizedBox(height: 8),
+                    StyledButton(text: 'View Missed', onPressed: navigateToMissedMedicationPage,),
+                  ],
+                ),
+              )
             ],
           ),
         ),
