@@ -26,7 +26,8 @@ class StyledButton extends StatelessWidget {
         elevation: 5, // Add slight shadow for better appearance
       ),
       child: isLoading
-          ? const CircularProgressIndicator(color: Colors.white) // Loading spinner
+          ? const CircularProgressIndicator(
+          color: Colors.white) // Loading spinner
           : Text(
         text,
         style: const TextStyle(

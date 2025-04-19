@@ -202,12 +202,12 @@ class _HomePageState extends State<HomePage> {
                     Row(
                       children: [
                         Heading2(text: 'Your Medicine Today'),
-                        const SizedBox(width: 30),
+                        const SizedBox(width: 36),
                         // View More Button
                         ViewMoreButton(elderlyId: widget.elderlyId),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 4),
 
                     // Cards Section
                     Flexible(
@@ -220,7 +220,7 @@ class _HomePageState extends State<HomePage> {
                             const Text(
                               "Today",
                               style: TextStyle(
-                                  fontSize: 28, fontWeight: FontWeight.w600),
+                                  fontSize: 16, fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 10),
                             if (todayMeds.isNotEmpty) ...[
@@ -240,7 +240,7 @@ class _HomePageState extends State<HomePage> {
                                 child: Column(
                                   children: const [
                                     Icon(Icons.sentiment_satisfied_alt,
-                                        size: 48, color: Colors.grey),
+                                        size: 24, color: Colors.grey),
                                     SizedBox(height: 10),
                                     Text(
                                       'No medicines for today',
@@ -252,7 +252,7 @@ class _HomePageState extends State<HomePage> {
                               ),
                             ],
 
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 12),
 
                             // === Upcoming Section ===
                             if (todayMeds.length < 3 &&
@@ -260,7 +260,7 @@ class _HomePageState extends State<HomePage> {
                               const Text(
                                 "Upcoming",
                                 style: TextStyle(
-                                    fontSize: 28, fontWeight: FontWeight.w600),
+                                    fontSize: 16, fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(height: 10),
                               ...upcomingMeds

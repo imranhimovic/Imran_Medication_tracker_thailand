@@ -30,7 +30,8 @@ class CustomMedicationCard extends StatelessWidget {
 
     final bool isDayTime = parsedTime.hour >= 6 && parsedTime.hour < 18;
 
-    final Color timeBgColor = isDayTime ? const Color(0xFFFDCB26) : const Color(0xFF9EC8F6);
+    final Color timeBgColor = isDayTime ? const Color(0xFFFDCB26) : const Color(
+        0xFF9EC8F6);
     final IconData timeIcon = isDayTime ? Icons.wb_sunny : Icons.nights_stay;
 
     final Map<String, dynamic> mealTimingStyles = {
@@ -60,7 +61,7 @@ class CustomMedicationCard extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         return Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(8),
           margin: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
             color: Colors.white,
@@ -86,9 +87,10 @@ class CustomMedicationCard extends StatelessWidget {
                     fit: BoxFit.cover,
                   ),
                 )
-                    : const Icon(Icons.image, size: 76, color: Color(0xFF4B3425)),
+                    : const Icon(
+                    Icons.image, size: 76, color: Color(0xFF4B3425)),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 8),
 
               // Text Info Section
               Expanded(
@@ -98,19 +100,21 @@ class CustomMedicationCard extends StatelessWidget {
                     // Time full width
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 3),
                       decoration: BoxDecoration(
                         color: timeBgColor,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
-                          Icon(timeIcon, size: 28, color: Color(0xFF4B3425)),
-                          const SizedBox(width: 6),
+                          Icon(timeIcon, size: 16, color: const Color(
+                              0xFF4B3425)),
+                          const SizedBox(width: 3),
                           Text(
                             formattedTime,
                             style: const TextStyle(
-                              fontSize: 28,
+                              fontSize: 24,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF4B3425),
                             ),
@@ -124,7 +128,7 @@ class CustomMedicationCard extends StatelessWidget {
                     LayoutBuilder(
                       builder: (context, constraints) {
                         const textStyle = TextStyle(
-                          fontSize: 32,
+                          fontSize: 22,
                           fontWeight: FontWeight.w500,
                           color: Color(0xFF4B3425),
                         );
@@ -133,13 +137,14 @@ class CustomMedicationCard extends StatelessWidget {
                           text: textSpan,
                           maxLines: 1,
                           textDirection: Directionality.of(context),
-                        )..layout(maxWidth: constraints.maxWidth);
+                        )
+                          ..layout(maxWidth: constraints.maxWidth);
 
                         final isOverflowing = textPainter.didExceedMaxLines;
 
                         return isOverflowing
                             ? SizedBox(
-                          height: 36,
+                          height: 16,
                           width: constraints.maxWidth,
                           child: Marquee(
                             text: name,
@@ -149,9 +154,11 @@ class CustomMedicationCard extends StatelessWidget {
                             velocity: 30.0,
                             pauseAfterRound: const Duration(seconds: 1),
                             startPadding: 10.0,
-                            accelerationDuration: const Duration(milliseconds: 600),
+                            accelerationDuration: const Duration(
+                                milliseconds: 600),
                             accelerationCurve: Curves.easeIn,
-                            decelerationDuration: const Duration(milliseconds: 600),
+                            decelerationDuration: const Duration(
+                                milliseconds: 600),
                             decelerationCurve: Curves.easeOut,
                           ),
                         )
@@ -163,17 +170,18 @@ class CustomMedicationCard extends StatelessWidget {
                     // Dosage and Tag
                     Row(
                       children: [
-                        const Icon(Icons.medication, size: 24, color: Color(0xFF4B3425)),
+                        const Icon(Icons.medication, size: 24,
+                            color: Color(0xFF4B3425)),
                         const SizedBox(width: 6),
                         Text(
                           quantity.toString(),
                           style: const TextStyle(
-                            fontSize: 20,
+                            fontSize: 16,
                             fontWeight: FontWeight.w400,
                             color: Color(0xFF4B3425),
                           ),
                         ),
-
+                        const SizedBox(width: 4),
                         Text(
                           modeOfIntake,
                           style: const TextStyle(
@@ -182,15 +190,23 @@ class CustomMedicationCard extends StatelessWidget {
                             color: Color(0xFF4B3425),
                           ),
                         ),
-                        const Spacer(),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+
+                    // Tag Text
+                    Row(
+                      children: [
+                        SizedBox(width: 65,),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
                             color: mealStyle["bg"],
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            tagText.replaceAll("_Meal", ""),
+                            tagText.replaceAll("_Meal", " Meal"),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
@@ -208,5 +224,4 @@ class CustomMedicationCard extends StatelessWidget {
         );
       },
     );
-  }
-}
+  }}
