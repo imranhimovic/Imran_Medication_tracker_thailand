@@ -31,10 +31,21 @@ import 'package:medicine_tracker/notifications/notification_helpers.dart';
 import 'package:medicine_tracker/notifications/notification_popup.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/timezone.dart' as tz;
+import 'package:timezone/data/latest.dart' as tz;
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin flutterPlugin =
       FlutterLocalNotificationsPlugin();
+
+  @pragma('vm:entry-point')
+  static void notificationTapBackground(
+      NotificationResponse notificationResponse) {
+    // ✅ Required for background execution
+    WidgetsFlutterBinding.ensureInitialized();
+    tz.initializeTimeZones();
+
+    NotificationService.onDidReceivedNotification(notificationResponse);
+  }
 
   static Future<void> onDidReceivedNotification(
       NotificationResponse response) async {
@@ -87,7 +98,7 @@ class NotificationService {
         switch (remindingType) {
           // temporary
           case 'Blood Pressure':
-            bodyPayload = formatPayload(id, result['note'],
+            bodyPayload = formatPayload(id, note:result['note'],
                 systolic: result['systolic'],
                 diastolic: result['diastolic'],
                 pulse: result['pulse']);
@@ -95,11 +106,11 @@ class NotificationService {
             break;
           case 'Blood Sugar Level':
             bodyPayload =
-                formatPayload(id, result['note'], sugarLevel: result['sugar']);
+                formatPayload(id, note:result['note'], sugarLevel: result['sugar']);
             url = 'http://54.254.89.173:80/api/activity_history/blood_sugar';
             break;
           default:
-            bodyPayload = formatPayload(id, result['note']);
+            bodyPayload = formatPayload(id, note:result['note']);
             url = 'http://54.254.89.173:80/api/medication_history/';
             break;
         }
@@ -133,7 +144,7 @@ class NotificationService {
     final title = payload['title'] ?? 'No Title';
     final body = payload['body'] ?? 'No Body';
     final snoozeCount = payload['snoozeCount'] ?? 0;
-    if (snoozeCount > 3 || snoozeCount <= 0) {
+    if (snoozeCount > 2 || snoozeCount <= 0) {
       // 3 times max otherwise counted as missed
       print("Max snooze count reached. Not rescheduling. $snoozeCount");
       final prefs = await SharedPreferences.getInstance();
@@ -148,21 +159,17 @@ class NotificationService {
           switch (remindingType) {
             // temporary
             case 'Blood Pressure':
-              bodyPayload = formatPayload(id, "note",
-                  systolic: 1, diastolic: 1, pulse: 1, status: "Missed");
               url =
                   'http://54.254.89.173:80/api/activity_history/blood_pressure';
               break;
             case 'Blood Sugar Level':
-              bodyPayload =
-                  formatPayload(id, "note", sugarLevel: 1, status: "Missed");
               url = 'http://54.254.89.173:80/api/activity_history/blood_sugar';
               break;
             default:
-              bodyPayload = formatPayload(id, "note", status: "Missed");
               url = 'http://54.254.89.173:80/api/medication_history/';
               break;
           }
+          bodyPayload = formatPayload(id, status: 'Missed');
           // Send a POST request to mark the medication as taken
           final httpRes = await http.post(
             Uri.parse(url),
@@ -177,6 +184,7 @@ class NotificationService {
             // http response: {"success": True, "history_id": history_id}
             print("Medication marked as taken: ${httpRes.statusCode}");
           } else {
+            print(httpRes.body);
             print("Failed to mark medication as taken: ${httpRes.statusCode}");
           }
         }
@@ -215,7 +223,7 @@ class NotificationService {
     await flutterPlugin.initialize(
       initSettings,
       onDidReceiveNotificationResponse: onDidReceivedNotification,
-      onDidReceiveBackgroundNotificationResponse: onDidReceivedNotification,
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
 
     await flutterPlugin
