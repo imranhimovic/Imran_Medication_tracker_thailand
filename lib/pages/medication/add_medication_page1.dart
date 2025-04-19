@@ -245,6 +245,7 @@ class _AddMedicationPage1State extends State<AddMedicationPage1> {
                     {"label": "Inhaler", "imagePath": "assets/images/inhaler.png"},
                     {"label": "Suppository", "imagePath": "assets/images/suppository.png"},
                     {"label": "Patch", "imagePath": "assets/images/patch.png"},
+                    {"label": "Others", "imagePath": "assets/images/patch.png"},
                   ],
                   formController: modeOfIntakeController,
                   dosageController: dosageController,
