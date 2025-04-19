@@ -10,7 +10,7 @@ class Heading3 extends StatelessWidget {
     return Text(
       text,
       style: const TextStyle(
-        fontSize: 18,
+        fontSize: 12,
         fontWeight: FontWeight.w500,
         color: Colors.black54,
       ),

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import '../../pages/activity/add_activity_page.dart';
+import 'history_box.dart'; // Import the reusable HistoryBox widget
+import 'reminder_box.dart'; // Import the reusable ReminderBox widget
 
-class CustomMeasurementCard extends StatelessWidget {
-  final String
-      title; // Title of the card (e.g., "Blood Pressure" or "Blood Sugar")
-  final Map<String, dynamic>? history; // Most recent history data
-  final Map<String, dynamic>? nextReminder; // Next reminder data
-  final int elderlyId; // Elderly ID for navigation
+class CustomMeasurementCard extends StatefulWidget {
+  final String title;
+  final Map<String, dynamic>? history;
+  final Map<String, dynamic>? nextReminder;
+  final int elderlyId;
+  final String? latestStatus; // Allow null values
 
   const CustomMeasurementCard({
     super.key,
@@ -14,155 +16,137 @@ class CustomMeasurementCard extends StatelessWidget {
     required this.history,
     required this.nextReminder,
     required this.elderlyId,
+    this.latestStatus,
   });
 
   @override
+  State<CustomMeasurementCard> createState() => _CustomMeasurementCardState();
+}
+
+class _CustomMeasurementCardState extends State<CustomMeasurementCard> {
+  // Method to determine the color based on the latest status
+  Color getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'healthy':
+        return Colors.green;
+      case 'unhealthy':
+        return Colors.red;
+      case 'warning':
+        return Colors.yellow;
+      default:
+        return Colors.grey; // Default color for "Unclassified" or null
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // Handle null or empty latestStatus
+    print(widget.history);
+    final String latestStatus = widget.latestStatus ?? 'Unclassified';
+    final Color statusColor = getStatusColor(latestStatus);
+
     return Card(
-      elevation: 4,
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Container(
+      elevation: 5,
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
         padding: const EdgeInsets.all(16.0),
-        constraints: const BoxConstraints(
-          minHeight: 150, // Minimum height for the card
-        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min, // Adjust size dynamically
           children: [
-            // Title
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // History Section
-            if (history != null)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Most Recent:',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (title == 'Blood Pressure') ...[
-                    Text(
-                      'Systolic: ${history!['systolic']}',
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                    Text(
-                      'Diastolic: ${history!['diastolic']}',
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                    Text(
-                      'Status: ${history!['status']}',
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                    Text(
-                      'Timestamp: ${history!['timestamp']}',
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                  ] else if (title == 'Blood Sugar') ...[
-                    Text(
-                      'Result: ${history!['sugar_level']}',
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                    Text(
-                      'Status: ${history!['status']}',
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                    Text(
-                      'Timestamp: ${history!['timestamp']}',
-                      style: const TextStyle(fontSize: 14),
-                    ),
-                  ],
-                ],
-              )
-            else
-              const Center(
-                child: Text(
-                  'No History Available',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
+            // HEADER
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  widget.title,
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
-              ),
-
-            const Divider(height: 16, color: Colors.grey),
-
-            // Next Reminder Section
-            if (nextReminder != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Next Reminder:',
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: statusColor.withOpacity(0.2), // Light background color
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.circle,
+                        color: statusColor,
+                        size: 12,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    if (title == 'Blood Pressure') ...[
+                      const SizedBox(width: 6),
                       Text(
-                        'Start Date: ${nextReminder!['start_date']}',
-                        style: const TextStyle(fontSize: 14),
-                      ),
-                      Text(
-                        'Scheduled Day: ${nextReminder!['scheduled_day']}',
-                        style: const TextStyle(fontSize: 14),
-                      ),
-                    ] else if (title == 'Blood Sugar') ...[
-                      Text(
-                        'Date: ${nextReminder!['start_date']}',
-                        style: const TextStyle(fontSize: 14),
-                      ),
-                      Text(
-                        'Time: ${nextReminder!['scheduled_time']}',
-                        style: const TextStyle(fontSize: 14),
+                        latestStatus,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: statusColor,
+                        ),
                       ),
                     ],
-                  ],
+                  ),
                 ),
-              )
-            else
-              Column(
-                children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8.0),
-                    child: Text(
-                      'No Reminder Scheduled',
-                      style: TextStyle(fontSize: 14, color: Colors.grey),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: IconButton(
-                      icon: const Icon(Icons.add, color: Colors.blue, size: 30),
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                AddActivityPage(elderlyId: elderlyId),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+              ],
+            ),
+
+            const SizedBox(height: 2),
+
+            // LAST MEASUREMENT
+            Text(
+              '🩺 Last Measurement',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 2),
+            if (widget.history != null) ...[
+              if (widget.title == 'Blood Pressure') ...[
+                HistoryBox(
+                  title: 'Blood Pressure',
+                  value:
+                  '${widget.history!['systolic']} SYS / ${widget.history!['diastolic']} DIA / ${widget.history!['pulse']} PULSE',
+                  timestamp: widget.history!['timestamp'] ?? 'N/A',
+                ),
+              ] else if (widget.title == 'Blood Sugar') ...[
+                HistoryBox(
+                  title: 'Blood Sugar',
+                  value: '${widget.history!['sugar_level']} mg/dL',
+                  timestamp: widget.history!['timestamp'] ?? 'N/A',
+                ),
+              ],
+            ] else ...[
+              const Text('No History Available', style: TextStyle(color: Colors.grey)),
+            ],
+
+            const Divider(height: 2),
+
+            // NEXT REMINDER
+            Text(
+              '⏰ Next Reminder',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 10),
+            if (widget.nextReminder != null) ...[
+              ReminderBox(
+                date: widget.nextReminder!['start_date'] ?? 'N/A',
+                time: widget.nextReminder!['scheduled_time'] ?? 'N/A',
               ),
+            ] else ...[
+              const Text('No reminder set', style: TextStyle(color: Colors.grey)),
+              const SizedBox(height: 8),
+              Center(
+                child: IconButton(
+                  icon: const Icon(Icons.add_circle, size: 32, color: Colors.blue),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AddActivityPage(elderlyId: widget.elderlyId),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ],
         ),
       ),
