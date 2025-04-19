@@ -160,34 +160,37 @@ class _MeasurementPageState extends State<MeasurementPage> {
     if (reminders == null || reminders.isEmpty) return null;
     return reminders.first; // Assuming reminders are sorted
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Measurements'),
-      ),
-      body: isLoading
-          ? Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            CustomMeasurementCard(
-              title: 'Blood Pressure',
-              history: mostRecentBP,
-              nextReminder: nextBPReminder,
-              elderlyId: widget.elderlyId,
-            ),
-            CustomMeasurementCard(
-              title: 'Blood Sugar',
-              history: mostRecentSugar,
-              nextReminder: nextSugarReminder,
-              elderlyId: widget.elderlyId,
-            ),
-          ],
+      body: SafeArea(
+        child: isLoading
+            ? Center(child: CircularProgressIndicator())
+            : SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            children: [
+
+              const Text(
+                'Measurement Page',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.normal),
+              ),
+              const SizedBox(height: 8),
+              CustomMeasurementCard(
+                title: 'Blood Pressure',
+                history: mostRecentBP,
+                nextReminder: nextBPReminder,
+                elderlyId: widget.elderlyId,
+              ),
+              CustomMeasurementCard(
+                title: 'Blood Sugar',
+                history: mostRecentSugar,
+                nextReminder: nextSugarReminder,
+                elderlyId: widget.elderlyId,
+              ),
+            ],
+          ),
         ),
       ),
     );
-  }
-}
+  }}
