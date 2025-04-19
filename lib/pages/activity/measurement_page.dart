@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:medicine_tracker/notifications/schedule_manager.dart';
+import 'package:medicine_tracker/widgets/headings/heading2.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../widgets/cards/custom_measurement_card.dart';
-
 
 class MeasurementPage extends StatefulWidget {
   final int elderlyId;
@@ -20,6 +20,9 @@ class _MeasurementPageState extends State<MeasurementPage> {
   Map<String, dynamic>? mostRecentSugar;
   Map<String, dynamic>? nextBPReminder;
   Map<String, dynamic>? nextSugarReminder;
+  String? mostRecentSugarStatus;
+  String? mostRecentBPStatus;
+
 
   bool isLoading = true;
 
@@ -62,7 +65,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
   Future<void> fetchBloodPressureData(String token) async {
     try {
       final bpResponse = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/blood_pressure_history/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -71,13 +75,18 @@ class _MeasurementPageState extends State<MeasurementPage> {
 
       if (bpResponse.statusCode == 200) {
         final bpData = jsonDecode(bpResponse.body);
+        print(bpData);
         setState(() {
           mostRecentBP = getMostRecentRecord(bpData?['history']);
+          mostRecentBPStatus = bpData?["latest_status"] as String?;
+          print(mostRecentBPStatus);
+
         });
       }
 
       final nextBPResponse = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/blood_pressure/reminders/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/blood_pressure/reminders/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -87,11 +96,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
       if (nextBPResponse.statusCode == 200) {
         final nextBPData = jsonDecode(nextBPResponse.body);
         for (final bp in nextBPData) {
-          ScheduleManager.scheduleMedication(
-              bp['schedule_id'].toString(),
-              bp['activity_type'],
-              bp['scheduled_time'],
-              bp['scheduled_day'],
+          ScheduleManager.scheduleMedication(bp['schedule_id'].toString(),
+              bp['activity_type'], bp['scheduled_time'], bp['scheduled_day'],
               endDate: bp['end_date']);
         }
 
@@ -107,7 +113,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
   Future<void> fetchBloodSugarData(String token) async {
     try {
       final sugarResponse = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/blood_sugar_history/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -116,13 +123,18 @@ class _MeasurementPageState extends State<MeasurementPage> {
 
       if (sugarResponse.statusCode == 200) {
         final sugarData = jsonDecode(sugarResponse.body);
+        print(sugarData);
         setState(() {
           mostRecentSugar = getMostRecentRecord(sugarData?['history']);
+          print(sugarData);
+          mostRecentSugarStatus=sugarData?["latest_status"] as String?;
+
         });
       }
 
       final nextSugarResponse = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/blood_sugar/reminders/${widget.elderlyId}'),
+        Uri.parse(
+            'http://54.254.89.173:80/api/blood_sugar/reminders/${widget.elderlyId}'),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -132,12 +144,9 @@ class _MeasurementPageState extends State<MeasurementPage> {
       if (nextSugarResponse.statusCode == 200) {
         final nextSugarData = jsonDecode(nextSugarResponse.body);
         for (final bp in nextSugarData) {
-          ScheduleManager.scheduleMedication(
-              bp['schedule_id'].toString(),
-              bp['activity_type'],
-              bp['scheduled_time'],
-              bp['scheduled_day'],
-              endDate:bp['end_date']);
+          ScheduleManager.scheduleMedication(bp['schedule_id'].toString(),
+              bp['activity_type'], bp['scheduled_time'], bp['scheduled_day'],
+              endDate: bp['end_date']);
         }
         setState(() {
           nextSugarReminder = getNextImmediateReminder(nextSugarData);
@@ -163,31 +172,42 @@ class _MeasurementPageState extends State<MeasurementPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Measurements'),
-      ),
-      body: isLoading
-          ? Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-        padding: EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            CustomMeasurementCard(
-              title: 'Blood Pressure',
-              history: mostRecentBP,
-              nextReminder: nextBPReminder,
-              elderlyId: widget.elderlyId,
-            ),
-            CustomMeasurementCard(
-              title: 'Blood Sugar',
-              history: mostRecentSugar,
-              nextReminder: nextSugarReminder,
-              elderlyId: widget.elderlyId,
-            ),
-          ],
+
+    print(mostRecentBPStatus);
+
+    print(mostRecentSugarStatus);
+
+
+    return SafeArea(
+      child: Scaffold(
+
+        body: isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : SingleChildScrollView(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              const Text(
+                'Measurement',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.normal),
+              ),
+              const SizedBox(height: 8),
+              CustomMeasurementCard(
+                title: 'Blood Pressure',
+                history: mostRecentBP,
+                nextReminder: nextBPReminder,
+                elderlyId: widget.elderlyId, latestStatus: mostRecentBPStatus,
+              ),
+              CustomMeasurementCard(
+                title: 'Blood Sugar',
+                history: mostRecentSugar,
+                nextReminder: nextSugarReminder,
+                elderlyId: widget.elderlyId,
+                  latestStatus: mostRecentSugarStatus,
+              ),
+            ],
+          ),
         ),
       ),
     );
-  }
-}
+  }}
