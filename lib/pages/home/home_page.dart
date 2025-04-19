@@ -220,14 +220,14 @@ class _HomePageState extends State<HomePage> {
                             const Text(
                               "Today",
                               style: TextStyle(
-                                  fontSize: 20, fontWeight: FontWeight.bold),
+                                  fontSize: 28, fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 10),
                             if (todayMeds.isNotEmpty) ...[
                               ...todayMeds.take(3).map((med) =>
                                   CustomMedicationCard(
                                     name: med['medication_name'] ?? 'Unknown',
-                                    dosage: med['dosage'] ?? 'N/A',
+                                    quantity: med['quantity'] ?? 'N/A',
                                     modeOfIntake:
                                         med['mode_of_intake'] ?? 'N/A',
                                     time: med['scheduled_time'] ?? 'N/A',
@@ -245,7 +245,7 @@ class _HomePageState extends State<HomePage> {
                                     Text(
                                       'No medicines for today',
                                       style: TextStyle(
-                                          fontSize: 16, color: Colors.grey),
+                                          fontSize: 32, color: Colors.grey),
                                     ),
                                   ],
                                 ),
@@ -260,7 +260,7 @@ class _HomePageState extends State<HomePage> {
                               const Text(
                                 "Upcoming",
                                 style: TextStyle(
-                                    fontSize: 20, fontWeight: FontWeight.bold),
+                                    fontSize: 28, fontWeight: FontWeight.w600),
                               ),
                               const SizedBox(height: 10),
                               ...upcomingMeds
@@ -268,7 +268,7 @@ class _HomePageState extends State<HomePage> {
                                   .map((med) => CustomMedicationCard(
                                         name:
                                             med['medication_name'] ?? 'Unknown',
-                                        dosage: med['dosage'] ?? 'N/A',
+                                        quantity: med['quantity'] ?? 'N/A',
                                         modeOfIntake:
                                             med['mode_of_intake'] ?? 'N/A',
                                         time: med['scheduled_time'] ?? 'N/A',
@@ -282,7 +282,7 @@ class _HomePageState extends State<HomePage> {
                               const Text(
                                 "Upcoming",
                                 style: TextStyle(
-                                    fontSize: 20, fontWeight: FontWeight.bold),
+                                    fontSize: 32, fontWeight: FontWeight.w500),
                               ),
                               const SizedBox(height: 10),
                               Center(
@@ -294,7 +294,7 @@ class _HomePageState extends State<HomePage> {
                                     Text(
                                       'No upcoming medicines',
                                       style: TextStyle(
-                                          fontSize: 16, color: Colors.grey),
+                                          fontSize: 32, color: Colors.grey),
                                     ),
                                   ],
                                 ),
