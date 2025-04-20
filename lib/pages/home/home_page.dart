@@ -21,6 +21,7 @@ import '../activity/add_activity_page.dart';
 import '../../widgets/widgets.dart';
 import '../home/past_home_page.dart';
 import '../medication/missed_medication_page.dart';
+import '../../notifications/schedule_manager.dart';
 
 class HomePage extends StatefulWidget {
   final int elderlyId;
@@ -68,7 +69,7 @@ class _HomePageState extends State<HomePage> {
       final url =
           'http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}';
       print('Fetching medications from URL: $url');
-      print('Authorization token: $token');
+      print('Authorization token: $token'); 
 
       final response = await http.get(
         Uri.parse(url),
@@ -87,6 +88,19 @@ class _HomePageState extends State<HomePage> {
           print('No medications found for elderlyId: ${widget.elderlyId}');
           setState(() => medications = []);
         } else {
+
+          for (final med in data) {
+          ScheduleManager.scheduleMedication(
+            med['schedule_id'].toString(),
+            med['medication_name'],
+            med['scheduled_time'],
+            med['scheduled_day'],
+            endDate: med['end_date'],
+            dosage: med['dosage'],
+          );
+        }
+
+
           setState(() => medications = data);
           await _loadMedicationsWithImages(); // Load images for medications
         }

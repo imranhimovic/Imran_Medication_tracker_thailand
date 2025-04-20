@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'pages/login/login_page.dart';
 import 'pages/home/home_page.dart';
 import 'package:timezone/data/latest.dart' as tz;
+import 'package:http/http.dart' as http;
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -62,6 +63,15 @@ class _SplashScreenState extends State<SplashScreen> {
     final elderlyId = prefs.getInt('elderly_id');
 
     if (token != null && elderlyId != null) {
+      final autoLogUrl =
+          'http://54.254.89.173:80/api/auto_log_missed_schedules/$elderlyId';
+      try {
+        final response = await http.get(Uri.parse(autoLogUrl));
+        print('📡 Auto log response: ${response.statusCode}');
+      } catch (e) {
+        print('❌ Failed to auto-log missed schedules: $e');
+      }
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => HomePage(elderlyId: elderlyId)),
