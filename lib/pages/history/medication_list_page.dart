@@ -40,12 +40,18 @@ class _MedicationListPageState extends State<MedicationListPage> {
         return;
       }
 
-      final selectedDateString = widget.selectedDate.toIso8601String().split("T")[0];
-      final endDate = widget.selectedDate.add(const Duration(days: 1));
-      final endDateString = endDate.toIso8601String().split("T")[0];
+      // Format the selected date and end date as 'YYYY-MM-DD'
+      final selectedDateString = DateFormat('yyyy-MM-dd').format(widget.selectedDate);
+      final endDate = widget.selectedDate.add(const Duration(days: 1)); // Tomorrow
+      final endDateString = DateFormat('yyyy-MM-dd').format(endDate);
+
+      print('Selected Date: $selectedDateString'); // Debugging
+      print('End Date: $endDateString'); // Debugging
 
       final response = await http.get(
-        Uri.parse('http://54.254.89.173:80/api/medication_history/${widget.elderlyId}?start_date=$selectedDateString&end_date=$endDateString'),
+        Uri.parse(
+          'http://54.254.89.173:80/api/medication_history/${widget.elderlyId}?start_date=$selectedDateString&end_date=$endDateString',
+        ),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $token',
@@ -57,7 +63,8 @@ class _MedicationListPageState extends State<MedicationListPage> {
 
         if (data['success'] == true && data['history'] != null) {
           setState(() {
-            medicationHistory = data['history'][selectedDateString];
+            // Safely handle null values for the selected date
+            medicationHistory = data['history'][selectedDateString] ?? [];
           });
         } else {
           setState(() => medicationHistory = []);
@@ -82,6 +89,7 @@ class _MedicationListPageState extends State<MedicationListPage> {
   @override
   Widget build(BuildContext context) {
     final String formattedDate = DateFormat('EEE, dd MMM yyyy').format(widget.selectedDate);
+    print(widget.selectedDate); // Debugging
 
     return Scaffold(
       backgroundColor: const Color(0xFFFF8040),
@@ -89,6 +97,7 @@ class _MedicationListPageState extends State<MedicationListPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
               child: Row(
@@ -109,6 +118,8 @@ class _MedicationListPageState extends State<MedicationListPage> {
                 ],
               ),
             ),
+
+            // Medication List
             Expanded(
               child: Container(
                 decoration: const BoxDecoration(
@@ -123,7 +134,16 @@ class _MedicationListPageState extends State<MedicationListPage> {
                   child: isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : medicationHistory.isEmpty
-                      ? const Center(child: Text('No medications found for this date'))
+                      ? const Center(
+                    child: Text(
+                      'No medications found for this date',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  )
                       : ListView.builder(
                     itemCount: medicationHistory.length,
                     itemBuilder: (context, index) {
@@ -136,7 +156,9 @@ class _MedicationListPageState extends State<MedicationListPage> {
 
                       String formattedTime = 'Unknown Time';
                       try {
-                        final dateTime = DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'").parseUTC(timestamp).toLocal();
+                        final dateTime = DateFormat("EEE, dd MMM yyyy HH:mm:ss 'GMT'")
+                            .parseUTC(timestamp)
+                            .toLocal();
                         formattedTime = DateFormat('HH:mm').format(dateTime);
                       } catch (e) {
                         print("Error parsing timestamp: $e");

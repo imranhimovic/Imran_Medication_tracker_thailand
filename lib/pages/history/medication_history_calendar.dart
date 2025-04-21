@@ -119,7 +119,7 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
       backgroundColor: const Color(0xFFF7F4F2),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(30, 20, 30, 0),
+          padding: const EdgeInsets.fromLTRB(10, 20, 10, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -151,11 +151,12 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
               // Calendar
               Container(
                 decoration: BoxDecoration(
+
                   color: Colors.white,
                   border: Border.all(color: Color(0xFF4B3425), width: 1),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
                 child: TableCalendar(
                   firstDay: DateTime.utc(2020, 1, 1),
                   lastDay: DateTime.utc(2030, 12, 31),
@@ -184,12 +185,12 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
                   headerVisible: false,
                   daysOfWeekStyle: const DaysOfWeekStyle(
                     weekdayStyle: TextStyle(
-                      fontSize: 16,
+                      fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFF4B3425),
                     ),
                     weekendStyle: TextStyle(
-                      fontSize: 16,
+                      fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: Color(0xFF4B3425),
                     ),
