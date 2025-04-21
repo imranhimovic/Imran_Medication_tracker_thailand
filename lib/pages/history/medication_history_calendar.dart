@@ -22,6 +22,8 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
   DateTime _focusedDate = DateTime.now();
   Map<DateTime, int> dailyDisciplinePercent = {};
 
+
+
   @override
   void initState() {
     super.initState();
@@ -93,6 +95,14 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
   }
 
   Future<void> navigateToMissedMedicationPage() async {
+    final autoLogUrl =
+        'http://54.254.89.173:80/api/auto_log_missed_schedules/${widget.elderlyId}';
+    try {
+      final response = await http.get(Uri.parse(autoLogUrl));
+      print('📡 Auto log response: ${response.statusCode}');
+    } catch (e) {
+      print('❌ Failed to auto-log missed schedules: $e');
+    }
     await Navigator.push(
       context,
       MaterialPageRoute(

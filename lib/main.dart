@@ -5,6 +5,7 @@ import 'pages/login/login_page.dart';
 import 'pages/home/home_page.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:http/http.dart' as http;
+import 'package:permission_handler/permission_handler.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -18,8 +19,34 @@ Future<void> main() async {
 
   tz.initializeTimeZones();
   await ScheduleManager.init();
-
+  await requestAndSaveNotificationPermission();
   runApp(MyApp());
+}
+
+Future<void> requestAndSaveNotificationPermission() async {
+  final prefs = await SharedPreferences.getInstance();
+
+  // Ask until granted or permanently denied
+  while (true) {
+    final status = await Permission.notification.request();
+    print('🔔 Notification permission status: ${status.name}');
+
+    if (status.isGranted) {
+      await prefs.setBool('notification_permission_requested', true);
+      print('✅ Notification permission granted');
+      break;
+    } else if (status.isPermanentlyDenied) {
+      await prefs.setBool('notification_permission_requested', true);
+      print('🚫 Notification permission permanently denied');
+      // Optionally prompt user to open app settings
+      // openAppSettings();
+      break;
+    } else {
+      print('⚠️ Notification permission denied. Asking again...');
+      // You can add a dialog to notify the user why this is needed
+      await Future.delayed(Duration(seconds: 1)); // Optional delay before re-asking
+    }
+  }
 }
 
 Future<void> clearSharedPreferences() async {
