@@ -259,6 +259,7 @@ class NotificationService {
       android: AndroidNotificationDetails(
         "Medication Channel",
         "Medication Reminders",
+        icon: "food",
         channelDescription: "Scheduled medication reminders",
         importance: Importance.high,
         priority: Priority.high,

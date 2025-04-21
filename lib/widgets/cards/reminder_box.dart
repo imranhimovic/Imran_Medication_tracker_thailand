@@ -42,7 +42,7 @@ class ReminderBox extends StatelessWidget {
         const SizedBox(width: 12),
         _buildInfoTile(
           label: 'Time',
-          value: _formatTime(date), // Format from the `date`, not `time` string
+          value: _formatTime(time), // Format from the `date`, not `time` string
           backgroundColor: const Color(0xFFFFF8E1),
           textColor: const Color(0xFFF57F17),
         ),
