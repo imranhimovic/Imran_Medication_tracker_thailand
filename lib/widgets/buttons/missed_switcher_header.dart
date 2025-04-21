@@ -22,7 +22,7 @@ class MissedSwitcherHeader extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                color: isMedication ? Colors.blue : Colors.grey.shade300,
+                color: isMedication ? Color(0xFF4B3425) : Colors.grey.shade300,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(
@@ -45,7 +45,7 @@ class MissedSwitcherHeader extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
-                color: isMedication ? Colors.grey.shade300 : Colors.blue,
+                color: isMedication ? Colors.grey.shade300 : Color(0xFF4B3425),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Center(

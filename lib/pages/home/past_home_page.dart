@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
 import '../../widgets/cards/custom_cards.dart';
+import '../../widgets/cards/missed_medication_card.dart';
 import '../medication/missed_medication_page.dart';
 import '../../widgets/buttons/custom_buttons.dart';
 

@@ -69,7 +69,7 @@ class _HomePageState extends State<HomePage> {
       final url =
           'http://54.254.89.173:80/api/medication/reminders/${widget.elderlyId}';
       print('Fetching medications from URL: $url');
-      print('Authorization token: $token'); 
+      print('Authorization token: $token');
 
       final response = await http.get(
         Uri.parse(url),
@@ -247,24 +247,20 @@ class _HomePageState extends State<HomePage> {
                                     time: med['scheduled_time'] ?? 'N/A',
                                     tagText: med['mealTiming'] ?? 'Before eat',
                                     imageUrl: med[
-                                        'image_path'], // Use local image path
+                                        'image_path'],
+                                    dosage: med['dosage'] ?? "none"// Use local image path
                                   )),
                             ] else ...[
                               Center(
-                                child: Column(
-                                  children: const [
-                                    Icon(Icons.sentiment_satisfied_alt,
-                                        size: 24, color: Colors.grey),
-                                    SizedBox(height: 10),
-                                    Text(
-                                      'No medicines for today',
-                                      style: TextStyle(
-                                          fontSize: 32, color: Colors.grey),
-                                    ),
-                                  ],
+                                child: Text(
+                                  "No upcoming medicines",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.grey,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              )                            ],
 
                             const SizedBox(height: 12),
 
@@ -290,6 +286,7 @@ class _HomePageState extends State<HomePage> {
                                             med['mealTiming'] ?? 'Before eat',
                                         imageUrl: med[
                                             'image_path'], // Use local image path
+                                dosage: med['dosage'],
                                       )),
                             ] else if (todayMeds.length < 3 &&
                                 upcomingMeds.isEmpty) ...[
@@ -308,7 +305,7 @@ class _HomePageState extends State<HomePage> {
                                     Text(
                                       'No upcoming medicines',
                                       style: TextStyle(
-                                          fontSize: 32, color: Colors.grey),
+                                          fontSize: 18, color: Colors.grey),
                                     ),
                                   ],
                                 ),

@@ -278,6 +278,7 @@ class _ViewAllMedicationPageState extends State<ViewAllMedicationPage> {
                                 return MedicationInfoCard(
                                   name: med['name'] ?? 'Unknown',
                                   dosage: med['dosage'] ?? 'N/A',
+                                  quantity: med['quantity'] ?? 'N/A',
                                   modeOfIntake: med['mode_of_intake'] ?? 'N/A',
                                   mealTiming:
                                       med['mealTiming'] ?? 'No Requirement',

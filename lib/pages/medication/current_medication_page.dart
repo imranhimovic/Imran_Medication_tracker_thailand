@@ -134,7 +134,7 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
               const SizedBox(height: 8),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
                   child: isLoading
                       ? const Center(child: CircularProgressIndicator())
                       : todayMedications.isEmpty
@@ -152,6 +152,7 @@ class _CurrentMedicationPageState extends State<CurrentMedicationPage> {
                                   time: med['scheduled_time'] ?? 'N/A',
                                   tagText: med['mealTiming'] ?? 'Before eat',
                                   imageUrl: med['image_url'] ?? '',
+                                  dosage: med['dosage'] ?? " ",
                                 );
                               },
                             ),

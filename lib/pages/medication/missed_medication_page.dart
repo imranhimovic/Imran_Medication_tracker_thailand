@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../widgets/cards/custom_cards.dart';
 import '../../widgets/buttons/missed_switcher_header.dart';
+import '../../widgets/cards/missed_medication_card.dart';
 import '../activity/missed_activity.dart'; // Add this import
 
 class MissedMedicationPage extends StatefulWidget {

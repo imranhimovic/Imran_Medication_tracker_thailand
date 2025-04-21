@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../modals/custom_modals.dart';
-import 'custom_cards.dart';
-
 
 class MedicationInfoCard extends StatelessWidget {
   final String name;
   final String dosage;
+  final String quantity;
   final String modeOfIntake;
   final String mealTiming;
   final String? intakeInstructions;
@@ -18,6 +16,7 @@ class MedicationInfoCard extends StatelessWidget {
     super.key,
     required this.name,
     required this.dosage,
+    required this.quantity,
     required this.modeOfIntake,
     required this.mealTiming,
     this.intakeInstructions,
@@ -30,12 +29,53 @@ class MedicationInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool hasNetworkImage = imageUrl != null && imageUrl!.isNotEmpty;
 
-    return CustomCard(
+    // Define styles for meal timing badges
+    final Map<String, dynamic> mealTimingStyles = {
+      "Before_Meal": {
+        "color": const Color(0xFFFFF0EB),
+        "bg": const Color(0xFFFE814B),
+      },
+      "After_Meal": {
+        "color": const Color(0xFFFDCB26),
+        "bg": const Color(0xFF6F5A07),
+      },
+      "During_Meal": {
+        "color": const Color(0xFFEDEBFF),
+        "bg": const Color(0xFFA18FFF),
+      },
+      "No_Requirement": {
+        "color": const Color(0xFFE5EAD7),
+        "bg": const Color(0xFF9BB068),
+      },
+    };
+
+    // Fallback style for unknown meal timing
+    final mealStyle = mealTimingStyles[mealTiming] ??
+        {
+          "color": Colors.grey.shade300,
+          "bg": Colors.grey.shade600,
+        };
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 0.5),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF4B3425), // Brown background
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: Stack(
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Image Section
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: hasNetworkImage
@@ -45,124 +85,137 @@ class MedicationInfoCard extends StatelessWidget {
                   height: 75,
                   fit: BoxFit.cover,
                 )
-                    : Image.asset(
-                  'assets/images/default_pill.png',
-                  width: 75,
-                  height: 75,
-                  fit: BoxFit.cover,
+                    : Container(
+                  width: 100,
+                  height: 100,
+                  color: Colors.white, // Background color for the icon
+                  child: const Icon(
+                    Icons.photo,
+                    size: 40,
+                    color: Colors.brown, // Icon color
+                  ),
                 ),
               ),
-              const SizedBox(width: 18),
+              const SizedBox(width: 12),
+
+              // Info Section
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text.rich(
-                      TextSpan(
-                        text: '$name:',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black,
-                        ),
-                        children: [
-                          TextSpan(
-                            text: ' $dosage',
+                    // Medication Name and Dosage
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween, // Align text and button
+                      crossAxisAlignment: CrossAxisAlignment.center, // Vertically align items
+                      children: [
+                        // Text Section
+                        Expanded(
+                          child: Text(
+                            '$name',
                             style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.normal,
-                              color: Colors.black,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
+                            overflow: TextOverflow.ellipsis, // Handle long text gracefully
+                          ),
+                        ),
+
+                        // Edit Button
+                        if (onEdit != null)
+                          SizedBox(
+                            height: 32,
+                            child: TextButton(
+                              style: TextButton.styleFrom(
+                                backgroundColor: Colors.blue,
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                              ),
+                              onPressed: onEdit,
+                              child: const Text(
+                                "Edit",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                             ),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 3),
+
+                    // Mode of Intake
                     Text(
-                      'Mode: $modeOfIntake',
-                      style: const TextStyle(fontSize: 14),
+                      '$modeOfIntake $dosage',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.white70,
+                      ),
                     ),
-                    if (intakeInstructions != null &&
-                        intakeInstructions!.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 6),
-                        child: Text(
-                          'Instructions: $intakeInstructions',
-                          style: const TextStyle(fontSize: 14),
-                        ),
-                      ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFF3CD),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Color(0xFFFF8C00), width: 1),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.info_outline,
-                              size: 14, color: Color(0xFFFF8C00)),
-                          const SizedBox(width: 4),
-                          Text(
-                            mealTiming,
-                            style: const TextStyle(
-                              color: Color(0xFFFF8C00),
+
+
+                    const SizedBox(height: 10),
+
+                    // Meal Timing Badge
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween, // Align text and button
+                      crossAxisAlignment: CrossAxisAlignment.center, // Vertically align items
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: mealStyle["bg"],
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            mealTiming.replaceAll("_Meal", " Meal"),
+                            style: TextStyle(
                               fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: mealStyle["color"],
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                        SizedBox(width: 30),
+                        // Delete Button
+                        if (onDelete != null)
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: SizedBox(
+                              height: 32,
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  backgroundColor: Colors.red,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                ),
+                                onPressed: onDelete,
+                                child: const Text(
+                                  "Delete",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          if (onEdit != null)
-            Positioned(
-              top: 0,
-              right: 0,
-              child: SizedBox(
-                height: 32,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.blue,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6)),
-                  ),
-                  onPressed: onEdit,
-                  child: const Text(
-                    "Edit",
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ),
-              ),
-            ),
-          if (onDelete != null)
-            Positioned(
-              bottom: 0,
-              right: 0,
-              child: SizedBox(
-                height: 32,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    backgroundColor: Colors.red,
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(6)),
-                  ),
-                  onPressed: onDelete,
-                  child: const Text(
-                    "Delete",
-                    style: TextStyle(color: Colors.white),
-                  ),
-                ),
-              ),
-            ),
+
+
+
         ],
       ),
     );
