@@ -187,9 +187,13 @@ class _MeasurementPageState extends State<MeasurementPage> {
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-              const Text(
-                'Measurement',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.normal),
+              Text(
+                'Dashboard',
+                style: TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF4B3425),
+                ),
               ),
               const SizedBox(height: 8),
               CustomMeasurementCard(
