@@ -146,21 +146,19 @@ class _OtpPageState extends State<OtpPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFDF8F1),
-      appBar: AppBar(
-        backgroundColor: Colors.brown,
-        title: const Text('Verify OTP', style: TextStyle(color: Colors.white)),
-      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 40),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+
               Padding(
                 padding: const EdgeInsets.symmetric(
                     vertical: 32.0, horizontal: 20.0),
                 child: Column(
                   children: [
+                    const SizedBox(height: 150),
                     Text(
                       'OTP Sent to',
                       style: TextStyle(

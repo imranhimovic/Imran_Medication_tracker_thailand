@@ -77,19 +77,12 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'WELCOME TO YAAYAA',
-          style: TextStyle(
-            color: Colors.white, // White color for AppBar text
-          ),
-        ),
-        backgroundColor: Colors.brown,
-      ),
+        backgroundColor: const Color(0xFFFDF8F1),
+
         body: SingleChildScrollView(
           child: Column(
             children: [
-              const SizedBox(height: 32),
+              const SizedBox(height: 150),
               Center(
                 child: Container(
                   width: 140,

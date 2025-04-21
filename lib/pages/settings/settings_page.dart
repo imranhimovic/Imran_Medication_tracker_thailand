@@ -109,7 +109,7 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF795548),
+      backgroundColor: const Color(0xFF4B3425),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
@@ -117,7 +117,7 @@ class _SettingsPageState extends State<SettingsPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Settings Page',
+                'Settings',
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
@@ -159,24 +159,19 @@ class _SettingsPageState extends State<SettingsPage> {
                       ),
                       const SizedBox(height: 12),
                       Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: Card(
-                            color: Colors.white,
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Heading1(text: 'Khun ${widget
-                                  .elderlyFirstName} ${widget
-                                  .elderlyLastName}'),
-                            ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Heading1(text: '${widget
+                                .elderlyFirstName} ${widget
+                                .elderlyLastName}'),
                           ),
-                        ),
+
                       ),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.brown,
+                            backgroundColor: Color(0xFF4B3425),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -206,10 +201,22 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 elevation: 4,
                 child: ListTile(
-                  leading: const Icon(Icons.logout, color: Colors.black87),
-                  title: const Text(
-                      'Logout', style: TextStyle(color: Colors.black87)),
                   onTap: () => _logout(context),
+                  title: Row(
+                    mainAxisAlignment: MainAxisAlignment.center, // Center the content
+                    children: [
+                      const Icon(Icons.logout, color: Colors.black87), // Logout icon
+                      const SizedBox(width: 8), // Space between icon and text
+                      const Text(
+                        'Logout',
+                        style: TextStyle(
+                          color: Colors.black87,
+                          fontWeight: FontWeight.bold, // Optional for emphasis
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
