@@ -107,17 +107,17 @@ class _HomePageState extends State<HomePage> {
       } else if (response.statusCode == 404) {
         print(
             'No medication schedules found for elderlyId: ${widget.elderlyId}');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content: Text('No medications found for ${widget.elderlyId}')),
-        );
+        // ScaffoldMessenger.of(context).showSnackBar(
+        //   SnackBar(
+        //       content: Text('No medications found for ${widget.elderlyId}')),
+
       } else {
         print('Failed to fetch medications: ${response.body}');
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-              content:
-                  Text('Failed to fetch medications for ${widget.elderlyId}')),
-        );
+        //ScaffoldMessenger.of(context).showSnackBar(
+          //SnackBar(
+
+                  //Text('Failed to fetch medications for ${widget.elderlyId}')),
+        //);
       }
     } catch (e) {
       print('Error fetching medications: $e');
