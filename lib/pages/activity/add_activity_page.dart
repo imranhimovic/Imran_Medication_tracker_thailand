@@ -142,7 +142,7 @@ class AddActivityPage extends StatelessWidget {
                       height: 100,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.blue,
+                          backgroundColor: Color(0xFF4B3425),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -191,7 +191,7 @@ class AddActivityPage extends StatelessWidget {
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           backgroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.blue, width: 2),
+                          side: const BorderSide(color: Color(0xFF4B3425), width: 2),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -202,7 +202,7 @@ class AddActivityPage extends StatelessWidget {
                         ),
                         child: const Text(
                           'Blood Sugar',
-                          style: TextStyle(fontSize: 20, color: Colors.blue),
+                          style: TextStyle(fontSize: 20, color: Color(0xFF4B3425)),
                         ),
                       ),
                     ),

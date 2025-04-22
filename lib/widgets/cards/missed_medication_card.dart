@@ -102,7 +102,7 @@ class MissedMedicationForTodayCard extends StatelessWidget {
         ),
       ),
 
-          const SizedBox(width: 18),
+          const SizedBox(width: 10),
 
           // Info Section
           Expanded(
@@ -135,7 +135,10 @@ class MissedMedicationForTodayCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 // Medication Name and Dosage
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+
                   children: [
                     // Name Text
                     Text(
@@ -151,9 +154,11 @@ class MissedMedicationForTodayCard extends StatelessWidget {
                     // Dosage Text
                     Text(
                       dosage,
+
                       style: const TextStyle(
-                        fontSize: 20, // Slightly smaller font size
+                        fontSize: 10, // Slightly smaller font size
                         fontWeight: FontWeight.normal,
+
                         color: Colors.white70,
                       ),
                     ),

@@ -12,47 +12,77 @@ class PhoneInputPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Register',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: Colors.brown,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 50),
-            const Text(
-              'Enter your phone number',
-              style: TextStyle(fontSize: 16, color: Colors.black),
-            ),
-            const SizedBox(height: 16),
-            TelephoneInput(
-              controller: phoneController,
-              placeholder: '08X-XXX-XXXX',
-            ),
-            const SizedBox(height: 32),
-            Center(
-              child: StyledButton(
-                text: 'Request OTP',
-                onPressed: () {
-                  final sanitizedPhone = phoneController.text.replaceAll(RegExp(r'\D'), '');
+        backgroundColor: const Color(0xFFFDF8F1),
 
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          OtpVerificationPage(phoneNumber: sanitizedPhone),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [const SizedBox(height: 130),
+              Center(
+                child: Container(
+                  width: 140,
+                  height: 140,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.grey[200],
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 10,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/icon/app_icon.png',
+                      fit: BoxFit.cover,
                     ),
-                  );
-                },
-                isLoading: isLoading,
+                  ),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 24),
+              Text(
+                'Register your account',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.brown[700],
+                ),
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 24,),
+              const Text(
+                'Enter your phone number',
+                style: TextStyle(fontSize: 16, color: Colors.black),
+              ),
+              const SizedBox(height: 16),
+              TelephoneInput(
+                controller: phoneController,
+                placeholder: '08X-XXX-XXXX',
+              ),
+              const SizedBox(height: 16),
+              Center(
+                child: StyledButton(
+                  text: 'Request OTP',
+                  onPressed: () {
+                    final sanitizedPhone = phoneController.text.replaceAll(RegExp(r'\D'), '');
+        
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>
+                            OtpVerificationPage(phoneNumber: sanitizedPhone),
+                      ),
+                    );
+                  },
+                  isLoading: isLoading,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

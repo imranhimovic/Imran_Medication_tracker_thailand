@@ -95,40 +95,43 @@ class _UserDetailsPage2State extends State<UserDetailsPage2> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'User Details - Step 2',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: Colors.brown,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 150.0),
-            const Text(
-              'Enter your Last Name',
-              style: TextStyle(fontSize: 16, color: Colors.black),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: lastNameController,
-              decoration: const InputDecoration(
-                labelText: 'Last Name',
-                border: OutlineInputBorder(),
+      backgroundColor: const Color(0xFFFDF8F1),
+
+
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 150.0),
+              Text(
+                'Enter your last name',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.brown[700],
+                ),
+                textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(height: 32),
-            Center(
-              child: StyledButton(
-                text: 'Continue',
-                onPressed: registerUser, // Call the function here
-                isLoading: false, // Set to true if you want to show a loading spinner
+              const SizedBox(height: 16),
+              TextField(
+                controller: lastNameController,
+                decoration: const InputDecoration(
+                  labelText: 'Last Name',
+                  border: OutlineInputBorder(),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 32),
+              Center(
+                child: StyledButton(
+                  text: 'Continue',
+                  onPressed: registerUser, // Call the function here
+                  isLoading: false, // Set to true if you want to show a loading spinner
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -127,21 +127,40 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Calendar',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w500,
-                      color: Color(0xFF4B3425),
+                 const Center(
+                    child: Text(
+                      'Calendar',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF4B3425),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    monthAndYear,
-                    style: const TextStyle(
-                      fontSize: 48,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF4B3425),
+                  Center(
+
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                    IconButton(
+                    icon: const Icon(Icons.arrow_back_ios, color: Color(0xFF4B3425)), onPressed: () {  },),
+                        Text(
+                          monthAndYear,
+                          style: const TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF4B3425),
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.arrow_forward_ios, color: Color(0xFF4B3425)),
+                          onPressed: () {
+                            // Handle next month logic
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],

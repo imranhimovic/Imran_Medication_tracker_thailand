@@ -131,7 +131,7 @@ class CustomPrimaryButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.blue,
+        backgroundColor: Color(0xFF4B3425),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -170,7 +170,7 @@ class CustomCheckboxButton extends StatelessWidget {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: isSelected ? Colors.brown : Colors.transparent,
+              color: isSelected ? Color(0xFF4B3425) : Colors.transparent,
               border: Border.all(color: Colors.brown, width: 2),
               borderRadius: BorderRadius.circular(4),
             ),

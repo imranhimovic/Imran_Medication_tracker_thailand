@@ -199,119 +199,159 @@ class _HomePageState extends State<HomePage> {
             body: SafeArea(
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    const EdgeInsets.symmetric( horizontal: 8, vertical: 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Header Section
-                    Row(
-                      children: [
-                        Heading2(text: dateToday),
-                        const SizedBox(width: 8),
-                        const LiveTimeText(),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Heading1(text: 'Hello, Khun ${globalElderlyFirstName}'),
-                    Row(
-                      children: [
-                        Heading2(text: 'Your Medicine Today'),
-                        const SizedBox(width: 36),
-                        // View More Button
-                        ViewMoreButton(elderlyId: widget.elderlyId),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
+                    Container(
+                      width: double.infinity,
 
-                    // Cards Section
-                    Flexible(
-                      child: SingleChildScrollView(
-                        physics: const NeverScrollableScrollPhysics(),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD7CCC8),
+                        borderRadius: const BorderRadius.only(
+                          bottomLeft: Radius.circular(24),
+                          bottomRight: Radius.circular(24),// Soft brown background
+                      ),),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // === Today Section ===
-                            const Text(
-                              "Today",
-                              style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w600),
-                            ),
-                            const SizedBox(height: 10),
-                            if (todayMeds.isNotEmpty) ...[
-                              ...todayMeds.take(3).map((med) =>
-                                  CustomMedicationCard(
-                                    name: med['medication_name'] ?? 'Unknown',
-                                    quantity: med['quantity'] ?? 'N/A',
-                                    modeOfIntake:
-                                        med['mode_of_intake'] ?? 'N/A',
-                                    time: med['scheduled_time'] ?? 'N/A',
-                                    tagText: med['mealTiming'] ?? 'Before eat',
-                                    imageUrl: med[
-                                        'image_path'],
-                                    dosage: med['dosage'] ?? "none"// Use local image path
-                                  )),
-                            ] else ...[
-                              Center(
-                                child: Text(
-                                  "No upcoming medicines",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.grey,
+                            Row(
+                              children: [
+                                Text(
+                                  dateToday,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.black87,
                                   ),
                                 ),
-                              )                            ],
+                                const SizedBox(width: 8),
+                                const LiveTimeText(), // Make sure this also matches font style
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Hello, Khun $globalElderlyFirstName',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
 
-                            const SizedBox(height: 12),
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Your Medicine Today',
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w500,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                                ViewMoreButton(elderlyId: widget.elderlyId),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
 
-                            // === Upcoming Section ===
-                            if (todayMeds.length < 3 &&
-                                upcomingMeds.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+
+                    // Cards Section
+                    Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: Flexible(
+                        child: SingleChildScrollView(
+                          physics: const NeverScrollableScrollPhysics(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // === Today Section ===
                               const Text(
-                                "Upcoming",
+                                "Today",
                                 style: TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.w600),
                               ),
-                              const SizedBox(height: 10),
-                              ...upcomingMeds
-                                  .take(3 - todayMeds.length)
-                                  .map((med) => CustomMedicationCard(
-                                        name:
-                                            med['medication_name'] ?? 'Unknown',
-                                        quantity: med['quantity'] ?? 'N/A',
-                                        modeOfIntake:
-                                            med['mode_of_intake'] ?? 'N/A',
-                                        time: med['scheduled_time'] ?? 'N/A',
-                                        tagText:
-                                            med['mealTiming'] ?? 'Before eat',
-                                        imageUrl: med[
-                                            'image_path'], // Use local image path
-                                dosage: med['dosage'],
-                                      )),
-                            ] else if (todayMeds.length < 3 &&
-                                upcomingMeds.isEmpty) ...[
-                              const Text(
-                                "Upcoming",
-                                style: TextStyle(
-                                    fontSize: 32, fontWeight: FontWeight.w500),
-                              ),
-                              const SizedBox(height: 10),
-                              Center(
-                                child: Column(
-                                  children: const [
-                                    Icon(Icons.schedule_outlined,
-                                        size: 48, color: Colors.grey),
-                                    SizedBox(height: 10),
-                                    Text(
-                                      'No upcoming medicines',
-                                      style: TextStyle(
-                                          fontSize: 18, color: Colors.grey),
+                              const SizedBox(height: 4),
+                              if (todayMeds.isNotEmpty) ...[
+                                ...todayMeds.take(3).map((med) =>
+                                    CustomMedicationCard(
+                                      name: med['medication_name'] ?? 'Unknown',
+                                      quantity: med['quantity'] ?? 'N/A',
+                                      modeOfIntake:
+                                          med['mode_of_intake'] ?? 'N/A',
+                                      time: med['scheduled_time'] ?? 'N/A',
+                                      tagText: med['mealTiming'] ?? 'Before eat',
+                                      imageUrl: med[
+                                          'image_path'],
+                                      dosage: med['dosage'] ?? "none"// Use local image path
+                                    )),
+                              ] else ...[
+                                Center(
+                                  child: Text(
+                                    "No medicines for today",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.grey,
                                     ),
-                                  ],
+                                  ),
+                                )                            ],
+
+                              const SizedBox(height: 4),
+
+                              // === Upcoming Section ===
+                              if (todayMeds.length < 3 &&
+                                  upcomingMeds.isNotEmpty) ...[
+                                const Text(
+                                  "Upcoming",
+                                  style: TextStyle(
+                                      fontSize: 16, fontWeight: FontWeight.w600),
                                 ),
-                              ),
+                                const SizedBox(height: 10),
+                                ...upcomingMeds
+                                    .take(3 - todayMeds.length)
+                                    .map((med) => CustomMedicationCard(
+                                          name:
+                                              med['medication_name'] ?? 'Unknown',
+                                          quantity: med['quantity'] ?? 'N/A',
+                                          modeOfIntake:
+                                              med['mode_of_intake'] ?? 'N/A',
+                                          time: med['scheduled_time'] ?? 'N/A',
+                                          tagText:
+                                              med['mealTiming'] ?? 'Before eat',
+                                          imageUrl: med[
+                                              'image_path'], // Use local image path
+                                  dosage: med['dosage'],
+                                        )),
+                              ] else if (todayMeds.length < 3 &&
+                                  upcomingMeds.isEmpty) ...[
+                                const Text(
+                                  "Upcoming",
+                                  style: TextStyle(
+                                      fontSize: 16, fontWeight: FontWeight.w600),
+                                ),
+                                const SizedBox(height: 10),
+                                Center(
+                                  child: Text(
+                                    "No upcoming medicines",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
                     ),

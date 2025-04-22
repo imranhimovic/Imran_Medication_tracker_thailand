@@ -131,60 +131,80 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Verify OTP',
-          style: TextStyle(color: Colors.white),
-        ),
-        backgroundColor: Colors.brown,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      backgroundColor: const Color(0xFFFDF8F1),
+
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(height: 50),
-            Text(
-              'An OTP has been sent to ${widget.phoneNumber}',
-              style: const TextStyle(fontSize: 16),
-            ),
-            const SizedBox(height: 30),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: List.generate(4, (index) {
-                return SizedBox(
-                  width: 50,
-                  child: TextField(
-                    controller: otpControllers[index],
-                    keyboardType: TextInputType.number,
-                    textAlign: TextAlign.center,
-                    maxLength: 1,
-                    decoration: const InputDecoration(
-                      counterText: '',
-                      border: OutlineInputBorder(),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 50),
+                  Text(
+                    'OTP Sent to',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Colors.brown.shade800,
                     ),
-                    onChanged: (value) {
-                      if (value.isNotEmpty && index < 3) {
-                        FocusScope.of(context).nextFocus();
-                      }
-                    },
                   ),
-                );
-              }),
-            ),
-            const SizedBox(height: 30),
-            StyledButton(
-              text: 'Verify OTP',
-              onPressed: verifyOtp,
-              isLoading: isLoading,
-            ),
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.phoneNumber,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 30),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(4, (index) {
+                      return SizedBox(
+                        width: 50,
+                        child: TextField(
+                          controller: otpControllers[index],
+                          keyboardType: TextInputType.number,
+                          textAlign: TextAlign.center,
+                          maxLength: 1,
+                          style: const TextStyle(fontSize: 24),
+                          decoration: InputDecoration(
+                            counterText: '',
+                            contentPadding:
+                            const EdgeInsets.symmetric(vertical: 12),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          onChanged: (value) {
+                            if (value.isNotEmpty && index < 3) {
+                              FocusScope.of(context).nextFocus();
+                            }
+                          },
+                        ),
+                      );
+                    }),
+                  ),
+                  const SizedBox(height: 30),
+                  StyledButton(
+                    text: 'Verify OTP',
+                    onPressed: verifyOtp,
+                    isLoading: isLoading,
+                  ),
 
-            const SizedBox(height: 16),
-            TextButton(
-              onPressed: requestOtp,
-              child: const Text(
-                'Resend OTP',
-                style: TextStyle(color: Colors.brown, fontWeight: FontWeight.bold),
+                  const SizedBox(height: 16),
+                  TextButton(
+                    onPressed: requestOtp,
+                    child: const Text(
+                      'Resend OTP',
+                      style: TextStyle(color: Colors.brown, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
