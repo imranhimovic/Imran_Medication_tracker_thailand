@@ -232,16 +232,6 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
                 ),
               ),
               const SizedBox(height: 20),
-
-              // Legend
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: const [
-                  _LegendItem(color: Color(0xFF9BB068), label: 'Taken'),
-                  _LegendItem(color: Color(0xFFFFCE5C), label: 'Some Missed'),
-                  _LegendItem(color: Color(0xFFFE814B), label: 'Missed'),
-                ],
-              ),
               SizedBox(height: 30,),
               Center(
                 child: Column(
@@ -258,38 +248,6 @@ class _MedicationHistoryPageState extends State<MedicationHistoryPage> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _LegendItem extends StatelessWidget {
-  final Color color;
-  final String label;
-
-  const _LegendItem({required this.color, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Container(
-          width: 16,
-          height: 16,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(4),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFF4B3425),
-          ),
-        ),
-      ],
     );
   }
 }
