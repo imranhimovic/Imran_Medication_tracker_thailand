@@ -127,7 +127,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
         setState(() {
           mostRecentSugar = getMostRecentRecord(sugarData?['history']);
           print(sugarData);
-          mostRecentSugarStatus=sugarData?["latest_status"].toString();
+          mostRecentSugarStatus=sugarData?["latest_status"].toString() ?? "Recorded";
 
         });
       }
@@ -203,7 +203,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
                     elderlyId: widget.elderlyId,
                     latestStatus: mostRecentBPStatus,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 3),
                   CustomMeasurementCard(
                     title: 'Blood Sugar',
                     history: mostRecentSugar,

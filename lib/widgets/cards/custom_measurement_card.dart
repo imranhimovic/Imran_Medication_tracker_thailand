@@ -125,7 +125,7 @@ class _CustomMeasurementCardState extends State<CustomMeasurementCard> {
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
 
           /// HISTORY
           if (widget.history != null) ...[
@@ -201,7 +201,7 @@ class _CustomMeasurementCardState extends State<CustomMeasurementCard> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 6),
 
           if (widget.nextReminder != null)
             ReminderBox(
