@@ -162,7 +162,7 @@ class _CustomMeasurementCardState extends State<CustomMeasurementCard> {
           ] else
             const Text('No History Available', style: TextStyle(color: Colors.grey)),
 
-          const SizedBox(height: 20),
+          const SizedBox(height: 5),
 
           /// NEXT REMINDER
           Row(

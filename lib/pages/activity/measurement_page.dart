@@ -78,7 +78,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
         print(bpData);
         setState(() {
           mostRecentBP = getMostRecentRecord(bpData?['history']);
-          mostRecentBPStatus = bpData?["latest_status"] as String?;
+          mostRecentBPStatus = bpData?["latest_status"].toString();
           print(mostRecentBPStatus);
 
         });
@@ -127,7 +127,7 @@ class _MeasurementPageState extends State<MeasurementPage> {
         setState(() {
           mostRecentSugar = getMostRecentRecord(sugarData?['history']);
           print(sugarData);
-          mostRecentSugarStatus=sugarData?["latest_status"] as String?;
+          mostRecentSugarStatus=sugarData?["latest_status"].toString();
 
         });
       }
@@ -172,45 +172,49 @@ class _MeasurementPageState extends State<MeasurementPage> {
 
   @override
   Widget build(BuildContext context) {
-
     print(mostRecentBPStatus);
 
     print(mostRecentSugarStatus);
 
-
     return SafeArea(
       child: Scaffold(
-
         body: isLoading
             ? const Center(child: CircularProgressIndicator())
-            : SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              Text(
-                'Dashboard',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF4B3425),
-                ),
+            : LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Dashboard',
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF4B3425),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  CustomMeasurementCard(
+                    title: 'Blood Pressure',
+                    history: mostRecentBP,
+                    nextReminder: nextBPReminder,
+                    elderlyId: widget.elderlyId,
+                    latestStatus: mostRecentBPStatus,
+                  ),
+                  const SizedBox(height: 12),
+                  CustomMeasurementCard(
+                    title: 'Blood Sugar',
+                    history: mostRecentSugar,
+                    nextReminder: nextSugarReminder,
+                    elderlyId: widget.elderlyId,
+                    latestStatus: mostRecentSugarStatus,
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              CustomMeasurementCard(
-                title: 'Blood Pressure',
-                history: mostRecentBP,
-                nextReminder: nextBPReminder,
-                elderlyId: widget.elderlyId, latestStatus: mostRecentBPStatus,
-              ),
-              CustomMeasurementCard(
-                title: 'Blood Sugar',
-                history: mostRecentSugar,
-                nextReminder: nextSugarReminder,
-                elderlyId: widget.elderlyId,
-                  latestStatus: mostRecentSugarStatus,
-              ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

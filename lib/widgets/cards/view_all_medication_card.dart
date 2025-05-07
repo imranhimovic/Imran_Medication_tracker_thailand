@@ -182,30 +182,27 @@ class MedicationInfoCard extends StatelessWidget {
                         SizedBox(width: 30),
                         // Delete Button
                         if (onDelete != null)
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: SizedBox(
-                              height: 32,
-                              child: TextButton(
-                                style: TextButton.styleFrom(
-                                  backgroundColor: Colors.red,
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                                onPressed: onDelete,
-                                child: const Text(
-                                  "Delete",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+    SizedBox(
+    height: 32,
+    child: TextButton(
+    style: TextButton.styleFrom(
+    backgroundColor: Colors.red,
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(6),
+    ),
+    ),
+    onPressed: onDelete,
+    child: const Text(
+    "Delete",
+    style: TextStyle(
+    color: Colors.white,
+    fontWeight: FontWeight.bold,
+    ),
+    ),
+    ),
+    ),
+
                       ],
                     ),
                   ],
