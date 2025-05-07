@@ -42,7 +42,7 @@ class _CustomMeasurementCardState extends State<CustomMeasurementCard> {
 
   @override
   Widget build(BuildContext context) {
-    final String latestStatus = widget.latestStatus ?? 'Unclassified';
+    final String latestStatus = widget.latestStatus ?? 'Not recorded';
     final Color statusColor = getStatusColor(latestStatus);
     final isBloodPressure = widget.title.toLowerCase().contains('pressure');
     final isBloodSugar = widget.title.toLowerCase().contains('sugar');
@@ -72,14 +72,17 @@ class _CustomMeasurementCardState extends State<CustomMeasurementCard> {
                     color: statusColor.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Text(
-                    latestStatus[0].toUpperCase() + latestStatus.substring(1),
-                    style: TextStyle(
-                      color: statusColor,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                    child: Text(
+                      latestStatus.isNotEmpty == true
+                          ? latestStatus[0].toUpperCase() + latestStatus.substring(1)
+                          : 'Unclassified', // Default text in case of null or empty string
+                      style: TextStyle(
+                        color: statusColor,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
+
                 ),
               ),
 
@@ -132,11 +135,11 @@ class _CustomMeasurementCardState extends State<CustomMeasurementCard> {
             if (isBloodPressure)
               Row(
                 children: [
-                  _buildNumberText('${widget.history!['systolic']}', 'SYS'),
+                  _buildNumberText('${widget.history!['systolic'] ?? '0'}', 'SYS'),
                   _buildSlash(),
-                  _buildNumberText('${widget.history!['diastolic']}', 'DIA'),
+                  _buildNumberText('${widget.history!['diastolic'] ?? '0'}', 'DIA'),
                   _buildSlash(),
-                  _buildNumberText('${widget.history!['pulse']}', 'PUL'),
+                  _buildNumberText('${widget.history!['pulse'] ?? '0'}', 'PUL'),
                 ],
               )
             else if (isBloodSugar)
@@ -144,7 +147,7 @@ class _CustomMeasurementCardState extends State<CustomMeasurementCard> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${widget.history!['sugar_level']}',
+                    '${widget.history!['sugar_level'] ?? '0'}',
                     style: TextStyle(
                       fontSize: isSmall ? 42 : 56,
                       fontWeight: FontWeight.bold,

@@ -117,6 +117,7 @@ class _AddMedicationPage4State extends State<AddMedicationPage4> {
           builder: (BuildContext context) {
             Future.delayed(const Duration(seconds: 2), () {
               Navigator.of(context).pop(); // Close the dialog
+
               Navigator.of(context).pushAndRemoveUntil(
                 MaterialPageRoute(
                   builder: (context) => HomePage(elderlyId: widget.elderlyId),

@@ -77,8 +77,13 @@ class _MeasurementPageState extends State<MeasurementPage> {
         final bpData = jsonDecode(bpResponse.body);
         print(bpData);
         setState(() {
-          mostRecentBP = getMostRecentRecord(bpData?['history']);
-          mostRecentBPStatus = bpData?["latest_status"].toString();
+          mostRecentBP = getMostRecentRecord(bpData?['history'] ?? "Not Recorded");
+          mostRecentBPStatus = bpData?["latest_status"].toString() ?? "Not Recorded";
+          if (mostRecentBPStatus=="Recent Measurement is not recorded") {
+            mostRecentBPStatus = "Not Recorded";
+          }
+
+
           print(mostRecentBPStatus);
 
         });
@@ -127,7 +132,8 @@ class _MeasurementPageState extends State<MeasurementPage> {
         setState(() {
           mostRecentSugar = getMostRecentRecord(sugarData?['history']);
           print(sugarData);
-          mostRecentSugarStatus=sugarData?["latest_status"].toString() ?? "Recorded";
+          mostRecentSugarStatus=sugarData?["latest_status"]?.toString() ?? "Recorded";
+          print('Sugar Status: $mostRecentSugarStatus');
 
         });
       }
